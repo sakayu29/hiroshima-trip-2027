@@ -2003,7 +2003,16 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
         <div id="pcWalicaTransfers"></div>
       </div>
       <div class="v6-card">
-        <strong style="display:block;font-size:13.5px;margin-bottom:8px;">立て替えを追加</strong>
+        <strong style="display:block;font-size:13.5px;margin-bottom:6px;">立て替えを追加</strong>
+        <div class="v6-part-chips" id="pcExpPresetChips" style="margin-top:0;margin-bottom:8px;">
+          <button type="button" class="v6-part-chip" data-exp-preset="レンタカー代">レンタカー</button>
+          <button type="button" class="v6-part-chip" data-exp-preset="ガソリン代">ガソリン</button>
+          <button type="button" class="v6-part-chip" data-exp-preset="高速・ETC代">高速・ETC</button>
+          <button type="button" class="v6-part-chip" data-exp-preset="駐車場代">駐車場</button>
+          <button type="button" class="v6-part-chip" data-exp-preset="宿代">宿代</button>
+          <button type="button" class="v6-part-chip" data-exp-preset="飲み代">飲み代</button>
+          <button type="button" class="v6-part-chip" data-exp-preset="ごはん代">ごはん</button>
+        </div>
         <div style="display:grid;grid-template-columns:1fr 130px 130px;gap:6px;margin-bottom:8px;">
           <input type="text" class="v6-input" id="pcExpTitle" placeholder="内容（例: レンタカー代・お好み焼き）" maxlength="60">
           <input type="number" class="v6-input num" id="pcExpAmount" placeholder="金額 (円)" min="1" step="1">
@@ -2011,7 +2020,11 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
           <span style="font-size:12px;font-weight:700;color:var(--text-secondary);">割り勘対象メンバー</span>
-          <button type="button" class="btn-solid" id="pcExpToggleAllBtn" style="min-height:28px;padding:0 8px;font-size:12px;">全員選択 / 解除</button>
+          <div style="display:flex;gap:4px;">
+            <button type="button" class="btn-solid" id="pcExpCarABtn" style="min-height:28px;padding:0 8px;font-size:12px;">A車のみ</button>
+            <button type="button" class="btn-solid" id="pcExpCarBBtn" style="min-height:28px;padding:0 8px;font-size:12px;">B車のみ</button>
+            <button type="button" class="btn-solid" id="pcExpToggleAllBtn" style="min-height:28px;padding:0 8px;font-size:12px;">全員切替</button>
+          </div>
         </div>
         <div class="v6-part-chips" id="pcExpParts"></div>
         <div style="display:flex;gap:6px;margin-top:8px;">
@@ -2041,6 +2054,13 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
       <p style="margin:0 0 8px;font-size:12.5px;color:var(--text-secondary);">
         旅程・割り勘・URL集・搭乗者・駐車位置の変更が自動で記録されます（最新100件）。
       </p>
+      <div class="v6-part-chips" id="pcHistFilterChips" style="margin-top:0;margin-bottom:8px;">
+        <button type="button" class="v6-part-chip active" data-hfilter="all">すべて</button>
+        <button type="button" class="v6-part-chip" data-hfilter="旅程">旅程</button>
+        <button type="button" class="v6-part-chip" data-hfilter="割り勘">割り勘</button>
+        <button type="button" class="v6-part-chip" data-hfilter="駐車">駐車</button>
+        <button type="button" class="v6-part-chip" data-hfilter="URL">URL・予約</button>
+      </div>
       <div id="pcHistoryList"></div>
     </div>
   </div>
@@ -2123,28 +2143,40 @@ function sanitizeExpenses(raw) {
   return out.slice(0, 200);
 }
 
+// V7_PATCH_APPLIED
 function computeWalica(expenses, memberNames) {
+  const list = Array.isArray(expenses) ? expenses : [];
+  const clean = v => (typeof v === 'string' ? v.trim() : '');
   const names = Array.from(new Set([
-    ...(Array.isArray(memberNames) ? memberNames : []),
-    ...expenses.map(e => e.payer),
-    ...expenses.flatMap(e => e.participants || [])
+    ...(Array.isArray(memberNames) ? memberNames.map(clean) : []),
+    ...list.map(e => clean(e && e.payer)),
+    ...list.flatMap(e => Array.isArray(e && e.participants) ? e.participants.map(clean) : [])
   ].filter(Boolean)));
-  const paid = {};
-  const owed = {};
-  names.forEach(n => { paid[n] = 0; owed[n] = 0; });
+  const paid = Object.create(null);
+  const owed = Object.create(null);
+  const extraCount = Object.create(null);
+  names.forEach(n => { paid[n] = 0; owed[n] = 0; extraCount[n] = 0; });
   let total = 0;
 
-  expenses.forEach(e => {
-    const amt = Math.round(Number(e.amount) || 0);
-    if (amt <= 0 || !e.participants || !e.participants.length) return;
+  list.forEach(e => {
+    const payer = clean(e && e.payer);
+    const amt = Math.round(Number(e && e.amount) || 0);
+    const participants = Array.from(new Set(
+      (Array.isArray(e && e.participants) ? e.participants : []).map(clean).filter(Boolean)
+    ));
+    if (!payer || amt <= 0 || !participants.length) return;
     total += amt;
-    paid[e.payer] = (paid[e.payer] || 0) + amt;
-    const count = e.participants.length;
+    paid[payer] = (paid[payer] || 0) + amt;
+    const count = participants.length;
     const base = Math.floor(amt / count);
-    let rem = amt - base * count;
-    e.participants.forEach(p => {
-      const extra = rem > 0 ? 1 : 0;
-      if (rem > 0) rem -= 1;
+    const rem = amt - base * count;
+    const ranked = [...participants].sort((a, b) =>
+      (extraCount[a] || 0) - (extraCount[b] || 0) || names.indexOf(a) - names.indexOf(b)
+    );
+    const extraSet = new Set(ranked.slice(0, rem));
+    participants.forEach(p => {
+      const extra = extraSet.has(p) ? 1 : 0;
+      if (extra) extraCount[p] = (extraCount[p] || 0) + 1;
       owed[p] = (owed[p] || 0) + base + extra;
     });
   });
@@ -2237,11 +2269,12 @@ function sanitizeCloudConfig(raw) {
 
 function createCloudSync(opts) {
   let config = sanitizeCloudConfig(safeGetStorage(STORAGE_KEY_CLOUD, { dbUrl: '', room: 'hiroshima2027' }));
-  let lastAppliedTs = 0;
+  let lastEtag = '';
   let lastStateHash = '';
   let pushTimer = null;
   let pollTimer = null;
-  let status = { state: 'offline', label: 'オフライン', lastSync: 0, lastBy: '' };
+  let inFlight = false;
+  let status = { state: 'offline', label: '未接続', lastSync: 0, lastBy: '' };
 
   function emitStatus(next) {
     status = { ...status, ...next };
@@ -2257,42 +2290,65 @@ function createCloudSync(opts) {
     return Boolean(endpointUrl());
   }
 
+  function fetchWithTimeout(url, fetchOpts, timeoutMs) {
+    const ms = timeoutMs || 8000;
+    if (typeof AbortController === 'undefined') return fetch(url, fetchOpts);
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), ms);
+    return fetch(url, { ...(fetchOpts || {}), signal: ctrl.signal }).finally(() => clearTimeout(timer));
+  }
+
+  function mergeById(localArr, remoteArr, limit) {
+    const map = new Map();
+    (Array.isArray(remoteArr) ? remoteArr : []).forEach(it => { if (it && it.id) map.set(it.id, it); });
+    (Array.isArray(localArr) ? localArr : []).forEach(it => { if (it && it.id) map.set(it.id, it); });
+    const merged = Array.from(map.values()).sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
+    return limit ? merged.slice(0, limit) : merged;
+  }
+
   function buildInviteUrl() {
     if (!isConnected()) return '';
-    const base = location.origin && location.origin !== 'null'
-      ? (location.origin + location.pathname)
-      : location.href.split('?')[0].split('#')[0];
-    const dbParam = StateCodec._toB64Url(config.dbUrl);
-    return `${base}?db=${encodeURIComponent(dbParam)}&room=${encodeURIComponent(config.room)}`;
+    try {
+      const url = new URL('./index.html', location.href);
+      url.search = '';
+      url.hash = '';
+      url.searchParams.set('db', StateCodec._toB64Url(config.dbUrl));
+      url.searchParams.set('room', config.room);
+      return url.toString();
+    } catch (e) {
+      const base = location.href.split('?')[0].split('#')[0].replace(/(?:pc|mobile)\.html$/, 'index.html');
+      return `${base}?db=${encodeURIComponent(StateCodec._toB64Url(config.dbUrl))}&room=${encodeURIComponent(config.room)}`;
+    }
   }
 
   async function pullNow(silent) {
     const url = endpointUrl();
     if (!url || typeof fetch !== 'function') {
       emitStatus({ state: 'offline', label: '未接続' });
-      return false;
+      return null;
     }
     try {
       if (!silent) emitStatus({ state: 'syncing', label: '同期中...' });
-      const res = await fetch(url, { method: 'GET', cache: 'no-store' });
+      const res = await fetchWithTimeout(url, { method: 'GET', cache: 'no-store', headers: { 'X-Firebase-ETag': 'true' } }, 8000);
       if (!res.ok) throw new Error('HTTP ' + res.status);
+      const etag = res.headers ? (res.headers.get('ETag') || '') : '';
       const data = await res.json();
       if (data && data.state) {
-        const remoteTs = Number(data.updatedAt) || 0;
         const remoteHash = JSON.stringify(data.state);
-        if (remoteTs > lastAppliedTs && remoteHash !== lastStateHash) {
-          lastAppliedTs = remoteTs;
+        if ((etag && etag !== lastEtag) || remoteHash !== lastStateHash) {
+          lastEtag = etag;
           lastStateHash = remoteHash;
           opts.applyRemoteState(data.state, data.updatedBy || '');
         }
         emitStatus({ state: 'online', label: '同期済み', lastSync: Date.now(), lastBy: data.updatedBy || '' });
+        return data;
       } else {
-        emitStatus({ state: 'online', label: '接続中（初回送信待ち）', lastSync: Date.now() });
+        emitStatus({ state: 'online', label: '接続中（初回同期）', lastSync: Date.now() });
+        return null;
       }
-      return true;
     } catch (e) {
-      emitStatus({ state: 'error', label: '同期エラー' });
-      return false;
+      emitStatus({ state: 'error', label: 'オフライン/再試行待ち' });
+      return undefined;
     }
   }
 
@@ -2300,23 +2356,36 @@ function createCloudSync(opts) {
     const url = endpointUrl();
     if (!url || typeof fetch !== 'function') return false;
     try {
-      const payload = opts.getStatePayload();
-      const hash = JSON.stringify(payload);
-      const now = Date.now();
       const by = opts.getUserName ? (opts.getUserName() || 'ゲスト') : 'ゲスト';
       emitStatus({ state: 'syncing', label: '送信中...' });
-      const res = await fetch(url, {
+      let localPayload = opts.getStatePayload();
+      // Light merge with remote history so concurrent users don't drop each other's log entries
+      try {
+        const getRes = await fetchWithTimeout(url, { method: 'GET', cache: 'no-store' }, 5000);
+        if (getRes.ok) {
+          const remote = await getRes.json();
+          if (remote && remote.state && Array.isArray(remote.state.history)) {
+            localPayload = {
+              ...localPayload,
+              history: sanitizeHistory(mergeById(localPayload.history, remote.state.history, 100))
+            };
+          }
+        }
+      } catch (_) {}
+
+      const hash = JSON.stringify(localPayload);
+      const res = await fetchWithTimeout(url, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ updatedAt: now, updatedBy: by, state: payload })
-      });
+        body: JSON.stringify({ updatedAt: { '.sv': 'timestamp' }, updatedBy: by, state: localPayload })
+      }, 8000);
       if (!res.ok) throw new Error('HTTP ' + res.status);
-      lastAppliedTs = now;
+      lastEtag = (res.headers && res.headers.get('ETag')) || '';
       lastStateHash = hash;
-      emitStatus({ state: 'online', label: '同期済み', lastSync: now, lastBy: by });
+      emitStatus({ state: 'online', label: '同期済み', lastSync: Date.now(), lastBy: by });
       return true;
     } catch (e) {
-      emitStatus({ state: 'error', label: '送信エラー' });
+      emitStatus({ state: 'error', label: '送信エラー（再試行可）' });
       return false;
     }
   }
@@ -2324,28 +2393,48 @@ function createCloudSync(opts) {
   function schedulePush() {
     if (!isConnected()) return;
     if (pushTimer) clearTimeout(pushTimer);
-    pushTimer = setTimeout(() => { pushNow(); }, 900);
+    pushTimer = setTimeout(() => { pushNow(); }, 700);
+  }
+
+  async function safePoll() {
+    if (!isConnected()) return;
+    if (inFlight || (typeof document !== 'undefined' && document.hidden) || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
+      schedulePoll();
+      return;
+    }
+    inFlight = true;
+    try { await pullNow(true); } finally {
+      inFlight = false;
+      schedulePoll();
+    }
+  }
+
+  function schedulePoll() {
+    stopPolling();
+    if (!isConnected()) return;
+    pollTimer = setTimeout(safePoll, 5000);
   }
 
   function startPolling() {
-    stopPolling();
-    if (!isConnected()) return;
-    pollTimer = setInterval(() => {
-      if (typeof document !== 'undefined' && document.hidden) return;
-      pullNow(true);
-    }, 5000);
+    schedulePoll();
   }
 
   function stopPolling() {
-    if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+    if (pollTimer) { clearTimeout(pollTimer); pollTimer = null; }
   }
 
-  function configure(nextCfg) {
+  async function configure(nextCfg) {
     config = sanitizeCloudConfig(nextCfg);
     safeSetStorage(STORAGE_KEY_CLOUD, config);
+    lastEtag = '';
+    lastStateHash = '';
     if (isConnected()) {
+      const remote = await pullNow(false);
+      // If the room is brand-new / empty, immediately seed it with local state!
+      if (remote === null) {
+        await pushNow();
+      }
       startPolling();
-      pullNow(false);
     } else {
       stopPolling();
       emitStatus({ state: 'offline', label: '未接続' });
@@ -2356,6 +2445,8 @@ function createCloudSync(opts) {
   function disconnect() {
     config = { dbUrl: '', room: config.room || 'hiroshima2027' };
     safeSetStorage(STORAGE_KEY_CLOUD, config);
+    lastEtag = '';
+    lastStateHash = '';
     stopPolling();
     emitStatus({ state: 'offline', label: '未接続' });
   }
@@ -2374,9 +2465,14 @@ function createCloudSync(opts) {
         }
       }
     } catch (e) {}
+    if (typeof window !== 'undefined' && window.addEventListener) {
+      window.addEventListener('online', () => { if (isConnected()) safePoll(); });
+    }
+    if (typeof document !== 'undefined' && document.addEventListener) {
+      document.addEventListener('visibilitychange', () => { if (!document.hidden && isConnected()) safePoll(); });
+    }
     if (isConnected()) {
-      startPolling();
-      pullNow(true);
+      pullNow(true).then(() => startPolling());
     } else {
       emitStatus({ state: 'offline', label: '未接続' });
     }
@@ -3224,6 +3320,7 @@ function setCarPark(carKey, spotId) {
     showToast(`${carKey}車を「${cleanSpotName(sp ? (sp.shortName || sp.name) : '')}」にピン留めしました`);
   }
   safeSetStorage(STORAGE_KEY_CARS, state.cars);
+  recordHistory('駐車ピン', state.cars[carKey] ? `${carKey}車の駐車位置を更新` : `${carKey}車の駐車ピンを解除`);
   renderCarPins();
   if (state.selectedSpotId === spotId) openDetail(spotId);
 }
@@ -3239,6 +3336,7 @@ function setReservation(spotId, status, memo) {
     state.resv[spotId] = { status: nextStatus, memo: nextMemo };
   }
   safeSetStorage(STORAGE_KEY_RESV, state.resv);
+  recordHistory('予約メモ', 'スポットの予約メモを更新');
   renderAll();
 }
 
@@ -3471,6 +3569,7 @@ function toggleFav(id) {
     showToast('候補リストに保存しました');
   }
   safeSetStorage(STORAGE_KEY_FAVS, Array.from(state.favs));
+  if (typeof cloudSync !== 'undefined' && cloudSync) cloudSync.schedulePush();
   renderAll();
   if (state.selectedSpotId === id) openDetail(id);
 }
@@ -3718,6 +3817,7 @@ function renderPlan() {
     const i = Number(btn.dataset.idx);
     plan.stops[i].stayMin = Math.max(0, (plan.stops[i].stayMin ?? 45) + Number(btn.dataset.stay));
     safeSetStorage(STORAGE_KEY_PLANS, state.plans);
+    recordHistory('旅程編集', `Day ${plan.day} の滞在時間を変更`);
     renderPlan();
   }));
   list.querySelectorAll('[data-move]').forEach(btn => btn.addEventListener('click', () => {
@@ -3726,12 +3826,14 @@ function renderPlan() {
     if (t < 0 || t >= plan.stops.length) return;
     [plan.stops[i], plan.stops[t]] = [plan.stops[t], plan.stops[i]];
     safeSetStorage(STORAGE_KEY_PLANS, state.plans);
+    recordHistory('旅程編集', `Day ${plan.day} の順番を入れ替え`);
     renderPlan();
     if (state.routeVisible) drawActiveDayRoute();
   }));
   list.querySelectorAll('[data-remove]').forEach(btn => btn.addEventListener('click', () => {
     plan.stops.splice(Number(btn.dataset.remove), 1);
     safeSetStorage(STORAGE_KEY_PLANS, state.plans);
+    recordHistory('旅程削除', `Day ${plan.day} からスポットを削除`);
     renderPlan();
     if (state.routeVisible) drawActiveDayRoute();
   }));
@@ -3941,6 +4043,7 @@ document.getElementById('resetPlanBtn').addEventListener('click', (e) => {
   btn.innerHTML = `${icon('reset', 14)}<span>初期案に戻す</span>`;
   state.plans = JSON.parse(JSON.stringify(DEFAULT_PLANS));
   safeSetStorage(STORAGE_KEY_PLANS, state.plans);
+  recordHistory('旅程初期化', '4日間の初期モデルプランに戻しました');
   renderPlan();
   if (state.routeVisible) drawActiveDayRoute();
   showToast('4日間の初期モデルプランに戻しました');
@@ -4211,7 +4314,10 @@ document.addEventListener('keydown', (e) => {
     return;
   }
   if (e.key === 'Escape') {
-    if (linksModal.classList.contains('open')) linksModal.classList.remove('open');
+    if (document.getElementById('loginModal').classList.contains('open')) document.getElementById('loginModal').classList.remove('open');
+    else if (document.getElementById('walicaModal').classList.contains('open')) document.getElementById('walicaModal').classList.remove('open');
+    else if (document.getElementById('historyModal').classList.contains('open')) document.getElementById('historyModal').classList.remove('open');
+    else if (linksModal.classList.contains('open')) linksModal.classList.remove('open');
     else if (crewModal.classList.contains('open')) crewModal.classList.remove('open');
     else if (syncModal.classList.contains('open')) syncModal.classList.remove('open');
     else if (document.getElementById('detailInspector').classList.contains('open')) closeDetail();
@@ -4537,10 +4643,73 @@ document.getElementById('pcCloudDisconnectBtn').addEventListener('click', () => 
   showToast('クラウド同期を切断しました');
 });
 
+let pcHistFilter = 'all';
+const _origRenderHistoryModal = renderHistoryModal;
+renderHistoryModal = function() {
+  const listEl = document.getElementById('pcHistoryList');
+  const filtered = (state.history || []).filter(h => {
+    if (pcHistFilter === 'all') return true;
+    if (pcHistFilter === 'URL') return (h.action || '').includes('URL') || (h.action || '').includes('予約');
+    return (h.action || '').includes(pcHistFilter);
+  });
+  listEl.innerHTML = filtered.length
+    ? filtered.map(h => `
+        <div class="v6-hist-row">
+          <span class="num" style="font-size:12px;color:var(--text-secondary);white-space:nowrap;">${escapeHtml(formatHistoryTime(h.ts))}</span>
+          <span class="v6-hist-badge">${escapeHtml(h.user)}</span>
+          <div style="flex:1;min-width:0;">
+            <strong style="font-size:12.5px;margin-right:6px;">${escapeHtml(h.action)}</strong>
+            <span>${escapeHtml(h.detail)}</span>
+          </div>
+        </div>
+      `).join('')
+    : '<div style="font-size:13px;color:var(--text-secondary);padding:12px 0;">該当する編集履歴はありません。</div>';
+};
+
+document.querySelectorAll('#pcHistFilterChips [data-hfilter]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    pcHistFilter = btn.dataset.hfilter;
+    document.querySelectorAll('#pcHistFilterChips [data-hfilter]').forEach(b => b.classList.toggle('active', b === btn));
+    renderHistoryModal();
+  });
+});
+
+document.querySelectorAll('#pcExpPresetChips [data-exp-preset]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const inp = document.getElementById('pcExpTitle');
+    inp.value = btn.dataset.expPreset;
+    document.getElementById('pcExpAmount').focus();
+  });
+});
+
+function selectCarMembersPC(carLetter) {
+  const matched = (state.crew || []).filter(m => m.car === carLetter).map(m => String(m.name || '').trim().split(/[\s　]+/)[0]).filter(Boolean);
+  if (!matched.length) { showToast(`${carLetter}車のメンバーが未設定です`); return; }
+  pcSelectedParts = new Set(matched);
+  renderWalicaModal();
+  showToast(`${carLetter}車（${matched.length}名）を選択しました`);
+}
+document.getElementById('pcExpCarABtn').addEventListener('click', () => selectCarMembersPC('A'));
+document.getElementById('pcExpCarBBtn').addEventListener('click', () => selectCarMembersPC('B'));
+
+['loginModal', 'walicaModal', 'historyModal'].forEach(mid => {
+  const el = document.getElementById(mid);
+  if (el) el.addEventListener('click', (e) => { if (e.target === el) el.classList.remove('open'); });
+});
+document.getElementById('pcLoginCustomInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') document.getElementById('pcLoginSaveBtn').click();
+});
+
 updateLoginBtnLabel();
 updateWalicaBtnLabel();
 updateHistoryBtnLabel();
 cloudSync.initFromUrl();
+if (!state.user || !state.user.name) {
+  setTimeout(() => {
+    renderLoginModal();
+    document.getElementById('loginModal').classList.add('open');
+  }, 450);
+}
 
 setRouteVisible(false);
 renderAreaPills();

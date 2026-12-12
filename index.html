@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="広島旅行9人">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <style>
-  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif; background: #0F172A; color: #F8FAFC; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif; background: #0F172A; color: #F8FAFC; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; }
   .box { max-width: 360px; width: 100%; background: #1E293B; border: 1px solid #334155; border-radius: 12px; padding: 24px; text-align: center; }
   h1 { margin: 0 0 8px; font-size: 18px; }
   p { margin: 0 0 18px; font-size: 13px; color: #CBD5E1; line-height: 1.5; }
@@ -22,8 +22,22 @@
 </style>
 <script>
 (function() {
-  var isMobile = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) || window.innerWidth <= 900;
-  var target = (isMobile ? './mobile.html' : './pc.html') + (location.search || '') + (location.hash || '');
+  var params = new URLSearchParams(location.search || '');
+  var mode = params.get('mode');
+  try {
+    if (mode === 'pc' || mode === 'mobile') localStorage.setItem('hiroshima_view_mode', mode);
+    else mode = localStorage.getItem('hiroshima_view_mode');
+    var db = params.get('db');
+    var room = params.get('room');
+    if (db) localStorage.setItem('hiroshima_last_db', db);
+    else if (localStorage.getItem('hiroshima_last_db')) params.set('db', localStorage.getItem('hiroshima_last_db'));
+    if (room) localStorage.setItem('hiroshima_last_room', room);
+    else if (localStorage.getItem('hiroshima_last_room') && params.get('db')) params.set('room', localStorage.getItem('hiroshima_last_room'));
+  } catch (_) {}
+  var isTouchMac = /Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
+  var isMobile = mode ? (mode === 'mobile') : (/iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) || isTouchMac || window.innerWidth <= 900);
+  var qs = params.toString();
+  var target = (isMobile ? './mobile.html' : './pc.html') + (qs ? '?' + qs : '') + (location.hash || '');
   location.replace(target);
 })();
 </script>
@@ -33,8 +47,8 @@
     <h1>広島9人旅行アプリ</h1>
     <p>端末に合わせて自動切替しています。切り替わらない場合は以下から選択してください。</p>
     <div class="btns">
-      <a class="primary" href="./mobile.html">スマホ版を開く</a>
-      <a class="secondary" href="./pc.html">PC版を開く</a>
+      <a class="primary" href="./mobile.html?mode=mobile">スマホ版を開く</a>
+      <a class="secondary" href="./pc.html?mode=pc">PC版を開く</a>
     </div>
   </div>
 </body>
