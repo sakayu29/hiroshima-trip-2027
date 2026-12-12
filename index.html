@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>広島9人旅行アプリ</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#0F172A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="広島旅行9人">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<style>
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif; background: #0F172A; color: #F8FAFC; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; }
+  .box { max-width: 360px; width: 100%; background: #1E293B; border: 1px solid #334155; border-radius: 12px; padding: 24px; text-align: center; }
+  h1 { margin: 0 0 8px; font-size: 18px; }
+  p { margin: 0 0 18px; font-size: 13px; color: #CBD5E1; line-height: 1.5; }
+  .btns { display: grid; gap: 10px; }
+  a { display: block; padding: 12px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 14px; }
+  .primary { background: #DC2626; color: #FFFFFF; }
+  .secondary { background: #0F172A; color: #F8FAFC; border: 1px solid #475569; }
+</style>
+<script>
+(function() {
+  var isMobile = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) || window.innerWidth <= 900;
+  var target = (isMobile ? './mobile.html' : './pc.html') + (location.search || '') + (location.hash || '');
+  location.replace(target);
+})();
+</script>
+</head>
+<body>
+  <div class="box">
+    <h1>広島9人旅行アプリ</h1>
+    <p>端末に合わせて自動切替しています。切り替わらない場合は以下から選択してください。</p>
+    <div class="btns">
+      <a class="primary" href="./mobile.html">スマホ版を開く</a>
+      <a class="secondary" href="./pc.html">PC版を開く</a>
+    </div>
+  </div>
+</body>
+</html>

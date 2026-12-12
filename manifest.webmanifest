@@ -1,0 +1,25 @@
+{
+  "name": "広島9人旅行マップ & 割り勘・旅程アプリ",
+  "short_name": "広島旅行9人",
+  "description": "2027年3月 広島9人旅行の地図・旅程・割り勘(Walica)・編集履歴・クラウド同期アプリ",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0F172A",
+  "theme_color": "#0F172A",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
