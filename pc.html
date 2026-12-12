@@ -22,6 +22,7 @@
   --font-num: "Inter", "BIZ UDPGothic", ui-monospace, monospace;
   --surface-canvas: #E9EEF3;
   --surface-subtle: #F8FAFC;
+  --surface-muted: #E2E8F0;
   --surface-card: #FFFFFF;
   --surface-ink: #0F172A;
   --surface-ink-hover: #1E293B;
@@ -33,6 +34,7 @@
   --text-muted: #3F4D61;
   --text-inverse: #FFFFFF;
   --accent-primary: #0F172A;
+  --accent-primary-hover: #1E293B;
   --accent-vermilion: #B3261E;
   --accent-vermilion-ink: #8A1F17;
   --accent-vermilion-bg: #FDF2F1;
@@ -41,12 +43,24 @@
   --danger-bg: #FEF2F2;
   --danger-ink: #991B1B;
   --danger-border: #FCA5A5;
+  --warning-bg: #FFFBEB;
+  --warning-ink: #92400E;
+  --warning-border: #F59E0B;
+  --success-bg: #F0FDF4;
+  --success-ink: #166534;
+  --success-border: #86EFAC;
   --radius-badge: 4px;
   --radius-control: 6px;
   --radius-card: 8px;
   --radius-panel: 10px;
+  --radius-xs: 5px;
+  --radius-sm: 7px;
+  --radius-md: 10px;
   --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.06);
   --shadow-hud: 0 4px 14px rgba(15, 23, 42, 0.16), 0 1px 3px rgba(15, 23, 42, 0.1);
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.1);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.14);
+  --shadow-lg: 0 10px 28px rgba(15, 23, 42, 0.24);
   --ease-solid: cubic-bezier(0.2, 0, 0, 1);
 }
 
@@ -761,6 +775,68 @@ html[data-outdoor="1"] .arch-pin {
   font-family: var(--font-num);
   font-size: 13px;
 }
+
+/* ===== v15 BASE & MISSING SHARED COMPONENT RULES ===== */
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+  background: var(--surface-canvas);
+}
+h1, h2, h3, p { margin: 0; }
+.v6-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: var(--radius-badge);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.v6-badge-ok { background: var(--success-bg); border-color: var(--success-border); color: var(--success-ink); }
+.v6-badge-warn { background: var(--warning-bg); border-color: var(--warning-border); color: var(--warning-ink); }
+.v6-badge-danger { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger-ink); }
+.v6-badge-info { background: #EFF6FF; border-color: #93C5FD; color: #1E40AF; }
+.onboard-btn {
+  padding: 5px 10px;
+  border-radius: var(--radius-xs);
+  border: 0;
+  background: var(--accent-primary);
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.resv-status-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 6px;
+}
+.day-brief-body {
+  padding: 7px 10px 9px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  border-top: 1px solid var(--border-subtle);
+}
+.custom-split-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.custom-split-row > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.custom-split-row > input { width: 108px; flex-shrink: 0; }
 
 
 /* ===== PC EDITION v13 SOLID ARCHITECTURAL STYLES ===== */
@@ -2590,8 +2666,31 @@ function sanitizeSettledTransfers(raw) {
     out[key] = {
       settled: Boolean(v.settled),
       amount: Math.max(0, Math.round(Number(v.amount) || 0)),
-      ts: Number(v.ts) || 0
+      ts: Number(v.ts) || 0,
+      by: String(v.by || '').trim().slice(0, 24)
     };
+  });
+  return out;
+}
+
+function normalizeTombstones(raw) {
+  const out = {};
+  if (!raw || typeof raw !== 'object') return out;
+  const nowMs = Date.now();
+  const maxAge = 30 * 86400 * 1000;
+  ['expenses', 'links'].forEach(arrKey => {
+    if (Array.isArray(raw[arrKey])) {
+      raw[arrKey].forEach(id => {
+        const k = String(id || '').trim().slice(0, 64);
+        if (k) out[k] = nowMs;
+      });
+    }
+  });
+  Object.entries(raw).forEach(([k, v]) => {
+    if (k === 'expenses' || k === 'links') return;
+    const key = String(k || '').trim().slice(0, 64);
+    const ts = Number(v) || 0;
+    if (key && ts > 0 && (nowMs - ts) < maxAge) out[key] = ts;
   });
   return out;
 }
@@ -2628,14 +2727,40 @@ function computeWalica(expenses, memberNames, opts = {}) {
 
     const cs = e && e.customSplits && typeof e.customSplits === 'object' ? e.customSplits : null;
     if (cs) {
+      const customParts = [];
+      const restParts = [];
       let csSum = 0;
-      const validCs = participants.every(p => {
-        const v = Number(cs[p]);
-        if (Number.isFinite(v) && v >= 0) { csSum += Math.round(v); return true; }
-        return false;
+      let valid = true;
+      participants.forEach(p => {
+        if (Object.prototype.hasOwnProperty.call(cs, p) && cs[p] !== '' && cs[p] != null) {
+          const v = Number(cs[p]);
+          if (Number.isFinite(v) && v >= 0) {
+            const rv = Math.round(v);
+            customParts.push([p, rv]);
+            csSum += rv;
+          } else {
+            valid = false;
+          }
+        } else {
+          restParts.push(p);
+        }
       });
-      if (validCs && csSum === amt) {
-        participants.forEach(p => { owed[p] = (owed[p] || 0) + Math.round(Number(cs[p])); });
+      if (valid && customParts.length > 0 && csSum <= amt && (restParts.length > 0 || csSum === amt)) {
+        customParts.forEach(([p, rv]) => { owed[p] = (owed[p] || 0) + rv; });
+        const remainAmt = amt - csSum;
+        if (restParts.length > 0 && remainAmt > 0) {
+          const rBase = Math.floor(remainAmt / restParts.length);
+          const rRem = remainAmt - rBase * restParts.length;
+          const rRanked = [...restParts].sort((a, b) =>
+            (extraCount[a] || 0) - (extraCount[b] || 0) || names.indexOf(a) - names.indexOf(b)
+          );
+          const rExtraSet = new Set(rRanked.slice(0, rRem));
+          restParts.forEach(p => {
+            const extra = rExtraSet.has(p) ? 1 : 0;
+            if (extra) extraCount[p] = (extraCount[p] || 0) + 1;
+            owed[p] = (owed[p] || 0) + rBase + extra;
+          });
+        }
         return;
       }
     }
@@ -2670,8 +2795,8 @@ function computeWalica(expenses, memberNames, opts = {}) {
     const d = debtors[di];
     const pay = Math.min(c.amt, d.amt);
     if (pay > 0) {
-      const dispAmt = round100 ? Math.max(100, Math.round(pay / 100) * 100) : pay;
-      transfers.push({ from: d.name, to: c.name, amount: dispAmt, exactAmount: pay });
+      const dispAmt = round100 ? Math.round(pay / 100) * 100 : pay;
+      if (dispAmt > 0) transfers.push({ from: d.name, to: c.name, amount: dispAmt, exactAmount: pay });
     }
     c.amt -= pay;
     d.amt -= pay;
@@ -2692,7 +2817,8 @@ function formatWalicaForLine(expenses, memberNames, opts = {}) {
   if (res.transfers.length) {
     lines.push('■ 精算送金リスト（最小回数）');
     res.transfers.forEach(t => {
-      const done = settledMap[transferKey(t)] && settledMap[transferKey(t)].settled ? ' [済]' : '';
+      const st = settledMap[transferKey(t)];
+      const done = st && st.settled && (!st.amount || st.amount === t.amount) ? ' [済]' : '';
       lines.push(`・${t.from} → ${t.to} : ¥${t.amount.toLocaleString('ja-JP')}${done}`);
     });
   } else {
@@ -2747,7 +2873,9 @@ function normalizeSafeUrl(raw) {
   try {
     const parsed = new URL(u);
     if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return '';
-    if (!parsed.hostname || !parsed.hostname.includes('.')) return '';
+    if (parsed.username || parsed.password) return '';
+    const host = parsed.hostname || '';
+    if (!host || !host.includes('.') || host.startsWith('.') || host.endsWith('.') || !/^[a-z0-9.-]+$/i.test(host)) return '';
     return parsed.href.slice(0, 1000);
   } catch (e) {
     return '';
@@ -2804,15 +2932,16 @@ function getSpotTotalExpense(spotId, expenses) {
 
 function getWarningMeta(note) {
   if (!note) return null;
-  if (/(閉城|焼失|冬季閉鎖|閉鎖)/.test(note)) return { level: 'danger', tag: '閉鎖・注意' };
-  if (/(修復工事|工事中|改修)/.test(note)) return { level: 'danger', tag: '工事中' };
-  if (/(移転)/.test(note)) return { level: 'warn', tag: '移転済' };
-  if (/(水曜定休|水曜休)/.test(note)) return { level: 'warn', tag: '水曜定休' };
-  if (/(火曜定休|火曜休)/.test(note)) return { level: 'warn', tag: '火曜定休' };
-  if (/(木曜定休|木曜休)/.test(note)) return { level: 'warn', tag: '木曜定休' };
-  if (/(金曜定休|金曜休)/.test(note)) return { level: 'warn', tag: '金曜定休' };
-  if (/(要予約|予約必須)/.test(note)) return { level: 'warn', tag: '要予約' };
-  if (/(休止|改定|注意)/.test(note)) return { level: 'warn', tag: '要確認' };
+  const mk = (level, tag) => ({ level, tag, label: tag, cls: level === 'danger' ? 'badge-warn-danger' : 'badge-warn' });
+  if (/(閉城|焼失|冬季閉鎖|閉鎖)/.test(note)) return mk('danger', '閉鎖・注意');
+  if (/(修復工事|工事中|改修)/.test(note)) return mk('danger', '工事中');
+  if (/(移転)/.test(note)) return mk('warn', '移転済');
+  if (/(水曜定休|水曜休)/.test(note)) return mk('warn', '水曜定休');
+  if (/(火曜定休|火曜休)/.test(note)) return mk('warn', '火曜定休');
+  if (/(木曜定休|木曜休)/.test(note)) return mk('warn', '木曜定休');
+  if (/(金曜定休|金曜休)/.test(note)) return mk('warn', '金曜定休');
+  if (/(要予約|予約必須)/.test(note)) return mk('warn', '要予約');
+  if (/(休止|改定|注意)/.test(note)) return mk('warn', '要確認');
   return null;
 }
 
@@ -2859,12 +2988,16 @@ function isHiroshimaCentral(spot) {
 function estimateLeg(fromSpot, toSpot) {
   if (!fromSpot || !toSpot) return { mode: 'walk', label: '移動', min: 15, km: 0, badgeClass: 'transit-walk' };
   const km = haversineKm(fromSpot.lat, fromSpot.lng, toSpot.lat, toSpot.lng);
+  if (fromSpot.id === toSpot.id || km < 0.01) {
+    return { mode: 'walk', label: '同地点', min: 0, km: 0, badgeClass: 'transit-walk' };
+  }
   const fromMiya = isMiyajimaIsland(fromSpot);
   const toMiya = isMiyajimaIsland(toSpot);
 
   if (fromMiya !== toMiya) {
-    const baseMin = km > 15 ? Math.round(km * 2.2 + 25) : 35;
-    return { mode: 'ferry', label: 'JR＋宮島フェリー', min: baseMin, km: Number(km.toFixed(1)), badgeClass: 'transit-ferry' };
+    const baseMin = km > 15 ? Math.round(km * 2.2 + 25) : (km <= 5 ? 20 : 35);
+    const ferryLabel = km <= 5 ? '宮島フェリー' : 'JR＋宮島フェリー';
+    return { mode: 'ferry', label: ferryLabel, min: baseMin, km: Number(km.toFixed(1)), badgeClass: 'transit-ferry' };
   }
   if (fromMiya && toMiya) {
     return { mode: 'walk', label: '徒歩（宮島内）', min: Math.max(5, Math.round((km * 1.3 / 4.2) * 60)), km: Number(km.toFixed(1)), badgeClass: 'transit-walk' };
@@ -2900,12 +3033,14 @@ function formatMinutes(totalMin, markNextDay = false) {
 }
 
 function computeTimeline(plan) {
-  let cursor = parseMinutes(plan.startTime || '09:00');
+  const safePlan = plan && typeof plan === 'object' ? plan : { startTime: '09:00', stops: [] };
+  let cursor = parseMinutes(safePlan.startTime || '09:00');
   let totalMoveMin = 0;
   let totalKm = 0;
   let prevValidSpot = null;
   const items = [];
-  (plan.stops || []).forEach((stop, idx) => {
+  (Array.isArray(safePlan.stops) ? safePlan.stops : []).forEach((stop, idx) => {
+    if (!stop || !stop.id) return;
     const spot = SPOT_MAP[stop.id];
     if (!spot) return;
     let leg = null;
@@ -2926,7 +3061,8 @@ function computeTimeline(plan) {
 }
 
 function buildGoogleMapsDirUrl(plan) {
-  const coords = plan.stops.map(st => SPOT_MAP[st.id]).filter(Boolean).map(sp => `${sp.lat},${sp.lng}`);
+  const stops = plan && Array.isArray(plan.stops) ? plan.stops : [];
+  const coords = stops.map(st => st && SPOT_MAP[st.id]).filter(Boolean).map(sp => `${sp.lat},${sp.lng}`);
   if (coords.length === 0) return 'https://www.google.com/maps';
   if (coords.length === 1) return `https://www.google.com/maps/search/?api=1&query=${coords[0]}`;
   const origin = coords[0];
@@ -3041,6 +3177,7 @@ const StateCodec = {
     return 'v1.' + this._toB64Url(JSON.stringify(payload));
   },
   decode(raw) {
+    try {
     let text = String(raw || '').trim();
     if (!text) return null;
     const hashMatch = text.match(/#s=(v1\.[A-Za-z0-9_-]+)/);
@@ -3067,8 +3204,9 @@ const StateCodec = {
       const cars = { A: null, B: null };
       ['A', 'B'].forEach(k => {
         const arr = parsed.c && parsed.c[k];
-        if (Array.isArray(arr) && SPOTS[arr[0]]) {
-          cars[k] = { spotId: SPOTS[arr[0]].id, time: arr[1] || '' };
+        const sp = Array.isArray(arr) ? SPOTS[arr[0]] : null;
+        if (sp) {
+          cars[k] = { spotId: sp.id, name: sp.shortName || sp.name, lat: sp.lat, lng: sp.lng, time: arr[1] || '', ts: Date.now() };
         }
       });
       const crew = Array.isArray(parsed.m)
@@ -3136,6 +3274,9 @@ const StateCodec = {
       settledTransfers: parsed.settledTransfers && typeof parsed.settledTransfers === 'object' ? sanitizeSettledTransfers(parsed.settledTransfers) : null,
       favMeta: parsed.favMeta && typeof parsed.favMeta === 'object' ? parsed.favMeta : null
     };
+    } catch (e) {
+      return null;
+    }
   }
 };
 
@@ -3173,7 +3314,16 @@ function renderPresenceChipsHtml(members, connected) {
   `).join('');
 }
 
-function createCloudSync(opts) {
+function createCloudSync(rawOpts) {
+  const o = rawOpts && typeof rawOpts === 'object' ? rawOpts : {};
+  const opts = {
+    ...o,
+    getStatePayload: o.getStatePayload || o.getState || (() => ({})),
+    applyRemoteState: o.applyRemoteState || o.onRemoteState || (() => {}),
+    getUserName: o.getUserName || (() => (o.getUser && o.getUser() && o.getUser().name) || 'ゲスト'),
+    getMemberId: o.getMemberId || (() => (o.getUser && o.getUser() && o.getUser().memberId) || ''),
+    deviceLabel: o.deviceLabel || ''
+  };
   let config = sanitizeCloudConfig(safeGetStorage(STORAGE_KEY_CLOUD, null));
   let lastEtag = '';
   let lastStateHash = '';
@@ -3182,6 +3332,9 @@ function createCloudSync(opts) {
   let presenceTimer = null;
   let roomSeeded = false;
   let inFlight = false;
+  let pushInFlight = false;
+  let needsRePush = false;
+  let mutationSeq = 0;
   let pendingChanges = 0;
   let clientId = '';
   try {
@@ -3435,6 +3588,10 @@ function createCloudSync(opts) {
       emitStatus({ state: 'offline', label: '未接続' });
       return null;
     }
+    if (pendingChanges > 0) {
+      await pushNow();
+      return { pushed: true };
+    }
     try {
       if (!silent) emitStatus({ state: 'syncing', label: '同期中...' });
       const res = await fetchWithTimeout(url, { method: 'GET', cache: 'no-store', headers: { 'X-Firebase-ETag': 'true' } }, 8000);
@@ -3466,23 +3623,21 @@ function createCloudSync(opts) {
   async function pushNow() {
     const url = endpointUrl();
     if (!url || typeof fetch !== 'function') return false;
+    if (pushInFlight) { needsRePush = true; return false; }
+    pushInFlight = true;
+    const seqAtStart = mutationSeq;
     try {
       const by = opts.getUserName ? (opts.getUserName() || 'ゲスト') : 'ゲスト';
       emitStatus({ state: 'syncing', label: '送信中...' });
       let localPayload = opts.getStatePayload();
+      const preMergeHash = JSON.stringify(localPayload);
       try {
         const getRes = await fetchWithTimeout(url, { method: 'GET', cache: 'no-store' }, 5000);
         if (getRes.ok) {
           const remote = await getRes.json();
           if (remote && remote.state && typeof remote.state === 'object') {
             const rs = remote.state;
-            const nowMs = Date.now();
-            const rawTombs = { ...(rs.deletedIds || {}), ...(localPayload.deletedIds || {}) };
-            const mergedTombs = {};
-            Object.keys(rawTombs).forEach(k => {
-              const t = Number(rawTombs[k]) || 0;
-              if (t > 0 && (nowMs - t) < 30 * 86400 * 1000) mergedTombs[k] = t;
-            });
+            const mergedTombs = { ...normalizeTombstones(rs.deletedIds), ...normalizeTombstones(localPayload.deletedIds) };
             const mergedFav = mergeFavs(localPayload.favs, localPayload.favMeta, rs.favs, rs.favMeta);
             localPayload = {
               ...localPayload,
@@ -3505,14 +3660,17 @@ function createCloudSync(opts) {
       const hash = JSON.stringify(localPayload);
       const res = await fetchWithTimeout(url, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'X-Firebase-ETag': 'true' },
         body: JSON.stringify({ updatedAt: { '.sv': 'timestamp' }, updatedBy: by, state: localPayload })
       }, 8000);
       if (!res.ok) throw new Error('HTTP ' + res.status);
       roomSeeded = true;
-      pendingChanges = 0;
+      if (mutationSeq === seqAtStart) pendingChanges = 0;
       lastEtag = (res.headers && res.headers.get('ETag')) || '';
       lastStateHash = hash;
+      if (hash !== preMergeHash && opts.applyRemoteState) {
+        opts.applyRemoteState(localPayload, by);
+      }
       sendPresence();
       emitStatus({ state: 'online', label: '同期済み', lastSync: Date.now(), lastBy: by, onlineMembers: status.onlineMembers && status.onlineMembers.length ? status.onlineMembers : extractOnlineMembers(null) });
       return true;
@@ -3520,11 +3678,18 @@ function createCloudSync(opts) {
       pendingChanges = Math.max(1, pendingChanges);
       emitStatus({ state: 'error', label: `未送信${pendingChanges}件（圏外）` });
       return false;
+    } finally {
+      pushInFlight = false;
+      if (needsRePush) {
+        needsRePush = false;
+        setTimeout(() => { pushNow(); }, 200);
+      }
     }
   }
 
   function schedulePush() {
     if (!isConnected()) return;
+    mutationSeq++;
     pendingChanges++;
     if (pushTimer) clearTimeout(pushTimer);
     pushTimer = setTimeout(() => { pushNow(); }, 700);
@@ -3555,8 +3720,12 @@ function createCloudSync(opts) {
   function startPolling() { schedulePoll(); }
   function stopPolling() { if (pollTimer) { clearTimeout(pollTimer); pollTimer = null; } }
 
-  async function configure(nextCfg) {
-    const raw = (nextCfg && typeof nextCfg === 'object') ? { ...nextCfg, disconnected: false } : { dbUrl: DEFAULT_CLOUD_DB_URL, room: DEFAULT_CLOUD_ROOM, disconnected: false };
+  async function configure(nextCfg, roomArg) {
+    const raw = (nextCfg && typeof nextCfg === 'object')
+      ? { ...nextCfg, disconnected: false }
+      : (typeof nextCfg === 'string'
+        ? { dbUrl: nextCfg, room: typeof roomArg === 'string' ? roomArg : DEFAULT_CLOUD_ROOM, disconnected: false }
+        : { dbUrl: DEFAULT_CLOUD_DB_URL, room: DEFAULT_CLOUD_ROOM, disconnected: false });
     config = sanitizeCloudConfig(raw);
     safeSetStorage(STORAGE_KEY_CLOUD, config);
     lastEtag = '';
@@ -3713,7 +3882,8 @@ function sortSpots(list, sortMode, userPos) {
     arr.sort((a, b) => (a.minPrice ?? 999999) - (b.minPrice ?? 999999));
     return arr;
   }
-  const origin = (sortMode === 'dist_gps' && userPos) ? userPos : refStay;
+  const isGps = sortMode === 'dist_gps' || sortMode === 'gps';
+  const origin = (isGps && userPos) ? userPos : refStay;
   if (!origin) return arr;
   arr.sort((a, b) => haversineKm(origin.lat, origin.lng, a.lat, a.lng) - haversineKm(origin.lat, origin.lng, b.lat, b.lng));
   return arr;
@@ -3721,13 +3891,15 @@ function sortSpots(list, sortMode, userPos) {
 
 function getSpotDistanceText(spot, sortMode, userPos) {
   const refStay = SPOT_MAP[STAY_ID];
-  if (userPos && (sortMode === 'dist_gps' || sortMode === 'default')) {
+  const isGps = sortMode === 'dist_gps' || sortMode === 'gps';
+  const isStay = sortMode === 'dist_stay' || sortMode === 'stay';
+  if (userPos && (isGps || sortMode === 'default')) {
     const km = haversineKm(userPos.lat, userPos.lng, spot.lat, spot.lng);
     return `現在地 ${formatDist(km)}`;
   }
   if (refStay && spot.id !== STAY_ID) {
     const km = haversineKm(refStay.lat, refStay.lng, spot.lat, spot.lng);
-    if (sortMode === 'dist_stay' || km <= 5.0) return `宿から ${formatDist(km)}`;
+    if (isStay || km <= 5.0) return `宿から ${formatDist(km)}`;
   }
   return '';
 }
@@ -3743,13 +3915,14 @@ function renderResvBadge(spotId, resvMap) {
 }
 
 async function fetchOsrmRoute(stops) {
-  const valid = stops.map(s => SPOT_MAP[s.id]).filter(Boolean);
+  if (!Array.isArray(stops) || stops.length < 2) return null;
+  const valid = stops.map(s => s && SPOT_MAP[s.id]).filter(Boolean);
   if (valid.length < 2) return null;
   const coordStr = valid.map(s => `${s.lng},${s.lat}`).join(';');
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 5000);
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), 5000) : null;
   try {
-    const res = await fetch(`https://router.project-osrm.org/route/v1/driving/${coordStr}?overview=full&geometries=geojson`, { signal: controller.signal });
+    const res = await fetch(`https://router.project-osrm.org/route/v1/driving/${coordStr}?overview=full&geometries=geojson`, controller ? { signal: controller.signal } : {});
     clearTimeout(timer);
     if (!res.ok) return null;
     const data = await res.json();
@@ -3835,11 +4008,11 @@ function fallbackCopy(text) {
     expenses: sanitizeExpenses(safeGetStorage(STORAGE_KEY_EXPENSES, [])),
     settledTransfers: sanitizeSettledTransfers(safeGetStorage(STORAGE_KEY_SETTLED, {})),
     history: sanitizeHistory(safeGetStorage(STORAGE_KEY_HISTORY, [])),
-    deletedIds: safeGetStorage(STORAGE_KEY_DELETED, { expenses: [], links: [] }) || { expenses: [], links: [] }
+    deletedIds: normalizeTombstones(safeGetStorage(STORAGE_KEY_DELETED, {}))
   };
 
   // Apply Outdoor mode on boot
-  applyOutdoorMode(isOutdoorMode());
+  applyOutdoorMode(Boolean(safeGetStorage(STORAGE_KEY_OUTDOOR, 0)));
 
   // ===== TOAST (with optional Undo action) =====
   let toastTimer = null;
@@ -3936,7 +4109,7 @@ function fallbackCopy(text) {
     if (Array.isArray(p.expenses)) state.expenses = sanitizeExpenses(p.expenses);
     if (p.settledTransfers && typeof p.settledTransfers === 'object') state.settledTransfers = sanitizeSettledTransfers(p.settledTransfers);
     if (Array.isArray(p.history)) state.history = sanitizeHistory(p.history);
-    if (p.deletedIds && typeof p.deletedIds === 'object') state.deletedIds = p.deletedIds;
+    if (p.deletedIds && typeof p.deletedIds === 'object') state.deletedIds = normalizeTombstones(p.deletedIds);
     saveAllLocal();
   }
 
@@ -3982,9 +4155,10 @@ function fallbackCopy(text) {
 
   // ===== CLOUD SYNC =====
   const cloudSync = createCloudSync({
-    getState: getExportPayload,
+    getStatePayload: getExportPayload,
     getUser: () => state.user,
-    onRemoteState: notifyRemoteUpdate,
+    deviceLabel: 'PC',
+    applyRemoteState: notifyRemoteUpdate,
     onStatus: (st, cfg) => {
       renderOnlineHud(st, cfg);
       renderSyncModalBody(st, cfg);
@@ -4406,10 +4580,11 @@ function fallbackCopy(text) {
     } else {
       tHost.innerHTML = res.transfers.map(t => {
         const k = transferKey(t);
-        const settled = Boolean(state.settledTransfers[k] && state.settledTransfers[k].settled);
+        const st = state.settledTransfers[k];
+        const settled = Boolean(st && st.settled && (!st.amount || st.amount === t.amount));
         return `<label class="v6-transfer-row${settled ? ' is-settled' : ''}" style="cursor:pointer;margin-top:6px">
           <span style="display:inline-flex;align-items:center;gap:7px">
-            <input type="checkbox" data-settle-key="${escapeHtml(k)}" ${settled ? 'checked' : ''}>
+            <input type="checkbox" data-settle-key="${escapeHtml(k)}" data-settle-amt="${t.amount}" ${settled ? 'checked' : ''}>
             <span>${escapeHtml(t.from)} → ${escapeHtml(t.to)}</span>
           </span>
           <strong>¥${t.amount.toLocaleString()}</strong>
@@ -5284,7 +5459,7 @@ function fallbackCopy(text) {
     const cb = e.target.closest('[data-settle-key]');
     if (!cb) return;
     const k = cb.dataset.settleKey;
-    state.settledTransfers[k] = { settled: cb.checked, ts: Date.now(), by: getActorName() };
+    state.settledTransfers[k] = { settled: cb.checked, amount: Number(cb.dataset.settleAmt) || 0, ts: Date.now(), by: getActorName() };
     commitMutation();
     renderWalica();
   });
@@ -5319,15 +5494,16 @@ function fallbackCopy(text) {
       const idx = state.expenses.findIndex(x => x.id === del.dataset.expDel);
       if (idx < 0) return;
       const removed = state.expenses.splice(idx, 1)[0];
-      state.deletedIds.expenses = [...new Set([...(state.deletedIds.expenses || []), removed.id])];
+      state.deletedIds[removed.id] = Date.now();
       recordHistory('立替削除', `${removed.title} ¥${removed.amount.toLocaleString()}`, 'expense', removed.id);
       commitMutation();
       renderAll();
       showToast(`「${removed.title}」を削除しました`, {
         actionLabel: '元に戻す',
         onAction: () => {
+          removed.ts = Date.now();
           state.expenses.splice(idx, 0, removed);
-          state.deletedIds.expenses = (state.deletedIds.expenses || []).filter(id => id !== removed.id);
+          delete state.deletedIds[removed.id];
           commitMutation();
           renderAll();
         }
@@ -5417,7 +5593,7 @@ function fallbackCopy(text) {
       const idx = state.links.findIndex(x => x.id === id);
       if (idx >= 0) {
         const rem = state.links.splice(idx, 1)[0];
-        state.deletedIds.links = [...new Set([...(state.deletedIds.links || []), id])];
+        state.deletedIds[id] = Date.now();
         recordHistory('URL削除', rem.title, 'link', id);
         commitMutation();
         renderAll();
@@ -5561,8 +5737,28 @@ function fallbackCopy(text) {
     const mid = state.selectedLoginMemberId;
     const nick = document.getElementById('loginNickInput').value.trim();
     if (!mid || !nick) { showToast('メンバーと表示名を入力してください'); return; }
-    state.user = { memberId: mid, name: nick.slice(0, 20) };
-    state.nicknames[mid] = state.user.name;
+    const oldName = getMemberNameById(mid);
+    const newName = nick.slice(0, 20);
+    state.user = { memberId: mid, name: newName };
+    state.nicknames[mid] = newName;
+    if (oldName && oldName !== newName) {
+      const nowTs = Date.now();
+      state.expenses.forEach(exp => {
+        let changed = false;
+        if (exp.payer === oldName) { exp.payer = newName; changed = true; }
+        if (Array.isArray(exp.participants) && exp.participants.includes(oldName)) {
+          exp.participants = Array.from(new Set(exp.participants.map(p => p === oldName ? newName : p)));
+          changed = true;
+        }
+        if (exp.customSplits && Object.prototype.hasOwnProperty.call(exp.customSplits, oldName)) {
+          exp.customSplits[newName] = exp.customSplits[oldName];
+          delete exp.customSplits[oldName];
+          changed = true;
+        }
+        if (changed) exp.ts = nowTs;
+      });
+      if (expSelectedMembers.has(oldName)) { expSelectedMembers.delete(oldName); expSelectedMembers.add(newName); }
+    }
     commitMutation();
     cloudSync.pingPresence();
     document.getElementById('loginModal').classList.remove('open');
