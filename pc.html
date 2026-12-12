@@ -1747,7 +1747,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
         </div>
         <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
           <button class="sync-btn-dark" id="openLinksBtn" type="button"></button>
-          <button class="sync-btn-dark" id="openCrewBtn" type="button"></button>
           <button class="sync-btn-dark" id="openSyncBtn" type="button"></button>
         </div>
       </div>
@@ -1975,13 +1974,16 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
       <button type="button" class="sync-btn-dark" id="closeLoginBtn" aria-label="閉じる">ESC ×</button>
     </div>
     <div class="modal-body">
-      <p style="margin:0 0 10px;font-size:13px;color:var(--text-secondary);line-height:1.5;">
-        編集履歴や割り勘の立替者として表示される名前を選んでください（いつでも変更できます）。
+      <p style="margin:0 0 8px;font-size:13px;color:var(--text-secondary);line-height:1.5;">
+        <strong>① メンバーを選択</strong>して、<strong>② 表示するニックネームを決めて「決定」</strong>を押してください（選択肢は消えません）。
       </p>
       <div class="v6-member-grid" id="pcLoginMemberGrid"></div>
-      <div style="display:flex;gap:6px;margin-top:8px;">
-        <input type="text" class="v6-input" id="pcLoginCustomInput" placeholder="または好きなニックネームを入力" maxlength="24">
-        <button type="button" class="btn-solid btn-primary" id="pcLoginSaveBtn" style="min-height:40px;padding:0 16px;white-space:nowrap;">決定</button>
+      <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border-subtle);">
+        <div style="font-size:12px;font-weight:700;color:var(--text-secondary);margin-bottom:6px;" id="pcLoginSelectedHint">選択中: 未選択（上でメンバーを選ぶか、そのまま入力）</div>
+        <div style="display:flex;gap:6px;">
+          <input type="text" class="v6-input" id="pcLoginCustomInput" placeholder="表示するニックネーム（例: さつま、ゆうと）" maxlength="24">
+          <button type="button" class="btn-solid btn-primary" id="pcLoginSaveBtn" style="min-height:40px;padding:0 18px;white-space:nowrap;">決定</button>
+        </div>
       </div>
     </div>
   </div>
@@ -2020,11 +2022,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
           <span style="font-size:12px;font-weight:700;color:var(--text-secondary);">割り勘対象メンバー</span>
-          <div style="display:flex;gap:4px;">
-            <button type="button" class="btn-solid" id="pcExpCarABtn" style="min-height:28px;padding:0 8px;font-size:12px;">A車のみ</button>
-            <button type="button" class="btn-solid" id="pcExpCarBBtn" style="min-height:28px;padding:0 8px;font-size:12px;">B車のみ</button>
-            <button type="button" class="btn-solid" id="pcExpToggleAllBtn" style="min-height:28px;padding:0 8px;font-size:12px;">全員切替</button>
-          </div>
+          <button type="button" class="btn-solid" id="pcExpToggleAllBtn" style="min-height:28px;padding:0 8px;font-size:12px;">全員切替</button>
         </div>
         <div class="v6-part-chips" id="pcExpParts"></div>
         <div style="display:flex;gap:6px;margin-top:8px;">
@@ -2052,7 +2050,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
     </div>
     <div class="modal-body" style="overflow-y:auto;">
       <p style="margin:0 0 8px;font-size:12.5px;color:var(--text-secondary);">
-        旅程・割り勘・URL集・搭乗者・駐車位置の変更が自動で記録されます（最新100件）。
+        旅程・割り勘・URL集・駐車位置の変更が自動で記録されます（最新100件）。
       </p>
       <div class="v6-part-chips" id="pcHistFilterChips" style="margin-top:0;margin-bottom:8px;">
         <button type="button" class="v6-part-chip active" data-hfilter="all">すべて</button>
@@ -2084,6 +2082,7 @@ const STORAGE_KEY_CARS = 'hiroshima_9trip_cars_v1';
 const STORAGE_KEY_CREW = 'hiroshima_9trip_crew_v3';
 const STORAGE_KEY_LINKS = 'hiroshima_9trip_links_v1';
 const STORAGE_KEY_USER = 'hiroshima_9trip_user_v1';
+const STORAGE_KEY_NICKNAMES = 'hiroshima_9trip_nicknames_v1';
 const STORAGE_KEY_EXPENSES = 'hiroshima_9trip_expenses_v1';
 const STORAGE_KEY_HISTORY = 'hiroshima_9trip_history_v1';
 const STORAGE_KEY_CLOUD = 'hiroshima_9trip_cloud_v1';
@@ -2101,20 +2100,26 @@ const DEFAULT_NICKNAME_OPTIONS = [
 ];
 
 function sanitizeUser(raw) {
-  if (!raw || typeof raw !== 'object') return { name: '' };
-  return { name: String(raw.name || '').trim().slice(0, 24) };
+  if (!raw || typeof raw !== 'object') return { memberId: '', name: '' };
+  return {
+    memberId: String(raw.memberId || '').trim().slice(0, 12),
+    name: String(raw.name || '').trim().slice(0, 24)
+  };
 }
 
-function getMemberNames(crewList) {
-  const list = Array.isArray(crewList) && crewList.length ? crewList : DEFAULT_NICKNAME_OPTIONS;
-  const names = [];
-  list.forEach(m => {
-    const raw = String(m.name || m.full || m.short || '').trim();
-    if (!raw) return;
-    const shortName = raw.split(/[\s　]+/)[0];
-    if (shortName && !names.includes(shortName)) names.push(shortName);
+function sanitizeNicknames(raw) {
+  const out = {};
+  if (!raw || typeof raw !== 'object') return out;
+  DEFAULT_NICKNAME_OPTIONS.forEach(m => {
+    const v = String(raw[m.id] || '').trim().slice(0, 24);
+    if (v) out[m.id] = v;
   });
-  return names.length ? names : DEFAULT_NICKNAME_OPTIONS.map(x => x.short);
+  return out;
+}
+
+function getMemberNames(nickMap) {
+  const map = (nickMap && typeof nickMap === 'object' && !Array.isArray(nickMap)) ? nickMap : {};
+  return DEFAULT_NICKNAME_OPTIONS.map(m => map[m.id] || m.short);
 }
 
 function sanitizeExpenses(raw) {
@@ -2905,6 +2910,9 @@ const StateCodec = {
     if (Array.isArray(st.history) && st.history.length) {
       payload.h = st.history.slice(0, 30).map(x => [x.ts || 0, x.user || '', x.action || '', x.detail || '']);
     }
+    if (st.nicknames && typeof st.nicknames === 'object' && Object.keys(st.nicknames).length) {
+      payload.n = sanitizeNicknames(st.nicknames);
+    }
     return 'v1.' + this._toB64Url(JSON.stringify(payload));
   },
   decode(raw) {
@@ -2978,7 +2986,8 @@ const StateCodec = {
             detail: Array.isArray(arr) ? arr[3] : ''
           })))
         : null;
-      return { favs, plans, resv, cars, crew, links, expenses, history };
+      const nicknames = parsed.n && typeof parsed.n === 'object' ? sanitizeNicknames(parsed.n) : null;
+      return { favs, plans, resv, cars, crew, links, expenses, history, nicknames };
     }
     const parsed = JSON.parse(text);
     const favs = Array.isArray(parsed.favs) ? parsed.favs.filter(id => SPOT_MAP[id]) : null;
@@ -2994,7 +3003,8 @@ const StateCodec = {
       crew: Array.isArray(parsed.crew) ? sanitizeCrew(parsed.crew) : null,
       links: Array.isArray(parsed.links) ? sanitizeLinks(parsed.links) : null,
       expenses: Array.isArray(parsed.expenses) ? sanitizeExpenses(parsed.expenses) : null,
-      history: Array.isArray(parsed.history) ? sanitizeHistory(parsed.history) : null
+      history: Array.isArray(parsed.history) ? sanitizeHistory(parsed.history) : null,
+      nicknames: parsed.nicknames && typeof parsed.nicknames === 'object' ? sanitizeNicknames(parsed.nicknames) : null
     };
   }
 };
@@ -3169,10 +3179,12 @@ const state = {
   cars: safeGetStorage(STORAGE_KEY_CARS, { A: null, B: null }),
   crew: sanitizeCrew(safeGetStorage(STORAGE_KEY_CREW, DEFAULT_CREW)),
   links: sanitizeLinks(safeGetStorage(STORAGE_KEY_LINKS, [])),
-  user: sanitizeUser(safeGetStorage(STORAGE_KEY_USER, { name: '' })),
+  user: sanitizeUser(safeGetStorage(STORAGE_KEY_USER, { memberId: '', name: '' })),
+  nicknames: sanitizeNicknames(safeGetStorage(STORAGE_KEY_NICKNAMES, {})),
   expenses: sanitizeExpenses(safeGetStorage(STORAGE_KEY_EXPENSES, [])),
   history: sanitizeHistory(safeGetStorage(STORAGE_KEY_HISTORY, [])),
-  user: sanitizeUser(safeGetStorage(STORAGE_KEY_USER, { name: '' })),
+  user: sanitizeUser(safeGetStorage(STORAGE_KEY_USER, { memberId: '', name: '' })),
+  nicknames: sanitizeNicknames(safeGetStorage(STORAGE_KEY_NICKNAMES, {})),
   expenses: sanitizeExpenses(safeGetStorage(STORAGE_KEY_EXPENSES, [])),
   history: sanitizeHistory(safeGetStorage(STORAGE_KEY_HISTORY, [])),
   resetArmed: false,
@@ -3915,6 +3927,10 @@ function applyImportedState(decoded) {
     updateWalicaBtnLabel();
     if (document.getElementById('walicaModal').classList.contains('open')) renderWalicaModal();
   }
+  if (decoded.nicknames) {
+    state.nicknames = sanitizeNicknames({ ...(state.nicknames || {}), ...decoded.nicknames });
+    safeSetStorage(STORAGE_KEY_NICKNAMES, state.nicknames);
+  }
   if (decoded.history) {
     state.history = sanitizeHistory(decoded.history);
     safeSetStorage(STORAGE_KEY_HISTORY, state.history);
@@ -4215,10 +4231,7 @@ function addCrewMember() {
   saveCrew();
   renderCrewModal();
 }
-document.getElementById('openCrewBtn').addEventListener('click', () => {
-  renderCrewModal();
-  crewModal.classList.add('open');
-});
+
 document.getElementById('closeCrewBtn').addEventListener('click', () => crewModal.classList.remove('open'));
 crewModal.addEventListener('click', (e) => { if (e.target === crewModal) crewModal.classList.remove('open'); });
 document.getElementById('crewAddBtn').addEventListener('click', addCrewMember);
@@ -4400,37 +4413,68 @@ function updateHistoryBtnLabel() {
   btn.innerHTML = `${icon('clock', 13)}<span>履歴${cnt ? ' (' + cnt + ')' : ''}</span>`;
 }
 
+let pcPickedMemberId = (state.user && state.user.memberId) || '';
+
 function renderLoginModal() {
   const grid = document.getElementById('pcLoginMemberGrid');
-  const cur = (state.user && state.user.name) || '';
-  grid.innerHTML = DEFAULT_NICKNAME_OPTIONS.map(m => `
-    <button type="button" class="v6-member-btn ${cur === m.short ? 'active' : ''}" data-pick-name="${escapeHtml(m.short)}">
-      <span>${escapeHtml(m.short)}</span>
-      <small>${escapeHtml(m.full)}</small>
-    </button>
-  `).join('');
-  document.getElementById('pcLoginCustomInput').value = cur;
-  grid.querySelectorAll('[data-pick-name]').forEach(btn => {
+  if (!pcPickedMemberId && state.user && state.user.memberId) pcPickedMemberId = state.user.memberId;
+  const curNick = (state.user && state.user.name) || '';
+  grid.innerHTML = DEFAULT_NICKNAME_OPTIONS.map(m => {
+    const savedNick = (state.nicknames && state.nicknames[m.id]) || '';
+    const isSel = pcPickedMemberId === m.id;
+    return `
+      <button type="button" class="v6-member-btn ${isSel ? 'active' : ''}" data-pick-id="${escapeHtml(m.id)}">
+        <span>${escapeHtml(savedNick || m.short)}</span>
+        <small>${escapeHtml(m.full)}</small>
+      </button>
+    `;
+  }).join('');
+  const pickedObj = DEFAULT_NICKNAME_OPTIONS.find(m => m.id === pcPickedMemberId);
+  const hint = document.getElementById('pcLoginSelectedHint');
+  if (hint) {
+    hint.textContent = pickedObj
+      ? `選択中: ${pickedObj.full}（ニックネームを編集して「決定」を押してください）`
+      : '選択中: 未選択（上でメンバーを選ぶか、下の欄に直接入力）';
+  }
+  const inp = document.getElementById('pcLoginCustomInput');
+  if (inp && !inp.dataset.dirty) {
+    inp.value = pickedObj ? ((state.nicknames && state.nicknames[pickedObj.id]) || pickedObj.short) : curNick;
+  }
+  grid.querySelectorAll('[data-pick-id]').forEach(btn => {
     btn.addEventListener('click', () => {
-      setNickname(btn.dataset.pickName);
-      document.getElementById('loginModal').classList.remove('open');
+      pcPickedMemberId = btn.dataset.pickId;
+      const m = DEFAULT_NICKNAME_OPTIONS.find(x => x.id === pcPickedMemberId);
+      const inpEl = document.getElementById('pcLoginCustomInput');
+      if (inpEl && m) {
+        inpEl.dataset.dirty = '';
+        inpEl.value = (state.nicknames && state.nicknames[m.id]) || m.short;
+      }
+      renderLoginModal();
+      if (inpEl) inpEl.focus();
     });
   });
 }
 
 function setNickname(name) {
   const cleaned = String(name || '').trim().slice(0, 24);
-  if (!cleaned) { showToast('ニックネームを入力してください'); return; }
-  state.user = { name: cleaned };
+  if (!cleaned) { showToast('ニックネームを入力してください'); return false; }
+  state.user = { memberId: pcPickedMemberId || '', name: cleaned };
   safeSetStorage(STORAGE_KEY_USER, state.user);
+  if (pcPickedMemberId) {
+    state.nicknames = sanitizeNicknames({ ...(state.nicknames || {}), [pcPickedMemberId]: cleaned });
+    safeSetStorage(STORAGE_KEY_NICKNAMES, state.nicknames);
+    pcSelectedParts = new Set(getMemberNames(state.nicknames));
+    recordHistory('ニックネーム', `表示名を「${cleaned}」に設定`);
+  }
   updateLoginBtnLabel();
-  showToast(`「${cleaned}」としてログインしました`);
+  showToast(`「${cleaned}」として記録しました`);
+  return true;
 }
 
-let pcSelectedParts = new Set(getMemberNames(state.crew));
+let pcSelectedParts = new Set(getMemberNames(state.nicknames));
 
 function renderWalicaModal() {
-  const members = getMemberNames(state.crew);
+  const members = getMemberNames(state.nicknames);
   if (!pcSelectedParts.size) members.forEach(m => pcSelectedParts.add(m));
   const res = computeWalica(state.expenses || [], members);
   document.getElementById('pcWalicaSummaryBar').innerHTML = `
@@ -4556,7 +4600,8 @@ cloudSync = createCloudSync({
     crew: state.crew,
     links: state.links,
     expenses: state.expenses,
-    history: state.history
+    history: state.history,
+    nicknames: state.nicknames
   }),
   applyRemoteState: (remoteState, by) => {
     applyImportedState(remoteState);
@@ -4570,9 +4615,12 @@ document.getElementById('openLoginBtn').addEventListener('click', () => {
   document.getElementById('loginModal').classList.add('open');
 });
 document.getElementById('closeLoginBtn').addEventListener('click', () => document.getElementById('loginModal').classList.remove('open'));
+document.getElementById('pcLoginCustomInput').addEventListener('input', (e) => { e.target.dataset.dirty = '1'; });
 document.getElementById('pcLoginSaveBtn').addEventListener('click', () => {
-  setNickname(document.getElementById('pcLoginCustomInput').value);
-  document.getElementById('loginModal').classList.remove('open');
+  if (setNickname(document.getElementById('pcLoginCustomInput').value)) {
+    document.getElementById('pcLoginCustomInput').dataset.dirty = '';
+    document.getElementById('loginModal').classList.remove('open');
+  }
 });
 
 document.getElementById('openWalicaBtn').addEventListener('click', () => {
@@ -4581,7 +4629,7 @@ document.getElementById('openWalicaBtn').addEventListener('click', () => {
 });
 document.getElementById('closeWalicaBtn').addEventListener('click', () => document.getElementById('walicaModal').classList.remove('open'));
 document.getElementById('pcExpToggleAllBtn').addEventListener('click', () => {
-  const members = getMemberNames(state.crew);
+  const members = getMemberNames(state.nicknames);
   if (pcSelectedParts.size === members.length) pcSelectedParts.clear();
   else members.forEach(m => pcSelectedParts.add(m));
   renderWalicaModal();
@@ -4610,7 +4658,7 @@ document.getElementById('pcExpAddBtn').addEventListener('click', () => {
   showToast('立て替えを追加しました');
 });
 document.getElementById('pcWalicaCopyLineBtn').addEventListener('click', () => {
-  copyText(formatWalicaForLine(state.expenses || [], getMemberNames(state.crew)), '精算テキストをコピーしました');
+  copyText(formatWalicaForLine(state.expenses || [], getMemberNames(state.nicknames)), '精算テキストをコピーしました');
 });
 
 document.getElementById('openHistoryBtn').addEventListener('click', () => {
@@ -4682,15 +4730,7 @@ document.querySelectorAll('#pcExpPresetChips [data-exp-preset]').forEach(btn => 
   });
 });
 
-function selectCarMembersPC(carLetter) {
-  const matched = (state.crew || []).filter(m => m.car === carLetter).map(m => String(m.name || '').trim().split(/[\s　]+/)[0]).filter(Boolean);
-  if (!matched.length) { showToast(`${carLetter}車のメンバーが未設定です`); return; }
-  pcSelectedParts = new Set(matched);
-  renderWalicaModal();
-  showToast(`${carLetter}車（${matched.length}名）を選択しました`);
-}
-document.getElementById('pcExpCarABtn').addEventListener('click', () => selectCarMembersPC('A'));
-document.getElementById('pcExpCarBBtn').addEventListener('click', () => selectCarMembersPC('B'));
+
 
 ['loginModal', 'walicaModal', 'historyModal'].forEach(mid => {
   const el = document.getElementById(mid);

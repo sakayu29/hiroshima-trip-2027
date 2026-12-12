@@ -1239,7 +1239,6 @@ html, body {
         <button type="button" class="m-hud-btn" id="mFlyStayBtn" aria-label="宿へ移動"></button>
         <a class="m-hud-btn" id="mNavStayBtn" target="_blank" rel="noopener noreferrer" aria-label="宿へ帰るナビ"></a>
         <button type="button" class="m-hud-btn" id="mToggleRouteBtn" aria-label="ルート表示"></button>
-        <button type="button" class="m-hud-btn" id="mCrewFabBtn" aria-label="搭乗者リスト"></button>
         <button type="button" class="m-hud-btn" id="mLinksFabBtn" aria-label="URLリンク集"></button>
       </div>
 
@@ -1305,7 +1304,6 @@ html, body {
           <h1 class="m-title">4日間旅程（9人旅）</h1>
           <div style="display:flex;gap:5px;">
             <button type="button" class="m-btn" id="mOpenLinksBtn" style="min-height:38px;padding:0 9px;font-size:12.5px;"></button>
-            <button type="button" class="m-btn" id="mOpenCrewBtn" style="min-height:38px;padding:0 9px;font-size:12.5px;"></button>
             <button type="button" class="m-btn" id="openSyncBtn1" style="min-height:38px;padding:0 9px;font-size:12.5px;"></button>
           </div>
         </div>
@@ -1369,11 +1367,7 @@ html, body {
             <span class="v6-hub-tile-title" id="mHubSyncTitle">9人クラウド同期</span>
             <span class="v6-hub-tile-sub" id="mHubSyncSub">Firebase / 短縮コード</span>
           </button>
-          <button type="button" class="v6-hub-tile" id="mHubCrewBtn">
-            <span class="v6-hub-tile-title" id="mHubCrewTitle">搭乗者リスト</span>
-            <span class="v6-hub-tile-sub num" id="mHubCrewSub">9名・車2台</span>
-          </button>
-          <button type="button" class="v6-hub-tile" id="mHubLinksBtn" style="grid-column:1 / -1;">
+          <button type="button" class="v6-hub-tile" id="mHubLinksBtn">
             <span class="v6-hub-tile-title" id="mHubLinksTitle">予約・URLリンク集</span>
             <span class="v6-hub-tile-sub num" id="mHubLinksSub">宿・レンタカー・店URL</span>
           </button>
@@ -1496,13 +1490,16 @@ html, body {
     <button type="button" class="m-btn" id="closeLoginModalBtn" style="padding:0;width:44px;" aria-label="閉じる"></button>
   </header>
   <div class="m-modal-body">
-    <p style="margin:0 0 10px;font-size:14px;color:var(--text-secondary);line-height:1.5;">
-      編集履歴や割り勘の立替者として表示される名前を選んでください。
+    <p style="margin:0 0 10px;font-size:13.5px;color:var(--text-secondary);line-height:1.5;">
+      <strong>① メンバーを選択</strong>して、<strong>② 表示するニックネームを決めて「決定」</strong>を押してください（選択肢は消えません）。
     </p>
     <div class="v6-member-grid" id="mLoginMemberGrid"></div>
-    <div style="display:flex;gap:8px;margin-top:10px;">
-      <input type="text" class="v6-input" id="mLoginCustomInput" placeholder="好きなニックネームを入力" maxlength="24">
-      <button type="button" class="m-btn m-btn-primary" id="mLoginSaveBtn" style="min-height:44px;padding:0 16px;white-space:nowrap;">決定</button>
+    <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border-subtle);">
+      <div style="font-size:12.5px;font-weight:700;color:var(--text-secondary);margin-bottom:6px;" id="mLoginSelectedHint">選択中: 未選択（上でメンバーを選ぶか、そのまま入力）</div>
+      <div style="display:flex;gap:8px;">
+        <input type="text" class="v6-input" id="mLoginCustomInput" placeholder="表示するニックネーム（例: さつま）" maxlength="24">
+        <button type="button" class="m-btn m-btn-primary" id="mLoginSaveBtn" style="min-height:44px;padding:0 18px;white-space:nowrap;">決定</button>
+      </div>
     </div>
   </div>
 </section>
@@ -1541,11 +1538,7 @@ html, body {
       </div>
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
         <span style="font-size:12.5px;font-weight:700;color:var(--text-secondary);">割り勘対象</span>
-        <div style="display:flex;gap:4px;">
-          <button type="button" class="m-btn" id="mExpCarABtn" style="min-height:32px;padding:0 8px;font-size:12px;">A車</button>
-          <button type="button" class="m-btn" id="mExpCarBBtn" style="min-height:32px;padding:0 8px;font-size:12px;">B車</button>
-          <button type="button" class="m-btn" id="mExpToggleAllBtn" style="min-height:32px;padding:0 10px;font-size:12px;">全員切替</button>
-        </div>
+        <button type="button" class="m-btn" id="mExpToggleAllBtn" style="min-height:32px;padding:0 10px;font-size:12px;">全員切替</button>
       </div>
       <div class="v6-part-chips" id="mExpParts"></div>
       <div style="display:flex;gap:8px;margin-top:10px;">
@@ -1571,7 +1564,7 @@ html, body {
   </header>
   <div class="m-modal-body">
     <p style="margin:0 0 8px;font-size:13px;color:var(--text-secondary);">
-      旅程・割り勘・URL集・搭乗者の変更が自動で記録されます（最新100件）。
+      旅程・割り勘・URL集・駐車位置の変更が自動で記録されます（最新100件）。
     </p>
     <div class="v6-part-chips" id="mHistFilterChips" style="margin-top:0;margin-bottom:8px;">
       <button type="button" class="v6-part-chip active" data-hfilter="all">すべて</button>
@@ -1602,6 +1595,7 @@ const STORAGE_KEY_CARS = 'hiroshima_9trip_cars_v1';
 const STORAGE_KEY_CREW = 'hiroshima_9trip_crew_v3';
 const STORAGE_KEY_LINKS = 'hiroshima_9trip_links_v1';
 const STORAGE_KEY_USER = 'hiroshima_9trip_user_v1';
+const STORAGE_KEY_NICKNAMES = 'hiroshima_9trip_nicknames_v1';
 const STORAGE_KEY_EXPENSES = 'hiroshima_9trip_expenses_v1';
 const STORAGE_KEY_HISTORY = 'hiroshima_9trip_history_v1';
 const STORAGE_KEY_CLOUD = 'hiroshima_9trip_cloud_v1';
@@ -1619,20 +1613,26 @@ const DEFAULT_NICKNAME_OPTIONS = [
 ];
 
 function sanitizeUser(raw) {
-  if (!raw || typeof raw !== 'object') return { name: '' };
-  return { name: String(raw.name || '').trim().slice(0, 24) };
+  if (!raw || typeof raw !== 'object') return { memberId: '', name: '' };
+  return {
+    memberId: String(raw.memberId || '').trim().slice(0, 12),
+    name: String(raw.name || '').trim().slice(0, 24)
+  };
 }
 
-function getMemberNames(crewList) {
-  const list = Array.isArray(crewList) && crewList.length ? crewList : DEFAULT_NICKNAME_OPTIONS;
-  const names = [];
-  list.forEach(m => {
-    const raw = String(m.name || m.full || m.short || '').trim();
-    if (!raw) return;
-    const shortName = raw.split(/[\s　]+/)[0];
-    if (shortName && !names.includes(shortName)) names.push(shortName);
+function sanitizeNicknames(raw) {
+  const out = {};
+  if (!raw || typeof raw !== 'object') return out;
+  DEFAULT_NICKNAME_OPTIONS.forEach(m => {
+    const v = String(raw[m.id] || '').trim().slice(0, 24);
+    if (v) out[m.id] = v;
   });
-  return names.length ? names : DEFAULT_NICKNAME_OPTIONS.map(x => x.short);
+  return out;
+}
+
+function getMemberNames(nickMap) {
+  const map = (nickMap && typeof nickMap === 'object' && !Array.isArray(nickMap)) ? nickMap : {};
+  return DEFAULT_NICKNAME_OPTIONS.map(m => map[m.id] || m.short);
 }
 
 function sanitizeExpenses(raw) {
@@ -2423,6 +2423,9 @@ const StateCodec = {
     if (Array.isArray(st.history) && st.history.length) {
       payload.h = st.history.slice(0, 30).map(x => [x.ts || 0, x.user || '', x.action || '', x.detail || '']);
     }
+    if (st.nicknames && typeof st.nicknames === 'object' && Object.keys(st.nicknames).length) {
+      payload.n = sanitizeNicknames(st.nicknames);
+    }
     return 'v1.' + this._toB64Url(JSON.stringify(payload));
   },
   decode(raw) {
@@ -2496,7 +2499,8 @@ const StateCodec = {
             detail: Array.isArray(arr) ? arr[3] : ''
           })))
         : null;
-      return { favs, plans, resv, cars, crew, links, expenses, history };
+      const nicknames = parsed.n && typeof parsed.n === 'object' ? sanitizeNicknames(parsed.n) : null;
+      return { favs, plans, resv, cars, crew, links, expenses, history, nicknames };
     }
     const parsed = JSON.parse(text);
     const favs = Array.isArray(parsed.favs) ? parsed.favs.filter(id => SPOT_MAP[id]) : null;
@@ -2512,7 +2516,8 @@ const StateCodec = {
       crew: Array.isArray(parsed.crew) ? sanitizeCrew(parsed.crew) : null,
       links: Array.isArray(parsed.links) ? sanitizeLinks(parsed.links) : null,
       expenses: Array.isArray(parsed.expenses) ? sanitizeExpenses(parsed.expenses) : null,
-      history: Array.isArray(parsed.history) ? sanitizeHistory(parsed.history) : null
+      history: Array.isArray(parsed.history) ? sanitizeHistory(parsed.history) : null,
+      nicknames: parsed.nicknames && typeof parsed.nicknames === 'object' ? sanitizeNicknames(parsed.nicknames) : null
     };
   }
 };
@@ -2730,11 +2735,7 @@ document.getElementById('openSyncBtn1').innerHTML = `${icon('sync', 14)}<span>�
 document.getElementById('openSyncBtn2').innerHTML = `${icon('sync', 14)}<span>共有・同期</span>`;
 document.getElementById('closeCrewModalBtn').innerHTML = icon('close', 18);
 function updateMobileCrewLabels() {
-  const b1 = document.getElementById('mOpenCrewBtn');
-  if (b1) b1.innerHTML = `${icon('users', 14)}<span>搭乗者(${state.crew.length})</span>`;
-  const fab = document.getElementById('mCrewFabBtn');
-  if (fab) fab.innerHTML = `${icon('users', 16)}<span>搭乗者</span>`;
-}
+    }
 updateMobileCrewLabels();
 document.getElementById('closeLinksModalBtn').innerHTML = icon('close', 18);
 function updateMobileLinksLabels() {
@@ -3441,6 +3442,10 @@ function applyImportedState(decoded) {
     renderMobileHub();
     if (document.getElementById('walicaModal').classList.contains('open')) renderMobileWalicaModal();
   }
+  if (decoded.nicknames) {
+    state.nicknames = sanitizeNicknames({ ...(state.nicknames || {}), ...decoded.nicknames });
+    safeSetStorage(STORAGE_KEY_NICKNAMES, state.nicknames);
+  }
   if (decoded.history) {
     state.history = sanitizeHistory(decoded.history);
     safeSetStorage(STORAGE_KEY_HISTORY, state.history);
@@ -3714,8 +3719,8 @@ function addMobileCrewMember() {
   saveMobileCrew();
   renderMobileCrewModal();
 }
-document.getElementById('mOpenCrewBtn').addEventListener('click', openMobileCrewModal);
-document.getElementById('mCrewFabBtn').addEventListener('click', openMobileCrewModal);
+document.getElementById('mOpenCrewBtn')?.addEventListener('click', openMobileCrewModal);
+document.getElementById('mCrewFabBtn')?.addEventListener('click', openMobileCrewModal);
 document.getElementById('closeCrewModalBtn').addEventListener('click', () => mCrewModal.classList.remove('open'));
 document.getElementById('mCrewAddBtn').addEventListener('click', addMobileCrewMember);
 document.getElementById('mCrewAddInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addMobileCrewMember(); } });
@@ -3863,8 +3868,6 @@ function renderMobileHub() {
   if (wSub) wSub.textContent = `${(state.expenses || []).length}件 ・ ¥${total.toLocaleString('ja-JP')}`;
   const hSub = document.getElementById('mHubHistorySub');
   if (hSub) hSub.textContent = `${(state.history || []).length}件の履歴`;
-  const cSub = document.getElementById('mHubCrewSub');
-  if (cSub) cSub.textContent = `${(state.crew || []).length}名・車2台`;
   const lSub = document.getElementById('mHubLinksSub');
   if (lSub) lSub.textContent = `${(state.links || []).length}件保存済み`;
 
@@ -3883,37 +3886,67 @@ function renderMobileHub() {
   }
 }
 
+let mPickedMemberId = (state.user && state.user.memberId) || '';
+
 function renderMobileLoginModal() {
   const grid = document.getElementById('mLoginMemberGrid');
-  const cur = (state.user && state.user.name) || '';
-  grid.innerHTML = DEFAULT_NICKNAME_OPTIONS.map(m => `
-    <button type="button" class="v6-member-btn ${cur === m.short ? 'active' : ''}" data-pick-name="${escapeHtml(m.short)}">
-      <span>${escapeHtml(m.short)}</span>
-      <small>${escapeHtml(m.full)}</small>
-    </button>
-  `).join('');
-  document.getElementById('mLoginCustomInput').value = cur;
-  grid.querySelectorAll('[data-pick-name]').forEach(btn => {
+  if (!mPickedMemberId && state.user && state.user.memberId) mPickedMemberId = state.user.memberId;
+  const curNick = (state.user && state.user.name) || '';
+  grid.innerHTML = DEFAULT_NICKNAME_OPTIONS.map(m => {
+    const savedNick = (state.nicknames && state.nicknames[m.id]) || '';
+    const isSel = mPickedMemberId === m.id;
+    return `
+      <button type="button" class="v6-member-btn ${isSel ? 'active' : ''}" data-pick-id="${escapeHtml(m.id)}">
+        <span>${escapeHtml(savedNick || m.short)}</span>
+        <small>${escapeHtml(m.full)}</small>
+      </button>
+    `;
+  }).join('');
+  const pickedObj = DEFAULT_NICKNAME_OPTIONS.find(m => m.id === mPickedMemberId);
+  const hint = document.getElementById('mLoginSelectedHint');
+  if (hint) {
+    hint.textContent = pickedObj
+      ? `選択中: ${pickedObj.full}（ニックネームを決めて「決定」を押してください）`
+      : '選択中: 未選択（上でメンバーを選ぶか、下の欄に直接入力）';
+  }
+  const inp = document.getElementById('mLoginCustomInput');
+  if (inp && !inp.dataset.dirty) {
+    inp.value = pickedObj ? ((state.nicknames && state.nicknames[pickedObj.id]) || pickedObj.short) : curNick;
+  }
+  grid.querySelectorAll('[data-pick-id]').forEach(btn => {
     btn.addEventListener('click', () => {
-      setMobileNickname(btn.dataset.pickName);
-      document.getElementById('loginModal').classList.remove('open');
+      mPickedMemberId = btn.dataset.pickId;
+      const m = DEFAULT_NICKNAME_OPTIONS.find(x => x.id === mPickedMemberId);
+      const inpEl = document.getElementById('mLoginCustomInput');
+      if (inpEl && m) {
+        inpEl.dataset.dirty = '';
+        inpEl.value = (state.nicknames && state.nicknames[m.id]) || m.short;
+      }
+      renderMobileLoginModal();
     });
   });
 }
 
 function setMobileNickname(name) {
   const cleaned = String(name || '').trim().slice(0, 24);
-  if (!cleaned) { showToast('ニックネームを入力してください'); return; }
-  state.user = { name: cleaned };
+  if (!cleaned) { showToast('ニックネームを入力してください'); return false; }
+  state.user = { memberId: mPickedMemberId || '', name: cleaned };
   safeSetStorage(STORAGE_KEY_USER, state.user);
+  if (mPickedMemberId) {
+    state.nicknames = sanitizeNicknames({ ...(state.nicknames || {}), [mPickedMemberId]: cleaned });
+    safeSetStorage(STORAGE_KEY_NICKNAMES, state.nicknames);
+    mSelectedParts = new Set(getMemberNames(state.nicknames));
+    recordHistory('ニックネーム', `表示名を「${cleaned}」に設定`);
+  }
   renderMobileHub();
-  showToast(`「${cleaned}」としてログインしました`);
+  showToast(`「${cleaned}」として記録しました`);
+  return true;
 }
 
-let mSelectedParts = new Set(getMemberNames(state.crew));
+let mSelectedParts = new Set(getMemberNames(state.nicknames));
 
 function renderMobileWalicaModal() {
-  const members = getMemberNames(state.crew);
+  const members = getMemberNames(state.nicknames);
   if (!mSelectedParts.size) members.forEach(m => mSelectedParts.add(m));
   const res = computeWalica(state.expenses || [], members);
   document.getElementById('mWalicaSummaryBar').innerHTML = `
@@ -4043,7 +4076,8 @@ cloudSync = createCloudSync({
     crew: state.crew,
     links: state.links,
     expenses: state.expenses,
-    history: state.history
+    history: state.history,
+    nicknames: state.nicknames
   }),
   applyRemoteState: (remoteState, by) => {
     applyImportedState(remoteState);
@@ -4058,7 +4092,6 @@ document.getElementById('closeHistoryModalBtn').innerHTML = icon('close', 18);
 document.getElementById('mHubWalicaTitle').innerHTML = `${icon('yen', 16)}<span>割り勘精算</span>`;
 document.getElementById('mHubHistoryTitle').innerHTML = `${icon('clock', 16)}<span>編集履歴</span>`;
 document.getElementById('mHubSyncTitle').innerHTML = `${icon('sync', 16)}<span>9人クラウド同期</span>`;
-document.getElementById('mHubCrewTitle').innerHTML = `${icon('users', 16)}<span>搭乗者リスト</span>`;
 document.getElementById('mHubLinksTitle').innerHTML = `${icon('externalLink', 16)}<span>予約・URLリンク集</span>`;
 
 document.getElementById('mOpenLoginBtn').addEventListener('click', () => {
@@ -4066,9 +4099,12 @@ document.getElementById('mOpenLoginBtn').addEventListener('click', () => {
   document.getElementById('loginModal').classList.add('open');
 });
 document.getElementById('closeLoginModalBtn').addEventListener('click', () => document.getElementById('loginModal').classList.remove('open'));
+document.getElementById('mLoginCustomInput').addEventListener('input', (e) => { e.target.dataset.dirty = '1'; });
 document.getElementById('mLoginSaveBtn').addEventListener('click', () => {
-  setMobileNickname(document.getElementById('mLoginCustomInput').value);
-  document.getElementById('loginModal').classList.remove('open');
+  if (setMobileNickname(document.getElementById('mLoginCustomInput').value)) {
+    document.getElementById('mLoginCustomInput').dataset.dirty = '';
+    document.getElementById('loginModal').classList.remove('open');
+  }
 });
 
 document.getElementById('mHubWalicaBtn').addEventListener('click', () => {
@@ -4077,7 +4113,7 @@ document.getElementById('mHubWalicaBtn').addEventListener('click', () => {
 });
 document.getElementById('closeWalicaModalBtn').addEventListener('click', () => document.getElementById('walicaModal').classList.remove('open'));
 document.getElementById('mExpToggleAllBtn').addEventListener('click', () => {
-  const members = getMemberNames(state.crew);
+  const members = getMemberNames(state.nicknames);
   if (mSelectedParts.size === members.length) mSelectedParts.clear();
   else members.forEach(m => mSelectedParts.add(m));
   renderMobileWalicaModal();
@@ -4106,7 +4142,7 @@ document.getElementById('mExpAddBtn').addEventListener('click', () => {
   showToast('立て替えを追加しました');
 });
 document.getElementById('mWalicaCopyLineBtn').addEventListener('click', () => {
-  copyText(formatWalicaForLine(state.expenses || [], getMemberNames(state.crew)), '精算テキストをコピーしました');
+  copyText(formatWalicaForLine(state.expenses || [], getMemberNames(state.nicknames)), '精算テキストをコピーしました');
 });
 
 document.getElementById('mHubHistoryBtn').addEventListener('click', () => {
@@ -4121,10 +4157,6 @@ document.getElementById('closeHistoryModalBtn').addEventListener('click', () => 
 
 document.getElementById('mHubSyncBtn').addEventListener('click', () => {
   document.getElementById('syncModal').classList.add('open');
-});
-document.getElementById('mHubCrewBtn').addEventListener('click', () => {
-  renderMobileCrewModal();
-  document.getElementById('crewModal').classList.add('open');
 });
 document.getElementById('mHubLinksBtn').addEventListener('click', () => {
   renderMobileLinksModal();
@@ -4193,15 +4225,7 @@ document.querySelectorAll('#mExpPresetChips [data-exp-preset]').forEach(btn => {
   });
 });
 
-function selectCarMembersMobile(carLetter) {
-  const matched = (state.crew || []).filter(m => m.car === carLetter).map(m => String(m.name || '').trim().split(/[\s　]+/)[0]).filter(Boolean);
-  if (!matched.length) { showToast(`${carLetter}車のメンバーが未設定です`); return; }
-  mSelectedParts = new Set(matched);
-  renderMobileWalicaModal();
-  showToast(`${carLetter}車（${matched.length}名）を選択しました`);
-}
-document.getElementById('mExpCarABtn').addEventListener('click', () => selectCarMembersMobile('A'));
-document.getElementById('mExpCarBBtn').addEventListener('click', () => selectCarMembersMobile('B'));
+
 
 document.getElementById('mLoginCustomInput').addEventListener('keydown', (e) => {
   if (e.key === 'Enter') document.getElementById('mLoginSaveBtn').click();

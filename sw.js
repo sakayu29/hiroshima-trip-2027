@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hiroshima-9trip-v7';
+const CACHE_NAME = 'hiroshima-9trip-v8';
 const APP_SHELL = ['./', './index.html', './pc.html', './mobile.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
