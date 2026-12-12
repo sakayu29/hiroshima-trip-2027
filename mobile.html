@@ -1033,6 +1033,92 @@ html, body {
 }
 .offline-banner.visible { display: inline-flex; }
 
+/* Live Online Presence Bar & Chips */
+.v6-presence-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 28px;
+  padding: 4px 9px;
+  margin: 0 0 8px;
+  border-radius: 6px;
+  border: 1px solid #334155;
+  background: rgba(15, 23, 42, 0.55);
+  color: #E2E8F0;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+.v6-presence-bar:hover { background: #1E293B; border-color: #64748B; }
+.v6-presence-bar-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.v6-presence-bar-cnt {
+  flex-shrink: 0;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(16, 185, 129, 0.18);
+  color: #6EE7B7;
+  font-size: 12px;
+  font-weight: 700;
+}
+.v6-presence-bar.is-offline .v6-presence-bar-cnt {
+  background: rgba(148, 163, 184, 0.16);
+  color: #CBD5E1;
+}
+.v6-presence-box {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+}
+.v6-presence-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+.v6-presence-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.v6-presence-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.v6-presence-chip.is-self {
+  border-color: #0F172A;
+  background: #F0FDF4;
+}
+.v6-presence-dev {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
 .arch-pin { width: 34px; height: 34px; }
 .arch-pin svg { width: 15px; height: 15px; }
 .offline-banner { top: auto; bottom: 14px; left: 12px; transform: none; max-width: calc(100% - 90px); }
@@ -1366,6 +1452,14 @@ html, body {
           <button type="button" class="sync-btn-dark" id="mOpenLoginBtn" style="min-height:38px;padding:0 12px;font-size:13px;">変更</button>
         </div>
 
+        <div class="v6-card">
+          <div class="v6-presence-head">
+            <span style="display:inline-flex;align-items:center;gap:6px;"><span class="v6-sync-dot" id="mHubPresenceDot"></span>同期中のメンバー</span>
+            <span class="num" id="mHubPresenceCount">0人</span>
+          </div>
+          <div class="v6-presence-chips" id="mHubPresenceList"></div>
+        </div>
+
         <div class="v6-hub-grid">
           <button type="button" class="v6-hub-tile" id="mHubWalicaBtn">
             <span class="v6-hub-tile-title" id="mHubWalicaTitle">割り勘精算</span>
@@ -1441,6 +1535,13 @@ html, body {
         <button type="button" class="m-btn" id="mCloudNowBtn" style="min-height:44px;font-size:13px;">今すぐ同期</button>
         <button type="button" class="m-btn" id="mCloudInviteBtn" style="min-height:44px;font-size:13px;">9人招待URLコピー</button>
         <button type="button" class="m-btn" id="mCloudDisconnectBtn" style="min-height:44px;font-size:13px;">切断</button>
+      </div>
+      <div class="v6-presence-box">
+        <div class="v6-presence-head">
+          <span>同期中のメンバー</span>
+          <span class="num" id="mPresenceCount">0人</span>
+        </div>
+        <div class="v6-presence-chips" id="mPresenceList"></div>
       </div>
     </div>
     <p style="margin:0;font-size:14px;line-height:1.6;color:var(--text-secondary);">
@@ -1789,14 +1890,43 @@ function sanitizeCloudConfig(raw) {
   return { dbUrl, room, disconnected };
 }
 
+function renderPresenceChipsHtml(members, connected) {
+  if (!connected) {
+    return '<span style="font-size:12px;color:var(--text-muted);">未接続（接続すると同期中のメンバーが表示されます）</span>';
+  }
+  const list = Array.isArray(members) ? members : [];
+  if (!list.length) {
+    return '<span style="font-size:12px;color:var(--text-muted);">接続を確認中...</span>';
+  }
+  return list.map(m => `
+    <span class="v6-presence-chip ${m.isSelf ? 'is-self' : ''}">
+      <span class="v6-sync-dot online"></span>
+      <span>${escapeHtml(m.name)}${m.isSelf ? '（自分）' : ''}</span>
+      ${m.devices && m.devices.length ? `<span class="v6-presence-dev">${escapeHtml(m.devices.join('・'))}</span>` : ''}
+    </span>
+  `).join('');
+}
+
 function createCloudSync(opts) {
   let config = sanitizeCloudConfig(safeGetStorage(STORAGE_KEY_CLOUD, null));
   let lastEtag = '';
   let lastStateHash = '';
   let pushTimer = null;
   let pollTimer = null;
+  let presenceTimer = null;
+  let roomSeeded = false;
   let inFlight = false;
-  let status = { state: 'offline', label: '未接続', lastSync: 0, lastBy: '' };
+  let clientId = '';
+  try {
+    clientId = sessionStorage.getItem('hiroshima_9trip_cid_v1') || '';
+    if (!clientId) {
+      clientId = 'c_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+      sessionStorage.setItem('hiroshima_9trip_cid_v1', clientId);
+    }
+  } catch (_) {
+    clientId = 'c_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+  }
+  let status = { state: 'offline', label: '未接続', lastSync: 0, lastBy: '', onlineMembers: [] };
 
   function emitStatus(next) {
     status = { ...status, ...next };
@@ -1808,8 +1938,100 @@ function createCloudSync(opts) {
     return `${config.dbUrl}/rooms/${encodeURIComponent(config.room)}.json`;
   }
 
+  function presenceEndpointUrl() {
+    if (!config.dbUrl || !config.room) return '';
+    return `${config.dbUrl}/rooms/${encodeURIComponent(config.room)}/presence/${encodeURIComponent(clientId)}.json`;
+  }
+
   function isConnected() {
     return Boolean(endpointUrl());
+  }
+
+  function extractOnlineMembers(presenceMap) {
+    const entries = [];
+    if (presenceMap && typeof presenceMap === 'object') {
+      Object.entries(presenceMap).forEach(([cid, val]) => {
+        if (!val || typeof val !== 'object') return;
+        const ts = Number(val.lastSeen) || 0;
+        if (!ts && cid !== clientId) return;
+        entries.push({
+          cid,
+          name: String(val.name || 'ゲスト').trim().slice(0, 24) || 'ゲスト',
+          memberId: String(val.memberId || '').trim().slice(0, 12),
+          device: String(val.device || '').trim().slice(0, 12),
+          lastSeen: ts
+        });
+      });
+    }
+    const maxTs = entries.reduce((mx, e) => Math.max(mx, e.lastSeen), 0);
+    const refNow = Math.max(Date.now(), maxTs);
+    const active = entries.filter(e => e.cid === clientId || (e.lastSeen > 0 && (refNow - e.lastSeen) <= 40000));
+    const selfName = opts.getUserName ? (opts.getUserName() || 'ゲスト') : 'ゲスト';
+    const selfMid = opts.getMemberId ? (opts.getMemberId() || '') : '';
+    const selfDev = opts.deviceLabel || '';
+    if (isConnected() && !active.some(e => e.cid === clientId)) {
+      active.push({ cid: clientId, name: selfName, memberId: selfMid, device: selfDev, lastSeen: refNow });
+    }
+    const grouped = new Map();
+    active.forEach(e => {
+      const key = e.memberId ? ('id:' + e.memberId) : ('nm:' + e.name + (e.name === 'ゲスト' ? '_' + e.cid : ''));
+      const prev = grouped.get(key);
+      if (!prev) {
+        grouped.set(key, {
+          key,
+          name: e.name,
+          memberId: e.memberId,
+          devices: e.device ? [e.device] : [],
+          isSelf: e.cid === clientId,
+          lastSeen: e.lastSeen
+        });
+      } else {
+        if (e.cid === clientId) {
+          prev.isSelf = true;
+          prev.name = e.name;
+        } else if (e.lastSeen >= prev.lastSeen) {
+          prev.name = e.name;
+        }
+        prev.lastSeen = Math.max(prev.lastSeen, e.lastSeen);
+        if (e.device && !prev.devices.includes(e.device)) prev.devices.push(e.device);
+      }
+    });
+    return Array.from(grouped.values()).sort((a, b) => (b.isSelf ? 1 : 0) - (a.isSelf ? 1 : 0) || b.lastSeen - a.lastSeen);
+  }
+
+  async function sendPresence() {
+    const pUrl = presenceEndpointUrl();
+    if (!pUrl || !roomSeeded || typeof fetch !== 'function') return;
+    if (typeof document !== 'undefined' && document.hidden) return;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+    try {
+      const name = opts.getUserName ? (opts.getUserName() || 'ゲスト') : 'ゲスト';
+      const memberId = opts.getMemberId ? (opts.getMemberId() || '') : '';
+      const device = opts.deviceLabel || '';
+      await fetchWithTimeout(pUrl, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, memberId, device, lastSeen: { '.sv': 'timestamp' } })
+      }, 5000);
+    } catch (_) {}
+  }
+
+  function removePresence() {
+    const pUrl = presenceEndpointUrl();
+    if (!pUrl || !roomSeeded || typeof fetch !== 'function') return;
+    try {
+      fetch(pUrl, { method: 'DELETE', keepalive: true }).catch(() => {});
+    } catch (_) {}
+  }
+
+  function startPresenceHeartbeat() {
+    stopPresenceHeartbeat();
+    if (!isConnected()) return;
+    presenceTimer = setInterval(() => { sendPresence(); }, 15000);
+  }
+
+  function stopPresenceHeartbeat() {
+    if (presenceTimer) { clearInterval(presenceTimer); presenceTimer = null; }
   }
 
   function fetchWithTimeout(url, fetchOpts, timeoutMs) {
@@ -1871,16 +2093,19 @@ function createCloudSync(opts) {
       const etag = res.headers ? (res.headers.get('ETag') || '') : '';
       const data = await res.json();
       if (data && data.state) {
+        roomSeeded = true;
         const remoteHash = JSON.stringify(data.state);
         if ((etag && etag !== lastEtag) || remoteHash !== lastStateHash) {
           lastEtag = etag;
           lastStateHash = remoteHash;
           opts.applyRemoteState(data.state, data.updatedBy || '');
         }
-        emitStatus({ state: 'online', label: '同期済み', lastSync: Date.now(), lastBy: data.updatedBy || '' });
+        const onlineMembers = extractOnlineMembers(data.presence);
+        emitStatus({ state: 'online', label: '同期済み', lastSync: Date.now(), lastBy: data.updatedBy || '', onlineMembers });
         return data;
       } else {
-        emitStatus({ state: 'online', label: '接続中（初回同期）', lastSync: Date.now() });
+        const onlineMembers = extractOnlineMembers(null);
+        emitStatus({ state: 'online', label: '接続中（初回同期）', lastSync: Date.now(), onlineMembers });
         return null;
       }
     } catch (e) {
@@ -1924,14 +2149,16 @@ function createCloudSync(opts) {
 
       const hash = JSON.stringify(localPayload);
       const res = await fetchWithTimeout(url, {
-        method: 'PUT',
+        method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ updatedAt: { '.sv': 'timestamp' }, updatedBy: by, state: localPayload })
       }, 8000);
       if (!res.ok) throw new Error('HTTP ' + res.status);
+      roomSeeded = true;
       lastEtag = (res.headers && res.headers.get('ETag')) || '';
       lastStateHash = hash;
-      emitStatus({ state: 'online', label: '同期済み', lastSync: Date.now(), lastBy: by });
+      sendPresence();
+      emitStatus({ state: 'online', label: '同期済み', lastSync: Date.now(), lastBy: by, onlineMembers: status.onlineMembers && status.onlineMembers.length ? status.onlineMembers : extractOnlineMembers(null) });
       return true;
     } catch (e) {
       emitStatus({ state: 'error', label: '送信エラー（再試行可）' });
@@ -1978,21 +2205,27 @@ function createCloudSync(opts) {
     safeSetStorage(STORAGE_KEY_CLOUD, config);
     lastEtag = '';
     lastStateHash = '';
+    roomSeeded = false;
     if (isConnected()) {
       const remote = await pullNow(false);
       // If the room is brand-new / empty, immediately seed it with local state!
       if (remote === null) {
         await pushNow();
+      } else if (remote) {
+        await sendPresence();
       }
       startPolling();
+      startPresenceHeartbeat();
     } else {
       stopPolling();
-      emitStatus({ state: 'offline', label: '未接続' });
+      stopPresenceHeartbeat();
+      emitStatus({ state: 'offline', label: '未接続', onlineMembers: [] });
     }
     return config;
   }
 
   function disconnect() {
+    removePresence();
     config = { dbUrl: '', room: config.room || DEFAULT_CLOUD_ROOM, disconnected: true };
     safeSetStorage(STORAGE_KEY_CLOUD, config);
     try {
@@ -2001,8 +2234,10 @@ function createCloudSync(opts) {
     } catch (_) {}
     lastEtag = '';
     lastStateHash = '';
+    roomSeeded = false;
     stopPolling();
-    emitStatus({ state: 'offline', label: '未接続' });
+    stopPresenceHeartbeat();
+    emitStatus({ state: 'offline', label: '未接続', onlineMembers: [] });
   }
 
   function initFromUrl(skipInitialPull) {
@@ -2023,19 +2258,23 @@ function createCloudSync(opts) {
       }
     } catch (e) {}
     if (typeof window !== 'undefined' && window.addEventListener) {
-      window.addEventListener('online', () => { if (isConnected()) safePoll(); });
+      window.addEventListener('online', () => { if (isConnected()) { safePoll(); sendPresence(); } });
+      window.addEventListener('pagehide', () => { removePresence(); });
     }
     if (typeof document !== 'undefined' && document.addEventListener) {
-      document.addEventListener('visibilitychange', () => { if (!document.hidden && isConnected()) safePoll(); });
+      document.addEventListener('visibilitychange', () => { if (!document.hidden && isConnected()) { safePoll(); sendPresence(); } });
     }
     if (isConnected()) {
       if (skipInitialPull) {
-        pushNow().then(() => startPolling());
+        pushNow().then(() => { startPolling(); startPresenceHeartbeat(); });
       } else {
-        pullNow(true).then(() => startPolling());
+        pullNow(true).then((remote) => {
+          if (remote === null) return pushNow();
+          if (remote) return sendPresence();
+        }).then(() => { startPolling(); startPresenceHeartbeat(); });
       }
     } else {
-      emitStatus({ state: 'offline', label: '未接続' });
+      emitStatus({ state: 'offline', label: '未接続', onlineMembers: [] });
     }
   }
 
@@ -2049,6 +2288,7 @@ function createCloudSync(opts) {
     pullNow,
     pushNow,
     schedulePush,
+    pingPresence: sendPresence,
     initFromUrl
   };
 }
@@ -3977,6 +4217,7 @@ function setMobileNickname(name) {
   migrateMobileExpenseName(oldName, cleaned);
   mSelectedParts = new Set(getMemberNames(state.nicknames));
   recordHistory('ニックネーム', `表示名を「${cleaned}」に設定`);
+  if (cloudSync && cloudSync.pingPresence) cloudSync.pingPresence();
   renderMobileHub();
   showToast(`「${cleaned}」として記録しました`);
   return true;
@@ -4098,9 +4339,21 @@ function renderMobileCloudSyncUI(st, cfg) {
   if (dot) dot.className = 'v6-sync-dot ' + dotCls;
   if (label) label.textContent = st.lastBy ? `${st.label} (${st.lastBy})` : st.label;
   const hubBadge = document.getElementById('mHubSyncBadge');
-  if (hubBadge) hubBadge.innerHTML = `<span class="v6-sync-dot ${dotCls}" id="mHubSyncDot"></span>${escapeHtml(st.label)}`;
+  const members = Array.isArray(st.onlineMembers) ? st.onlineMembers : [];
+  const connected = Boolean(cfg && cfg.dbUrl && st.state !== 'offline');
+  if (hubBadge) hubBadge.innerHTML = `<span class="v6-sync-dot ${dotCls}" id="mHubSyncDot"></span>${escapeHtml(st.label)}${connected && members.length ? ' ・ ' + members.length + '人' : ''}`;
   const hubSub = document.getElementById('mHubSyncSub');
-  if (hubSub) hubSub.textContent = cfg.dbUrl ? `接続中: ${cfg.room}` : 'Firebase / 短縮コード';
+  if (hubSub) hubSub.textContent = cfg.dbUrl ? `接続中: ${cfg.room} (${members.length}人)` : 'Firebase / 短縮コード';
+  const hubPDot = document.getElementById('mHubPresenceDot');
+  if (hubPDot) hubPDot.className = 'v6-sync-dot ' + dotCls;
+  const hubPCnt = document.getElementById('mHubPresenceCount');
+  if (hubPCnt) hubPCnt.textContent = connected ? `${members.length}人` : '未接続';
+  const hubPList = document.getElementById('mHubPresenceList');
+  if (hubPList) hubPList.innerHTML = renderPresenceChipsHtml(members, connected);
+  const mPCnt = document.getElementById('mPresenceCount');
+  if (mPCnt) mPCnt.textContent = connected ? `${members.length}人` : '未接続';
+  const mPList = document.getElementById('mPresenceList');
+  if (mPList) mPList.innerHTML = renderPresenceChipsHtml(members, connected);
   const urlIn = document.getElementById('mCloudUrlInput');
   const roomIn = document.getElementById('mCloudRoomInput');
   if (urlIn && document.activeElement !== urlIn && !urlIn.value && cfg.dbUrl) urlIn.value = cfg.dbUrl;
@@ -4109,6 +4362,8 @@ function renderMobileCloudSyncUI(st, cfg) {
 
 cloudSync = createCloudSync({
   getUserName: currentUserName,
+  getMemberId: () => (state.user && state.user.memberId) || '',
+  deviceLabel: 'スマホ',
   getStatePayload: () => ({
     favs: Array.from(state.favs),
     plans: state.plans,
