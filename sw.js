@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hiroshima-9trip-v16';
+const CACHE_NAME = 'hiroshima-9trip-v17';
 const APP_SHELL = ['./', './index.html', './pc.html', './mobile.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 const CDN_ASSETS = [
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
@@ -37,13 +37,13 @@ self.addEventListener('fetch', (event) => {
 
   if (url.hostname === 'unpkg.com') {
     event.respondWith((async () => {
-      const hit = await caches.match(req);
+      const hit = await caches.match(req.url) || await caches.match(req);
       if (hit) return hit;
       try {
-        const res = await fetch(req);
+        const res = await fetch(req.url, { mode: 'cors' });
         if (res && res.ok) {
           const copy = res.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
+          caches.open(CACHE_NAME).then((c) => c.put(req.url, copy)).catch(() => {});
         }
         return res;
       } catch (_) {
@@ -73,7 +73,7 @@ self.addEventListener('fetch', (event) => {
       if (hit) return hit;
       if (req.mode === 'navigate') {
         const fallback = url.pathname.endsWith('pc.html') ? './pc.html' : './mobile.html';
-        return caches.match(fallback);
+        return (await caches.match(fallback)) || Response.error();
       }
       return Response.error();
     }

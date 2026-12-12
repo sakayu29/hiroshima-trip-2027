@@ -860,6 +860,33 @@ h1, h2, h3, p { margin: 0; }
 .custom-split-row > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .custom-split-row > input { width: 108px; flex-shrink: 0; }
 
+/* v17 Outdoor High-Contrast Map Pins, Hover & Focus-Visible Accessibility */
+.stay-beacon.is-hovered {
+  transform: scale(1.16);
+  box-shadow: 0 0 0 4px rgba(194, 65, 12, 0.35), 0 6px 16px rgba(15, 23, 42, 0.38);
+}
+.search-input::-webkit-search-cancel-button,
+.m-search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+:is(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+html[data-outdoor="1"] .arch-cluster,
+html[data-outdoor="1"] .marker-cluster div,
+html[data-outdoor="1"] .stay-beacon,
+html[data-outdoor="1"] .car-pin,
+html[data-outdoor="1"] .route-num-pin {
+  outline: 2px solid #0F172A;
+  box-shadow: 0 0 0 3px #FFFFFF, 0 4px 10px rgba(0, 0, 0, 0.45);
+}
+html[data-outdoor="1"] .badge,
+html[data-outdoor="1"] .transit-badge {
+  border: 1.5px solid #0F172A;
+}
+
 
 /* ===== MOBILE EDITION v13 SOLID ARCHITECTURAL STYLES ===== */
 :root {
@@ -895,7 +922,7 @@ input, select, textarea {
 /* ===== SLIM DARK TOP BAR ===== */
 .m-topbar {
   height: calc(var(--m-top-h) + env(safe-area-inset-top, 0px));
-  padding: env(safe-area-inset-top, 0px) 12px 0;
+  padding: env(safe-area-inset-top, 0px) max(12px, env(safe-area-inset-right, 0px)) 0 max(12px, env(safe-area-inset-left, 0px));
   background: var(--accent-primary);
   color: #FFFFFF;
   display: flex;
@@ -966,8 +993,8 @@ input, select, textarea {
 .m-map-hud {
   position: absolute;
   top: 8px;
-  left: 8px;
-  right: 8px;
+  left: max(8px, env(safe-area-inset-left, 0px));
+  right: max(8px, env(safe-area-inset-right, 0px));
   z-index: 520;
   display: flex;
   flex-direction: column;
@@ -1071,7 +1098,7 @@ input, select, textarea {
 .m-chip-strip::-webkit-scrollbar { display: none; }
 
 .m-area-sel {
-  height: 38px;
+  height: 44px;
   padding: 0 9px;
   border-radius: 999px;
   border: 1.5px solid var(--border-strong);
@@ -1119,8 +1146,9 @@ input, select, textarea {
 /* Bottom-Left Car Pill & Bottom-Right 2 FABs */
 .m-car-bl {
   position: absolute;
-  left: 10px;
+  left: max(10px, env(safe-area-inset-left, 0px));
   bottom: 14px;
+  max-width: calc(100% - 76px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
   z-index: 510;
   display: flex;
   flex-direction: column;
@@ -1132,9 +1160,10 @@ input, select, textarea {
 .m-car-pill {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 4px;
   padding: 4px 6px 4px 10px;
-  border-radius: 999px;
+  border-radius: 14px;
   border: 1.5px solid var(--car-color, #1D4ED8);
   background: var(--surface-card);
   color: var(--car-color, #1D4ED8);
@@ -1144,6 +1173,10 @@ input, select, textarea {
 }
 .m-car-mini-btn {
   min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   padding: 0 8px;
   border-radius: 999px;
   border: 1px solid var(--border-subtle);
@@ -1225,7 +1258,7 @@ input, select, textarea {
 .m-list-overlay {
   display: none;
   position: absolute;
-  top: 102px;
+  top: 108px;
   left: 0;
   right: 0;
   bottom: 0;
@@ -1509,7 +1542,7 @@ input, select, textarea {
   grid-template-columns: repeat(4, 1fr);
   background: var(--surface-card);
   border-top: 1.5px solid var(--border-strong);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
   flex-shrink: 0;
   z-index: 640;
 }
@@ -1609,6 +1642,8 @@ input, select, textarea {
   max-width: 100%;
 }
 .m-toast.show { display: inline-flex; }
+.onboard-btn, .toast-action-btn { min-height: 44px; min-width: 44px; }
+.m-fabs-br { right: max(10px, env(safe-area-inset-right, 0px)); }
 
 </style>
 </head>
@@ -1711,7 +1746,7 @@ input, select, textarea {
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
             <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800">
               <span>出発</span>
-              <input class="m-input" id="mPlanStart" type="time" value="09:30" style="width:auto;min-height:38px;padding:4px 8px">
+              <input class="m-input" id="mPlanStart" type="time" value="09:30" style="width:auto;min-height:44px;padding:4px 8px">
             </label>
             <span id="mPlanStats" style="font-size:12px;font-weight:800;color:var(--text-secondary)">0件</span>
           </div>
@@ -1815,7 +1850,7 @@ input, select, textarea {
       <div class="m-scroll" id="mWalicaSettlePane" style="display:none">
         <div class="m-card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-            <label style="display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:800">
+            <label style="display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:800;min-height:44px">
               <input type="checkbox" id="mWalicaRound100" style="width:20px;height:20px"> 100円単位丸め
             </label>
             <button class="m-btn m-btn-primary m-btn-sm" id="mWalicaCopyLineBtn" type="button"><span data-ico="copy"></span><span>LINE用コピー</span></button>
@@ -2114,17 +2149,17 @@ const DEFAULT_CREW = [
 ];
 
 const STAY_ID = 'stay-01';
-const CAT_MAP = Object.fromEntries(CATEGORIES.map(c => [c.id, c]));
-const SPOT_MAP = Object.fromEntries(SPOTS.map(s => [s.id, s]));
-const SPOT_INDEX = Object.fromEntries(SPOTS.map((s, i) => [s.id, i]));
+const CAT_MAP = Object.assign(Object.create(null), Object.fromEntries(CATEGORIES.map(c => [c.id, c])));
+const SPOT_MAP = Object.assign(Object.create(null), Object.fromEntries(SPOTS.map(s => [s.id, s])));
+const SPOT_INDEX = Object.assign(Object.create(null), Object.fromEntries(SPOTS.map((s, i) => [s.id, i])));
 const PARKING_SPOTS = SPOTS.filter(s => s.category === 'parking');
 
-const RESV_META = {
+const RESV_META = Object.assign(Object.create(null), {
   none:     { label: '未定',   cls: '' },
   required: { label: '要予約', cls: 'badge-resv-required' },
   booked:   { label: '予約済', cls: 'badge-resv-booked' },
   split:    { label: '2組分割', cls: 'badge-resv-split' }
-};
+});
 
 const LINK_CATEGORIES = [
   { id: 'flight', label: '航空券', bg: '#EFF6FF', ink: '#1D4ED8', border: '#BFDBFE' },
@@ -2133,7 +2168,7 @@ const LINK_CATEGORIES = [
   { id: 'shop', label: '店・予約', bg: '#FEF2F2', ink: '#B91C1C', border: '#FECACA' },
   { id: 'other', label: 'その他', bg: '#F1F5F9', ink: '#334155', border: '#CBD5E1' }
 ];
-const LINK_CAT_MAP = Object.fromEntries(LINK_CATEGORIES.map(c => [c.id, c]));
+const LINK_CAT_MAP = Object.assign(Object.create(null), Object.fromEntries(LINK_CATEGORIES.map(c => [c.id, c])));
 
 const _svg = (body, size = 16) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
@@ -2289,8 +2324,9 @@ function sanitizeCustomSplits(raw) {
   let hasAny = false;
   Object.entries(raw).forEach(([k, v]) => {
     const name = String(k || '').trim().slice(0, 24);
+    if (!name || name === '__proto__' || name === 'constructor' || name === 'prototype') return;
     const amt = Number(v);
-    if (name && Number.isFinite(amt) && amt >= 0 && amt <= 10000000) {
+    if (Number.isFinite(amt) && amt >= 0 && amt <= 10000000) {
       out[name] = Math.round(amt);
       hasAny = true;
     }
@@ -2336,7 +2372,7 @@ function sanitizeSettledTransfers(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
   Object.entries(raw).forEach(([k, v]) => {
     const key = String(k || '').trim().slice(0, 64);
-    if (!key || !v || typeof v !== 'object') return;
+    if (!key || key === '__proto__' || key === 'constructor' || key === 'prototype' || !v || typeof v !== 'object') return;
     out[key] = {
       settled: Boolean(v.settled),
       amount: Math.max(0, Math.round(Number(v.amount) || 0)),
@@ -2361,9 +2397,11 @@ function sanitizeCars(raw) {
       return;
     }
     const sp = SPOT_MAP[spotId];
-    const lat = Number.isFinite(Number(v.lat)) ? Number(v.lat) : (sp ? sp.lat : NaN);
-    const lng = Number.isFinite(Number(v.lng)) ? Number(v.lng) : (sp ? sp.lng : NaN);
-    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+    const rawLat = (v.lat === null || v.lat === undefined || v.lat === '') ? NaN : Number(v.lat);
+    const rawLng = (v.lng === null || v.lng === undefined || v.lng === '') ? NaN : Number(v.lng);
+    const lat = Number.isFinite(rawLat) ? rawLat : (sp ? sp.lat : NaN);
+    const lng = Number.isFinite(rawLng) ? rawLng : (sp ? sp.lng : NaN);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) return;
     out[k] = {
       spotId,
       name: String(v.name || (sp ? cleanSpotName(sp.name) : '')).trim().slice(0, 60),
@@ -2547,7 +2585,7 @@ function formatWalicaForLine(expenses, memberNames, opts = {}) {
     lines.push('■ 精算送金リスト（最小回数）');
     res.transfers.forEach(t => {
       const st = settledMap[transferKey(t)];
-      const amtOk = st && ((st.exactAmount > 0 && st.exactAmount === t.exactAmount) || (st.amount > 0 && st.amount === t.amount));
+      const amtOk = Boolean(st && (st.exactAmount > 0 ? st.exactAmount === t.exactAmount : (st.amount > 0 && st.amount === t.amount)));
       const done = st && st.settled && amtOk ? ' [済]' : '';
       lines.push(`・${t.from} → ${t.to} : ¥${t.amount.toLocaleString('ja-JP')}${done}`);
     });
@@ -2598,14 +2636,17 @@ function formatHistoryTime(ts) {
 
 function normalizeSafeUrl(raw) {
   let u = String(raw || '').trim();
-  if (!u || /\s/.test(u)) return '';
-  if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(u)) u = 'https://' + u;
+  if (!u || /[\s\u0000-\u001f\u007f\\]/.test(u)) return '';
+  if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(u)) {
+    if (/^[/.]/.test(u)) return '';
+    u = 'https://' + u;
+  }
   try {
     const parsed = new URL(u);
     if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return '';
     if (parsed.username || parsed.password) return '';
     const host = parsed.hostname || '';
-    if (!host || !host.includes('.') || host.startsWith('.') || host.endsWith('.') || !/^[a-z0-9.-]+$/i.test(host)) return '';
+    if (!host || !host.includes('.') || host.startsWith('.') || host.endsWith('.') || host.includes('..') || !/^[a-z0-9.-]+$/i.test(host)) return '';
     return parsed.href.slice(0, 1000);
   } catch (e) {
     return '';
@@ -2664,14 +2705,19 @@ function getSpotTotalExpense(spotId, expenses) {
 function getWarningMeta(note) {
   if (!note) return null;
   const mk = (level, tag) => ({ level, tag, label: tag, cls: level === 'danger' ? 'v6-badge-danger' : 'v6-badge-warn' });
-  if (/(閉城|焼失|冬季閉鎖|閉鎖)/.test(note)) return mk('danger', '閉鎖・注意');
+  const dangerNote = String(note).replace(/増水時は閉鎖/g, '');
+  if (/(閉城|焼失|冬季閉鎖|閉鎖|入館不可|3\/31まで休館)/.test(dangerNote)) return mk('danger', '閉鎖・注意');
   if (/(修復工事|工事中|改修)/.test(note)) return mk('danger', '工事中');
   if (/(移転)/.test(note)) return mk('warn', '移転済');
+  const cleanedForDays = String(note)
+    .replace(/第[1-3](?:[・、]第?[1-3])*[月火水木金土日]曜?(?:[・、][月火水木金土日]曜?)*(?:定休|休館|休業|休(?!憩))?/g, '')
+    .replace(/冬季火曜休は3\/14まで[^。／]*/g, '')
+    .replace(/(?:沿道|一部|併設)[^。／]*定休[^。／]*/g, '');
   const closedDays = [];
-  if (/(?:火曜(?:[・、][^。／]{0,12})?(?:定休|休|営業NG)|定休日[^。／]{0,12}火曜|3\/23[^。／]{0,6}(?:定休|休|振替休))/.test(note)) closedDays.push('火');
-  if (/(?:水曜(?:[・、][^。／]{0,12})?(?:定休|休|営業NG)|定休日[^。／]{0,12}水曜|3\/24[^。／]{0,6}(?:定休|休))/.test(note)) closedDays.push('水');
-  if (/(?:木曜(?:[・、][^。／]{0,12})?(?:定休|休|営業NG)|定休日[^。／]{0,12}木曜|3\/25[^。／]{0,6}(?:定休|休))/.test(note)) closedDays.push('木');
-  if (/(?:金曜(?:[・、][^。／]{0,12})?(?:定休|休|営業NG)|定休日[^。／]{0,12}金曜|3\/26[^。／]{0,6}(?:定休|休))/.test(note)) closedDays.push('金');
+  if (/(?:火曜?(?:[・、][^。／]{0,12})?(?:定休|休業|休(?!憩)|営業NG)|(?:[月水木金土日]曜?[・、])+火曜?(?:定休|休業|休(?!憩)|営業NG)|定休日[^。／]{0,12}火曜?|3\/23[^。／]{0,6}(?:定休|休業|休(?!憩)|振替休))/.test(cleanedForDays)) closedDays.push('火');
+  if (/(?:水曜?(?:[・、][^。／]{0,12})?(?:定休|休業|休(?!憩)|営業NG)|(?:[月火木金土日]曜?[・、])+水曜?(?:定休|休業|休(?!憩)|営業NG)|定休日[^。／]{0,12}水曜?|3\/24[^。／]{0,6}(?:定休|休業|休(?!憩)))/.test(cleanedForDays)) closedDays.push('水');
+  if (/(?:木曜?(?:[・、][^。／]{0,12})?(?:定休|休業|休(?!憩)|営業NG)|(?:[月火水金土日]曜?[・、])+木曜?(?:定休|休業|休(?!憩)|営業NG)|定休日[^。／]{0,12}木曜?|3\/25[^。／]{0,6}(?:定休|休業|休(?!憩)))/.test(cleanedForDays)) closedDays.push('木');
+  if (/(?:金曜?(?:[・、][^。／]{0,12})?(?:定休|休業|休(?!憩)|営業NG)|(?:[月火水木土日]曜?[・、])+金曜?(?:定休|休業|休(?!憩)|営業NG)|定休日[^。／]{0,12}金曜?|3\/26[^。／]{0,6}(?:定休|休業|休(?!憩)))/.test(cleanedForDays)) closedDays.push('金');
   if (closedDays.length) return mk('warn', closedDays.length === 1 ? `${closedDays[0]}曜定休` : `${closedDays.join('・')}定休`);
   if (/(要予約|予約必須)/.test(note)) return mk('warn', '要予約');
   if (/(休止|改定|注意)/.test(note)) return mk('warn', '要確認');
@@ -2846,15 +2892,20 @@ function mergePlansWithDefaults(saved) {
   if (!Array.isArray(saved) || saved.length !== 4) return JSON.parse(JSON.stringify(DEFAULT_PLANS));
   return DEFAULT_PLANS.map((dp, idx) => {
     const sp = saved[idx] && typeof saved[idx] === 'object' ? saved[idx] : {};
+    const rawStart = typeof sp.startTime === 'string' && /^\d:\d{2}$/.test(sp.startTime.trim())
+      ? ('0' + sp.startTime.trim())
+      : sp.startTime;
+    const updAt = Number(sp.updatedAt) || 0;
+    const stops = Array.isArray(sp.stops)
+      ? sp.stops
+          .filter(x => x && typeof x === 'object' && SPOT_MAP[x.id])
+          .map(x => ({ id: x.id, stayMin: clampStayMin(x.stayMin) }))
+      : (updAt > 0 ? [] : JSON.parse(JSON.stringify(dp.stops)));
     return {
       ...JSON.parse(JSON.stringify(dp)),
-      startTime: isValidHHMM(sp.startTime) ? sp.startTime : dp.startTime,
-      updatedAt: Number(sp.updatedAt) || 0,
-      stops: Array.isArray(sp.stops)
-        ? sp.stops
-            .filter(x => x && typeof x === 'object' && SPOT_MAP[x.id])
-            .map(x => ({ id: x.id, stayMin: clampStayMin(x.stayMin) }))
-        : JSON.parse(JSON.stringify(dp.stops))
+      startTime: isValidHHMM(rawStart) ? rawStart : dp.startTime,
+      updatedAt: updAt,
+      stops
     };
   });
 }
@@ -2879,11 +2930,11 @@ const StateCodec = {
     const safeSt = st && typeof st === 'object' ? st : {};
     const f = Array.from(safeSt.favs || []).map(id => SPOT_INDEX[id]).filter(i => i !== undefined);
     const p = (Array.isArray(safeSt.plans) ? safeSt.plans : DEFAULT_PLANS).map(pl => [
-      parseMinutes(pl.startTime || '09:00'),
-      pl.stops.map(s => [SPOT_INDEX[s.id], Number(s.stayMin ?? 45)]).filter(([idx]) => idx !== undefined)
+      parseMinutes((pl && pl.startTime) || '09:00'),
+      (pl && Array.isArray(pl.stops) ? pl.stops : []).map(s => [SPOT_INDEX[s.id], Number(s.stayMin ?? 45)]).filter(([idx]) => idx !== undefined)
     ]);
     const r = {};
-    Object.entries(st.resv || {}).forEach(([id, val]) => {
+    Object.entries(safeSt.resv || {}).forEach(([id, val]) => {
       const idx = SPOT_INDEX[id];
       if (idx !== undefined && val && (val.status !== 'none' || val.memo)) {
         r[idx] = [val.status || 'none', val.memo || ''];
@@ -2891,25 +2942,27 @@ const StateCodec = {
     });
     const c = {};
     ['A', 'B'].forEach(k => {
-      const pin = st.cars && st.cars[k];
-      if (pin && SPOT_INDEX[pin.spotId] !== undefined) {
-        c[k] = [SPOT_INDEX[pin.spotId], pin.time || ''];
+      const pin = safeSt.cars && safeSt.cars[k];
+      if (pin && pin.spotId && SPOT_INDEX[pin.spotId] !== undefined) {
+        c[k] = [SPOT_INDEX[pin.spotId], pin.time || '', Number(pin.ts) || 0];
+      } else if (pin && !pin.spotId && Number(pin.ts) > 0) {
+        c[k] = [-1, '', Number(pin.ts)];
       }
     });
-    const payload = { f, p };
+    const payload = { v: 2, f, p };
     if (Object.keys(r).length) payload.r = r;
     if (Object.keys(c).length) payload.c = c;
-    if (Array.isArray(st.crew)) {
-      payload.m = st.crew.map(x => [x.name || '', x.car || '', x.driver ? 1 : 0, x.kana || '', x.dob || '']);
+    if (Array.isArray(safeSt.crew)) {
+      payload.m = safeSt.crew.map(x => [x.name || '', x.car || '', x.driver ? 1 : 0, x.kana || '', x.dob || '', x.romaji || '']);
     }
-    if (Array.isArray(st.links) && st.links.length) {
-      payload.l = st.links.map(x => [x.cat || 'other', x.title || '', x.url || '', x.memo || '', x.spotId || '']);
+    if (Array.isArray(safeSt.links) && safeSt.links.length) {
+      payload.l = safeSt.links.map(x => [x.cat || 'other', x.title || '', x.url || '', x.memo || '', x.spotId || '', x.id || '', x.by || '']);
     }
-    if (Array.isArray(st.expenses) && st.expenses.length) {
-      payload.e = st.expenses.map(x => [x.id || '', x.title || '', x.amount || 0, x.payer || '', x.participants || [], x.note || '', x.ts || 0, x.by || '', x.spotId || '', x.customSplits || null]);
+    if (Array.isArray(safeSt.expenses) && safeSt.expenses.length) {
+      payload.e = safeSt.expenses.map(x => [x.id || '', x.title || '', x.amount || 0, x.payer || '', x.participants || [], x.note || '', x.ts || 0, x.by || '', x.spotId || '', x.customSplits || null]);
     }
-    if (Array.isArray(st.history) && st.history.length) {
-      payload.h = st.history.slice(0, 30).map(x => [x.ts || 0, x.user || '', x.action || '', x.detail || '']);
+    if (Array.isArray(safeSt.history) && safeSt.history.length) {
+      payload.h = safeSt.history.slice(0, 30).map(x => [x.ts || 0, x.user || '', x.action || '', x.detail || '']);
     }
     if (safeSt.nicknames && typeof safeSt.nicknames === 'object' && Object.keys(safeSt.nicknames).length) {
       payload.n = sanitizeNicknames(safeSt.nicknames);
@@ -2951,12 +3004,17 @@ const StateCodec = {
         const sp = SPOTS[Number(idx)];
         if (sp && Array.isArray(arr)) resv[sp.id] = { status: arr[0] || 'none', memo: arr[1] || '' };
       });
+      const isV2 = Number(parsed.v) >= 2;
       const cars = { A: null, B: null };
       ['A', 'B'].forEach(k => {
         const arr = parsed.c && parsed.c[k];
+        if (Array.isArray(arr) && arr[0] === -1 && Number(arr[2]) > 0) {
+          cars[k] = { spotId: '', ts: Number(arr[2]) };
+          return;
+        }
         const sp = Array.isArray(arr) ? SPOTS[arr[0]] : null;
         if (sp) {
-          cars[k] = { spotId: sp.id, name: sp.shortName || sp.name, lat: sp.lat, lng: sp.lng, time: arr[1] || '', ts: Date.now() };
+          cars[k] = { spotId: sp.id, name: sp.shortName || sp.name, lat: sp.lat, lng: sp.lng, time: arr[1] || '', ts: Number(arr[2]) || Date.now() };
         }
       });
       const crew = Array.isArray(parsed.m)
@@ -2966,19 +3024,21 @@ const StateCodec = {
             car: Array.isArray(arr) && (arr[1] === 'A' || arr[1] === 'B') ? arr[1] : '',
             driver: Boolean(Array.isArray(arr) && arr[2]),
             kana: Array.isArray(arr) ? String(arr[3] || '') : '',
-            dob: Array.isArray(arr) ? String(arr[4] || '') : ''
+            dob: Array.isArray(arr) ? String(arr[4] || '') : '',
+            romaji: Array.isArray(arr) ? String(arr[5] || '') : ''
           }))
         : null;
       const links = Array.isArray(parsed.l)
         ? sanitizeLinks(parsed.l.map((arr, idx) => ({
-            id: 'l' + (idx + 1),
+            id: (Array.isArray(arr) && arr[5]) ? String(arr[5]) : ('l' + (idx + 1)),
             cat: Array.isArray(arr) ? arr[0] : 'other',
             title: Array.isArray(arr) ? arr[1] : '',
             url: Array.isArray(arr) ? arr[2] : '',
             memo: Array.isArray(arr) ? arr[3] : '',
-            spotId: Array.isArray(arr) ? arr[4] : ''
+            spotId: Array.isArray(arr) ? arr[4] : '',
+            by: (Array.isArray(arr) && arr[6]) ? String(arr[6]) : ''
           })))
-        : null;
+        : (isV2 ? [] : null);
       const expenses = Array.isArray(parsed.e)
         ? sanitizeExpenses(parsed.e.map((arr, idx) => ({
             id: Array.isArray(arr) ? arr[0] : ('exp_' + idx),
@@ -2992,7 +3052,7 @@ const StateCodec = {
             spotId: Array.isArray(arr) ? arr[8] : '',
             customSplits: Array.isArray(arr) ? arr[9] : null
           })))
-        : null;
+        : (isV2 ? [] : null);
       const history = Array.isArray(parsed.h)
         ? sanitizeHistory(parsed.h.map((arr, idx) => ({
             id: 'h_' + idx + '_' + (Array.isArray(arr) ? arr[0] : 0),
@@ -3001,11 +3061,11 @@ const StateCodec = {
             action: Array.isArray(arr) ? arr[2] : '',
             detail: Array.isArray(arr) ? arr[3] : ''
           })))
-        : null;
-      const nicknames = parsed.n && typeof parsed.n === 'object' ? sanitizeNicknames(parsed.n) : null;
-      const settledTransfers = parsed.st && typeof parsed.st === 'object' ? sanitizeSettledTransfers(parsed.st) : null;
-      const favMeta = parsed.fm && typeof parsed.fm === 'object' ? sanitizeFavMeta(parsed.fm) : null;
-      const deletedIds = parsed.d && typeof parsed.d === 'object' ? normalizeTombstones(parsed.d) : null;
+        : (isV2 ? [] : null);
+      const nicknames = parsed.n && typeof parsed.n === 'object' ? sanitizeNicknames(parsed.n) : (isV2 ? {} : null);
+      const settledTransfers = parsed.st && typeof parsed.st === 'object' ? sanitizeSettledTransfers(parsed.st) : (isV2 ? {} : null);
+      const favMeta = parsed.fm && typeof parsed.fm === 'object' ? sanitizeFavMeta(parsed.fm) : (isV2 ? {} : null);
+      const deletedIds = parsed.d && typeof parsed.d === 'object' ? normalizeTombstones(parsed.d) : (isV2 ? {} : null);
       return { favs, plans, resv, cars, crew, links, expenses, history, nicknames, settledTransfers, favMeta, deletedIds };
     }
     const parsed = JSON.parse(text);
@@ -3047,7 +3107,19 @@ function sanitizeCloudConfig(raw) {
   if (!raw || typeof raw !== 'object') return { dbUrl: DEFAULT_CLOUD_DB_URL, room: DEFAULT_CLOUD_ROOM, disconnected: false };
   const disconnected = Boolean(raw.disconnected);
   let dbUrl = String(raw.dbUrl || '').trim().replace(/\/+$/, '');
-  if (dbUrl && !/^https:\/\//i.test(dbUrl)) dbUrl = '';
+  if (dbUrl) {
+    try {
+      const parsed = new URL(dbUrl);
+      const validHost = /^[a-z0-9-]+(?:\.[a-z0-9-]+)?\.(?:firebaseio\.com|firebasedatabase\.app)$/i.test(parsed.hostname || '');
+      if (parsed.protocol === 'https:' && !parsed.username && !parsed.password && parsed.pathname === '/' && !parsed.search && !parsed.hash && validHost) {
+        dbUrl = parsed.origin;
+      } else {
+        dbUrl = '';
+      }
+    } catch (_) {
+      dbUrl = '';
+    }
+  }
   if (!dbUrl && !disconnected) dbUrl = DEFAULT_CLOUD_DB_URL;
   let room = String(raw.room || DEFAULT_CLOUD_ROOM).trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 48);
   if (!room) room = DEFAULT_CLOUD_ROOM;
@@ -3093,6 +3165,8 @@ function createCloudSync(rawOpts) {
   let needsRePush = false;
   let mutationSeq = 0;
   let pendingChanges = 0;
+  let syncEpoch = 0;
+  let serverTimeOffset = 0;
   let listenersBound = false;
   let clientId = '';
   try {
@@ -3114,6 +3188,11 @@ function createCloudSync(rawOpts) {
   function endpointUrl() {
     if (!config.dbUrl || !config.room) return '';
     return `${config.dbUrl}/rooms/${encodeURIComponent(config.room)}.json`;
+  }
+
+  function stateEndpointUrl() {
+    if (!config.dbUrl || !config.room) return '';
+    return `${config.dbUrl}/rooms/${encodeURIComponent(config.room)}/state.json`;
   }
 
   function presenceEndpointUrl() {
@@ -3142,7 +3221,8 @@ function createCloudSync(rawOpts) {
       });
     }
     const maxTs = entries.reduce((mx, e) => Math.max(mx, e.lastSeen), 0);
-    const refNow = maxTs > 0 ? maxTs : Date.now();
+    const approxNow = Date.now() + serverTimeOffset;
+    const refNow = Math.max(approxNow, maxTs);
     const active = entries.filter(e => e.cid === clientId || (e.lastSeen > 0 && (refNow - e.lastSeen) <= 40000));
     const selfName = opts.getUserName ? (opts.getUserName() || 'ゲスト') : 'ゲスト';
     const selfMid = opts.getMemberId ? (opts.getMemberId() || '') : '';
@@ -3186,11 +3266,23 @@ function createCloudSync(rawOpts) {
       const name = opts.getUserName ? (opts.getUserName() || 'ゲスト') : 'ゲスト';
       const memberId = opts.getMemberId ? (opts.getMemberId() || '') : '';
       const device = opts.deviceLabel || '';
-      await fetchWithTimeout(pUrl, {
+      const pRes = await fetchWithTimeout(pUrl, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name, memberId, device, lastSeen: { '.sv': 'timestamp' } })
       }, 5000);
+      if (pRes && pRes.ok) {
+        try {
+          const pData = await pRes.json();
+          if (pData && typeof pData.lastSeen === 'number' && pData.lastSeen > 0) {
+            serverTimeOffset = pData.lastSeen - Date.now();
+          }
+        } catch (_) {
+          const dateHdr = pRes.headers && pRes.headers.get('Date');
+          const parsedDate = dateHdr ? Date.parse(dateHdr) : NaN;
+          if (Number.isFinite(parsedDate)) serverTimeOffset = parsedDate - Date.now();
+        }
+      }
     } catch (_) {}
   }
 
@@ -3340,24 +3432,51 @@ function createCloudSync(rawOpts) {
     }
   }
 
+  function mergeRemoteIntoLocal(localPayload, rs) {
+    if (!rs || typeof rs !== 'object') return localPayload;
+    const rTombs = normalizeTombstones(rs.deletedIds);
+    const lTombs = normalizeTombstones(localPayload.deletedIds);
+    const mergedTombs = { ...rTombs };
+    Object.keys(lTombs).forEach(k => { mergedTombs[k] = Math.max(mergedTombs[k] || 0, lTombs[k]); });
+    const mergedFav = mergeFavs(localPayload.favs, localPayload.favMeta, rs.favs, rs.favMeta);
+    return {
+      ...localPayload,
+      favs: mergedFav.favs,
+      favMeta: mergedFav.favMeta,
+      plans: mergePlansByDay(localPayload.plans, rs.plans),
+      resv: mergeResvMap(localPayload.resv, rs.resv),
+      cars: mergeCars(localPayload.cars, rs.cars),
+      settledTransfers: mergeSettled(localPayload.settledTransfers, rs.settledTransfers),
+      deletedIds: mergedTombs,
+      expenses: sanitizeExpenses(mergeWithTombstones(localPayload.expenses, rs.expenses, mergedTombs, 200)),
+      links: sanitizeLinks(mergeWithTombstones(localPayload.links, rs.links, mergedTombs, 100)),
+      nicknames: sanitizeNicknames({ ...(rs.nicknames || {}), ...(localPayload.nicknames || {}) }),
+      history: sanitizeHistory(mergeById(localPayload.history, rs.history, 100))
+    };
+  }
+
   async function pullNow(silent) {
     const url = endpointUrl();
     if (!url || typeof fetch !== 'function') {
       emitStatus({ state: 'offline', label: '未接続' });
-      return null;
+      return { disconnected: true };
     }
     if (pendingChanges > 0) {
-      await pushNow();
-      return { pushed: true };
+      return (await pushNow()) ? { pushed: true } : undefined;
     }
     const seqAtStart = mutationSeq;
+    const epoch = syncEpoch;
     try {
       if (!silent) emitStatus({ state: 'syncing', label: '同期中...' });
       const res = await fetchWithTimeout(url, { method: 'GET', cache: 'no-store', headers: { 'X-Firebase-ETag': 'true' } }, 8000);
+      if (epoch !== syncEpoch) return null;
       if (!res.ok) throw new Error('HTTP ' + res.status);
+      const dateHdr = res.headers && res.headers.get('Date');
+      const parsedDate = dateHdr ? Date.parse(dateHdr) : NaN;
+      if (Number.isFinite(parsedDate)) serverTimeOffset = parsedDate - Date.now();
       const etag = res.headers ? (res.headers.get('ETag') || '') : '';
       const data = await res.json();
-      if (pendingChanges > 0 || pushInFlight || mutationSeq !== seqAtStart) {
+      if (epoch !== syncEpoch || pendingChanges > 0 || pushInFlight || mutationSeq !== seqAtStart) {
         return null;
       }
       if (data && data.state) {
@@ -3379,6 +3498,7 @@ function createCloudSync(rawOpts) {
         return null;
       }
     } catch (e) {
+      if (epoch !== syncEpoch) return null;
       emitStatus({ state: 'error', label: pendingChanges > 0 ? `未送信${pendingChanges}件` : 'オフライン' });
       return undefined;
     }
@@ -3386,60 +3506,64 @@ function createCloudSync(rawOpts) {
 
   async function pushNow() {
     const url = endpointUrl();
-    if (!url || typeof fetch !== 'function') return false;
+    const sUrl = stateEndpointUrl();
+    if (!url || !sUrl || typeof fetch !== 'function') return false;
     if (pushTimer) { clearTimeout(pushTimer); pushTimer = null; }
     if (pushInFlight) { needsRePush = true; return false; }
     pushInFlight = true;
     const seqAtStart = mutationSeq;
+    const epoch = syncEpoch;
     try {
       const by = opts.getUserName ? (opts.getUserName() || 'ゲスト') : 'ゲスト';
       emitStatus({ state: 'syncing', label: '送信中...' });
-      let localPayload = opts.getStatePayload();
-      const preMergeHash = JSON.stringify(localPayload);
-      try {
-        const getRes = await fetchWithTimeout(url, { method: 'GET', cache: 'no-store' }, 5000);
-        if (getRes.ok) {
-          const remote = await getRes.json();
-          if (remote && remote.state && typeof remote.state === 'object') {
-            const rs = remote.state;
-            const rTombs = normalizeTombstones(rs.deletedIds);
-            const lTombs = normalizeTombstones(localPayload.deletedIds);
-            const mergedTombs = { ...rTombs };
-            Object.keys(lTombs).forEach(k => { mergedTombs[k] = Math.max(mergedTombs[k] || 0, lTombs[k]); });
-            const mergedFav = mergeFavs(localPayload.favs, localPayload.favMeta, rs.favs, rs.favMeta);
-            localPayload = {
-              ...localPayload,
-              favs: mergedFav.favs,
-              favMeta: mergedFav.favMeta,
-              plans: mergePlansByDay(localPayload.plans, rs.plans),
-              resv: mergeResvMap(localPayload.resv, rs.resv),
-              cars: mergeCars(localPayload.cars, rs.cars),
-              settledTransfers: mergeSettled(localPayload.settledTransfers, rs.settledTransfers),
-              deletedIds: mergedTombs,
-              expenses: sanitizeExpenses(mergeWithTombstones(localPayload.expenses, rs.expenses, mergedTombs, 200)),
-              links: sanitizeLinks(mergeWithTombstones(localPayload.links, rs.links, mergedTombs, 100)),
-              nicknames: sanitizeNicknames({ ...(rs.nicknames || {}), ...(localPayload.nicknames || {}) }),
-              history: sanitizeHistory(mergeById(localPayload.history, rs.history, 100))
-            };
-          }
-        }
-      } catch (_) {}
 
-      const hash = JSON.stringify(localPayload);
-      const res = await fetchWithTimeout(url, {
+      const getRes = await fetchWithTimeout(sUrl, { method: 'GET', cache: 'no-store', headers: { 'X-Firebase-ETag': 'true' } }, 6000);
+      if (epoch !== syncEpoch) return false;
+      if (!getRes.ok && getRes.status !== 404) throw new Error('HTTP ' + getRes.status);
+      let remoteEtag = getRes.status === 404 ? 'null_etag' : ((getRes.headers && getRes.headers.get('ETag')) || 'null_etag');
+      let remoteState = getRes.status === 404 ? null : await getRes.json();
+
+      let finalPayload = null;
+      let preMergeHash = '';
+      let hash = '';
+      let writtenEtag = '';
+
+      for (let attempt = 0; attempt < 4; attempt++) {
+        if (epoch !== syncEpoch) return false;
+        const baseLocal = opts.getStatePayload();
+        preMergeHash = JSON.stringify(baseLocal);
+        finalPayload = mergeRemoteIntoLocal(baseLocal, remoteState);
+        hash = JSON.stringify(finalPayload);
+
+        const putRes = await fetchWithTimeout(sUrl, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', 'X-Firebase-ETag': 'true', 'If-Match': remoteEtag || 'null_etag' },
+          body: hash
+        }, 8000);
+        if (epoch !== syncEpoch) return false;
+        if (putRes.status === 412 && attempt < 3) {
+          remoteEtag = (putRes.headers && putRes.headers.get('ETag')) || 'null_etag';
+          try { remoteState = await putRes.json(); } catch (_) { remoteState = null; }
+          continue;
+        }
+        if (!putRes.ok) throw new Error('HTTP ' + putRes.status);
+        writtenEtag = (putRes.headers && putRes.headers.get('ETag')) || '';
+        break;
+      }
+
+      fetchWithTimeout(url, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json', 'X-Firebase-ETag': 'true' },
-        body: JSON.stringify({ updatedAt: { '.sv': 'timestamp' }, updatedBy: by, state: localPayload })
-      }, 8000);
-      if (!res.ok) throw new Error('HTTP ' + res.status);
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ updatedAt: { '.sv': 'timestamp' }, updatedBy: by })
+      }, 5000).catch(() => {});
+
       roomSeeded = true;
-      const nextEtag = res.headers && res.headers.get('ETag');
-      if (nextEtag) lastEtag = nextEtag;
+      if (writtenEtag) lastEtag = writtenEtag;
       lastStateHash = hash;
       if (mutationSeq === seqAtStart) {
         pendingChanges = 0;
         if (hash !== preMergeHash && opts.applyRemoteState) {
-          opts.applyRemoteState(localPayload, by);
+          opts.applyRemoteState(finalPayload, by);
         }
       } else {
         needsRePush = true;
@@ -3448,14 +3572,15 @@ function createCloudSync(rawOpts) {
       emitStatus({ state: 'online', label: '同期済み', lastSync: Date.now(), lastBy: by, onlineMembers: status.onlineMembers && status.onlineMembers.length ? status.onlineMembers : extractOnlineMembers(null) });
       return true;
     } catch (e) {
+      if (epoch !== syncEpoch) return false;
       pendingChanges = Math.max(1, pendingChanges);
       emitStatus({ state: 'error', label: `未送信${pendingChanges}件（圏外）` });
       return false;
     } finally {
       pushInFlight = false;
-      if (needsRePush) {
+      if (needsRePush && epoch === syncEpoch) {
         needsRePush = false;
-        setTimeout(() => { pushNow(); }, 200);
+        pushTimer = setTimeout(() => { pushNow(); }, 200);
       }
     }
   }
@@ -3495,6 +3620,7 @@ function createCloudSync(rawOpts) {
 
   async function configure(nextCfg, roomArg) {
     removePresence();
+    syncEpoch++;
     if (pushTimer) { clearTimeout(pushTimer); pushTimer = null; }
     pendingChanges = 0;
     needsRePush = false;
@@ -3505,6 +3631,12 @@ function createCloudSync(rawOpts) {
         : { dbUrl: DEFAULT_CLOUD_DB_URL, room: DEFAULT_CLOUD_ROOM, disconnected: false });
     config = sanitizeCloudConfig(raw);
     safeSetStorage(STORAGE_KEY_CLOUD, config);
+    try {
+      if (config.dbUrl) {
+        localStorage.setItem('hiroshima_last_db', StateCodec._toB64Url(config.dbUrl));
+        localStorage.setItem('hiroshima_last_room', config.room);
+      }
+    } catch (_) {}
     lastEtag = '';
     lastStateHash = '';
     roomSeeded = false;
@@ -3524,8 +3656,15 @@ function createCloudSync(rawOpts) {
 
   function disconnect() {
     removePresence();
+    syncEpoch++;
+    if (pushTimer) { clearTimeout(pushTimer); pushTimer = null; }
+    needsRePush = false;
     config = { dbUrl: '', room: config.room || DEFAULT_CLOUD_ROOM, disconnected: true };
     safeSetStorage(STORAGE_KEY_CLOUD, config);
+    try {
+      localStorage.removeItem('hiroshima_last_db');
+      localStorage.removeItem('hiroshima_last_room');
+    } catch (_) {}
     lastEtag = '';
     lastStateHash = '';
     roomSeeded = false;
@@ -3542,7 +3681,9 @@ function createCloudSync(rawOpts) {
       const roomParam = params.get('room');
       if (dbEncoded) {
         const decodedUrl = StateCodec._fromB64Url(dbEncoded);
-        const next = sanitizeCloudConfig({ dbUrl: decodedUrl, room: roomParam || config.room, disconnected: false });
+        const cleanDecoded = String(decodedUrl || '').trim().replace(/\/+$/, '');
+        const fallbackRoom = (cleanDecoded && config.dbUrl && cleanDecoded !== config.dbUrl) ? DEFAULT_CLOUD_ROOM : config.room;
+        const next = sanitizeCloudConfig({ dbUrl: decodedUrl, room: roomParam || fallbackRoom, disconnected: false });
         if (next.dbUrl) {
           config = next;
           safeSetStorage(STORAGE_KEY_CLOUD, config);
@@ -3838,20 +3979,27 @@ function fallbackCopy(text) {
     if (state.history.length > 60) state.history = state.history.slice(0, 60);
     safeSetStorage(STORAGE_KEY_HISTORY, state.history);
   }
+  let lastQuotaToastTs = 0;
   function saveAllLocal() {
-    safeSetStorage(STORAGE_KEY_FAVS, [...state.favs]);
-    safeSetStorage(STORAGE_KEY_FAVMETA, state.favMeta);
-    safeSetStorage(STORAGE_KEY_PLANS, state.plans);
-    safeSetStorage(STORAGE_KEY_RESV, state.resv);
-    safeSetStorage(STORAGE_KEY_CARS, state.cars);
-    safeSetStorage(STORAGE_KEY_CREW, state.crew);
-    safeSetStorage(STORAGE_KEY_LINKS, state.links);
-    safeSetStorage(STORAGE_KEY_USER, state.user);
-    safeSetStorage(STORAGE_KEY_NICKNAMES, state.nicknames);
-    safeSetStorage(STORAGE_KEY_EXPENSES, state.expenses);
-    safeSetStorage(STORAGE_KEY_SETTLED, state.settledTransfers);
-    safeSetStorage(STORAGE_KEY_HISTORY, state.history);
-    safeSetStorage(STORAGE_KEY_DELETED, state.deletedIds);
+    const ok = [
+      safeSetStorage(STORAGE_KEY_FAVS, [...state.favs]),
+      safeSetStorage(STORAGE_KEY_FAVMETA, state.favMeta),
+      safeSetStorage(STORAGE_KEY_PLANS, state.plans),
+      safeSetStorage(STORAGE_KEY_RESV, state.resv),
+      safeSetStorage(STORAGE_KEY_CARS, state.cars),
+      safeSetStorage(STORAGE_KEY_CREW, state.crew),
+      safeSetStorage(STORAGE_KEY_LINKS, state.links),
+      safeSetStorage(STORAGE_KEY_USER, state.user),
+      safeSetStorage(STORAGE_KEY_NICKNAMES, state.nicknames),
+      safeSetStorage(STORAGE_KEY_EXPENSES, state.expenses),
+      safeSetStorage(STORAGE_KEY_SETTLED, state.settledTransfers),
+      safeSetStorage(STORAGE_KEY_HISTORY, state.history),
+      safeSetStorage(STORAGE_KEY_DELETED, state.deletedIds)
+    ].every(Boolean);
+    if (!ok && Date.now() - lastQuotaToastTs > 8000) {
+      lastQuotaToastTs = Date.now();
+      showToast('端末の保存容量上限によりローカル保存に失敗しました');
+    }
   }
   function getExportPayload() {
     return {
@@ -3861,20 +4009,41 @@ function fallbackCopy(text) {
       history: state.history, deletedIds: state.deletedIds
     };
   }
-  function applyImportedPayload(p) {
+  function applyImportedPayload(p, isCloud) {
     if (!p || typeof p !== 'object') return;
+    const prevNick = { ...state.nicknames };
     if (Array.isArray(p.favs)) state.favs = new Set(p.favs.filter(id => SPOT_MAP[id]));
+    else if (isCloud) state.favs = new Set();
     if (p.favMeta && typeof p.favMeta === 'object') state.favMeta = sanitizeFavMeta(p.favMeta);
+    else if (isCloud) state.favMeta = {};
     if (Array.isArray(p.plans)) state.plans = mergePlansWithDefaults(p.plans);
     if (p.resv && typeof p.resv === 'object') state.resv = sanitizeResv(p.resv);
+    else if (isCloud) state.resv = {};
     if (p.cars && typeof p.cars === 'object') state.cars = sanitizeCars(p.cars);
+    else if (isCloud) state.cars = { A: null, B: null };
     if (Array.isArray(p.crew)) state.crew = sanitizeCrew(p.crew);
     if (Array.isArray(p.links)) state.links = sanitizeLinks(p.links);
+    else if (isCloud) state.links = [];
     if (p.nicknames && typeof p.nicknames === 'object') state.nicknames = sanitizeNicknames(p.nicknames);
+    else if (isCloud) state.nicknames = {};
     if (Array.isArray(p.expenses)) state.expenses = sanitizeExpenses(p.expenses);
+    else if (isCloud) state.expenses = [];
     if (p.settledTransfers && typeof p.settledTransfers === 'object') state.settledTransfers = sanitizeSettledTransfers(p.settledTransfers);
+    else if (isCloud) state.settledTransfers = {};
     if (Array.isArray(p.history)) state.history = sanitizeHistory(p.history);
+    else if (isCloud) state.history = [];
     if (p.deletedIds && typeof p.deletedIds === 'object') state.deletedIds = normalizeTombstones(p.deletedIds);
+    else if (isCloud) state.deletedIds = {};
+    if (typeof expSelectedMembers !== 'undefined') {
+      DEFAULT_NICKNAME_OPTIONS.forEach(m => {
+        const oldN = prevNick[m.id] || m.short;
+        const newN = state.nicknames[m.id] || m.short;
+        if (oldN !== newN && expSelectedMembers.has(oldN)) {
+          expSelectedMembers.delete(oldN);
+          expSelectedMembers.add(newN);
+        }
+      });
+    }
     saveAllLocal();
   }
   function commitMutation() { saveAllLocal(); cloudSync.schedulePush(); }
@@ -3884,7 +4053,7 @@ function fallbackCopy(text) {
   let groupedRemote = 0;
   function notifyRemote(remote) {
     const prevId = state.history[0] ? state.history[0].id : '';
-    applyImportedPayload(remote);
+    applyImportedPayload(remote, true);
     renderAll();
     const top = state.history[0];
     if (!top || top.id === prevId) return;
@@ -3918,10 +4087,21 @@ function fallbackCopy(text) {
   });
 
   // ===== OS BACK BUTTON HISTORY STACK =====
+  let overlayDepth = 0;
+  let ignoringPop = false;
   function pushOverlayState(tag) {
-    try { history.pushState({ mOverlay: tag }, ''); } catch (_) {}
+    try { history.pushState({ mOverlay: tag }, ''); overlayDepth++; } catch (_) {}
+  }
+  function unwindOverlayState() {
+    if (overlayDepth > 0) {
+      overlayDepth--;
+      ignoringPop = true;
+      try { history.back(); } catch (_) { ignoringPop = false; }
+    }
   }
   window.addEventListener('popstate', () => {
+    if (ignoringPop) { ignoringPop = false; return; }
+    if (overlayDepth > 0) overlayDepth--;
     if (document.getElementById('mLoginModal').classList.contains('open')) {
       document.getElementById('mLoginModal').classList.remove('open'); return;
     }
@@ -3929,10 +4109,10 @@ function fallbackCopy(text) {
       document.getElementById('mSyncModal').classList.remove('open'); return;
     }
     if (document.getElementById('mFilterBackdrop').classList.contains('open')) {
-      document.getElementById('mFilterBackdrop').classList.remove('open'); return;
+      document.getElementById('mFilterBackdrop').classList.remove('open'); renderExplore(); return;
     }
-    if (state.sheetDetent !== 'closed') { closeSheet(); return; }
-    if (state.listOpen) { setListOpen(false); return; }
+    if (state.tab === 'map' && state.sheetDetent !== 'closed') { closeSheet(true); return; }
+    if (state.tab === 'map' && state.listOpen) { setListOpen(false, true); return; }
   });
 
   // ===== MAP =====
@@ -3990,7 +4170,7 @@ function fallbackCopy(text) {
       if (state.dayFilter !== 'all' && !(Array.isArray(s.day) && s.day.includes(Number(state.dayFilter)))) return false;
       if (state.favOnly && !state.favs.has(s.id)) return false;
       if (state.group9Only && !s.groupOk) return false;
-      if (state.budget3kOnly && !(s.minPrice > 0 && s.minPrice <= 3000)) return false;
+      if (state.budget3kOnly && !(typeof s.minPrice === 'number' && s.minPrice >= 0 && s.minPrice <= 3000)) return false;
       if (q && !(SPOT_SEARCH_INDEX[s.id] || '').includes(q)) return false;
       if (bounds && !bounds.contains([s.lat, s.lng])) return false;
       return true;
@@ -4079,12 +4259,19 @@ function fallbackCopy(text) {
     renderExplore();
   }
 
-  function setListOpen(open) {
+  function setListOpen(open, fromPop) {
+    const wasOpen = state.listOpen;
     state.listOpen = open;
     document.getElementById('mListOverlay').classList.toggle('open', open);
     document.getElementById('mListToggleBtn').classList.toggle('active', open);
     document.getElementById('mListToggleLabel').textContent = open ? '地図' : 'リスト';
-    if (open) { closeSheet(); pushOverlayState('list'); }
+    if (open) {
+      document.getElementById('mFabMenu').classList.remove('open');
+      closeSheet(true);
+      if (!wasOpen) pushOverlayState('list');
+    } else if (wasOpen && !fromPop) {
+      unwindOverlayState();
+    }
   }
 
   // ===== 3-DETENT MULTI-DETENT BOTTOM SHEET =====
@@ -4102,24 +4289,29 @@ function fallbackCopy(text) {
   function openSpotSheet(spotId, detent = 'peek') {
     const s = SPOT_MAP[spotId];
     if (!s) return;
+    document.getElementById('mFabMenu').classList.remove('open');
     const prev = state.selectedSpotId;
     state.selectedSpotId = spotId;
     if (prev && prev !== spotId) updateMarkerIcon(prev);
     updateMarkerIcon(spotId);
-    if (state.listOpen) setListOpen(false);
+    if (state.listOpen) setListOpen(false, true);
 
     const wasClosed = state.sheetDetent === 'closed';
     map.flyTo([s.lat, s.lng], Math.max(map.getZoom(), 15), { duration: 0.4 });
     renderSheetContent();
+    const bodyEl = document.getElementById('mSheetBody');
+    if (bodyEl) bodyEl.scrollTop = 0;
     setSheetDetent(detent);
     if (wasClosed) pushOverlayState('sheet');
   }
 
-  function closeSheet() {
+  function closeSheet(fromPop) {
+    const wasOpen = state.sheetDetent !== 'closed';
     const prev = state.selectedSpotId;
     state.selectedSpotId = null;
     if (prev) updateMarkerIcon(prev);
     setSheetDetent('closed');
+    if (wasOpen && !fromPop) unwindOverlayState();
   }
 
   function renderSheetFooter() {
@@ -4237,7 +4429,7 @@ function fallbackCopy(text) {
         <div class="m-field-label" style="margin:0">近くの駐車場</div>
         ${nearbyP.map(p => `
           <button class="m-btn m-btn-sm" data-mopen-spot="${p.spot.id}" type="button" style="justify-content:space-between;width:100%">
-            <span style="overflow:hidden;text-overflow:ellipsis">${escapeHtml(cleanSpotName(p.spot.name))}</span>
+            <span style="overflow:hidden;text-overflow:ellipsis">${escapeHtml(cleanSpotName(p.spot.name))}${p.viaFerry ? '（フェリー乗換）' : ''}</span>
             <span style="color:var(--text-muted)">${formatDist(p.km)}</span>
           </button>
         `).join('')}
@@ -4283,6 +4475,7 @@ function fallbackCopy(text) {
   // Touch drag gesture on bottom sheet handle
   let dragStartY = 0;
   let dragStartH = 0;
+  let dragMoved = false;
   const sheetEl = document.getElementById('mSheet');
   const handleEl = document.getElementById('mSheetHandle');
   handleEl.addEventListener('touchstart', (e) => {
@@ -4290,11 +4483,14 @@ function fallbackCopy(text) {
     if (e.target.closest('button, a, input')) return;
     dragStartY = e.touches[0].clientY;
     dragStartH = sheetEl.getBoundingClientRect().height;
+    dragMoved = false;
     sheetEl.classList.add('is-dragging');
   }, { passive: true });
   handleEl.addEventListener('touchmove', (e) => {
     if (!sheetEl.classList.contains('is-dragging')) return;
     const dy = dragStartY - e.touches[0].clientY;
+    if (!dragMoved && Math.abs(dy) < 6) return;
+    dragMoved = true;
     const maxH = document.querySelector('.m-stage').clientHeight * 0.94;
     const nextH = Math.max(80, Math.min(maxH, dragStartH + dy));
     sheetEl.style.height = nextH + 'px';
@@ -4302,15 +4498,17 @@ function fallbackCopy(text) {
   handleEl.addEventListener('touchend', () => {
     if (!sheetEl.classList.contains('is-dragging')) return;
     sheetEl.classList.remove('is-dragging');
+    sheetEl.style.height = '';
+    if (!dragMoved) return;
     const h = sheetEl.getBoundingClientRect().height;
     const stageH = document.querySelector('.m-stage').clientHeight;
-    sheetEl.style.height = '';
     if (h < 130) closeSheet();
     else if (h < stageH * 0.36) setSheetDetent('peek');
     else if (h < stageH * 0.72) setSheetDetent('medium');
     else setSheetDetent('large');
   });
   handleEl.addEventListener('touchcancel', () => {
+    dragMoved = false;
     sheetEl.classList.remove('is-dragging');
     sheetEl.style.height = '';
   });
@@ -4403,9 +4601,9 @@ function fallbackCopy(text) {
             ${renderResvBadge(s.id, state.resv)}
           </div>
           <div style="display:flex;gap:4px">
-            <button class="m-btn m-btn-sm" data-mtl-up="${idx}" type="button" ${idx === 0 ? 'disabled' : ''}>${icon('chevronUp', 15)}</button>
-            <button class="m-btn m-btn-sm" data-mtl-down="${idx}" type="button" ${idx === tl.items.length - 1 ? 'disabled' : ''}>${icon('chevronDown', 15)}</button>
-            <button class="m-btn m-btn-sm m-btn-danger" data-mtl-del="${idx}" type="button">${icon('trash', 15)}</button>
+            <button class="m-btn m-btn-sm m-btn-icon" data-mtl-up="${idx}" type="button" aria-label="上へ移動" ${idx === 0 ? 'disabled' : ''}>${icon('chevronUp', 15)}</button>
+            <button class="m-btn m-btn-sm m-btn-icon" data-mtl-down="${idx}" type="button" aria-label="下へ移動" ${idx === tl.items.length - 1 ? 'disabled' : ''}>${icon('chevronDown', 15)}</button>
+            <button class="m-btn m-btn-sm m-btn-icon m-btn-danger" data-mtl-del="${idx}" type="button" aria-label="旅程から削除">${icon('trash', 15)}</button>
           </div>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;padding-top:4px;border-top:1px dashed var(--border-subtle)">
@@ -4424,6 +4622,7 @@ function fallbackCopy(text) {
   let routeSeq = 0;
   async function renderRoute() {
     routeLayer.clearLayers();
+    const seq = ++routeSeq;
     document.getElementById('mMenuRouteBtn').classList.toggle('active', state.showRoute);
     if (!state.showRoute) return;
     const plan = getActivePlan();
@@ -4436,7 +4635,6 @@ function fallbackCopy(text) {
       }).on('click', () => openSpotSheet(s.id, 'peek')).addTo(routeLayer);
     });
     if (stops.length < 2) return;
-    const seq = ++routeSeq;
     const coords = await fetchOsrmRoute(stops);
     if (seq !== routeSeq || !state.showRoute) return;
     const poly = L.polyline(coords || stops.map(s => [s.lat, s.lng]), {
@@ -4494,7 +4692,7 @@ function fallbackCopy(text) {
     cGrid.innerHTML = names.filter(n => expSelectedMembers.has(n)).map(n => `
       <div class="custom-split-row">
         <span>${escapeHtml(n)}</span>
-        <input class="m-input" style="min-height:38px;padding:4px 8px" type="number" inputmode="numeric" min="0" placeholder="均等" data-mcmem="${escapeHtml(n)}" value="${escapeHtml(prevC[n] || '')}">
+        <input class="m-input" style="min-height:44px;padding:4px 8px" type="number" inputmode="numeric" min="0" placeholder="均等" data-mcmem="${escapeHtml(n)}" value="${escapeHtml(prevC[n] || '')}">
       </div>
     `).join('');
 
@@ -4505,7 +4703,8 @@ function fallbackCopy(text) {
       : res.transfers.map(t => {
           const k = transferKey(t);
           const st = state.settledTransfers[k];
-          const settled = Boolean(st && st.settled && (st.exactAmount === t.exactAmount || st.amount === t.amount));
+          const amtOk = Boolean(st && (st.exactAmount > 0 ? st.exactAmount === t.exactAmount : (st.amount > 0 && st.amount === t.amount)));
+          const settled = Boolean(st && st.settled && amtOk);
           return `<label class="v6-transfer-row${settled ? ' is-settled' : ''}" style="min-height:44px;margin-top:6px">
             <span style="display:inline-flex;align-items:center;gap:8px">
               <input type="checkbox" style="width:20px;height:20px" data-msettle="${escapeHtml(k)}" data-msettle-amt="${t.amount}" data-msettle-exact="${t.exactAmount != null ? t.exactAmount : t.amount}" ${settled ? 'checked' : ''}>
@@ -4642,15 +4841,22 @@ function fallbackCopy(text) {
     document.getElementById('mManageSyncStatus').textContent = conn ? `${st.label}${st.pending > 0 ? '（未送信 ' + st.pending + '）' : ''}` : '未接続（ローカルのみ）';
     document.getElementById('mManagePresence').innerHTML = renderPresenceChipsHtml(st.onlineMembers || [], conn);
   }
+  let lastRenderedMSyncCfgKey = '';
   function renderSyncModal(st, cfg) {
     const conn = cloudSync.isConnected();
     document.getElementById('mSyncStatusText').textContent = conn ? st.label : '未接続';
     document.getElementById('mSyncPresenceHost').innerHTML = renderPresenceChipsHtml(st.onlineMembers || [], conn);
-    document.getElementById('mSyncInviteInput').value = cloudSync.buildInviteUrl() || location.href;
-    const dbEl = document.getElementById('mSyncDbUrl');
-    const roomEl = document.getElementById('mSyncRoom');
-    if (document.activeElement !== dbEl) dbEl.value = cfg.dbUrl || DEFAULT_CLOUD_DB_URL;
-    if (document.activeElement !== roomEl) roomEl.value = cfg.room || DEFAULT_CLOUD_ROOM;
+    const invEl = document.getElementById('mSyncInviteInput');
+    const nextInv = cloudSync.buildInviteUrl() || location.href;
+    if (invEl.value !== nextInv) invEl.value = nextInv;
+    const cfgKey = `${cfg.dbUrl || ''}|${cfg.room || ''}`;
+    if (cfgKey !== lastRenderedMSyncCfgKey) {
+      lastRenderedMSyncCfgKey = cfgKey;
+      const dbEl = document.getElementById('mSyncDbUrl');
+      const roomEl = document.getElementById('mSyncRoom');
+      if (document.activeElement !== dbEl) dbEl.value = cfg.dbUrl || DEFAULT_CLOUD_DB_URL;
+      if (document.activeElement !== roomEl) roomEl.value = cfg.room || DEFAULT_CLOUD_ROOM;
+    }
   }
 
   // ===== MUTATIONS =====
@@ -4669,7 +4875,7 @@ function fallbackCopy(text) {
     const idx = plan.stops.findIndex(st => st.id === spotId);
     const s = SPOT_MAP[spotId];
     if (idx >= 0) {
-      plan.stops.splice(idx, 1); plan.updatedAt = Date.now();
+      plan.stops = plan.stops.filter(st => st.id !== spotId); plan.updatedAt = Date.now();
       recordHistory(`Day ${dayNum}削除`, s ? cleanSpotName(s.name) : spotId, 'plan', String(dayNum));
       showToast(`Day ${dayNum}から外しました`);
     } else {
@@ -4810,10 +5016,12 @@ function fallbackCopy(text) {
       if (!gpsMarker) gpsMarker = L.marker([state.userPos.lat, state.userPos.lng], { icon: createGpsDotIcon(), zIndexOffset: 900 }).addTo(map);
       else gpsMarker.setLatLng([state.userPos.lat, state.userPos.lng]);
       map.flyTo([state.userPos.lat, state.userPos.lng], 15, { duration: 0.45 });
-      if (state.sortMode === 'gps') renderExplore();
+      renderExplore();
     }, () => showToast('現在地を取得できませんでした'));
   }
-  document.getElementById('mFabGps').addEventListener('click', locateUser);
+  document.getElementById('mFabGps').addEventListener('click', () => { document.getElementById('mFabMenu').classList.remove('open'); locateUser(); });
+  const navStayEl = document.getElementById('mMenuNavStayLink');
+  if (navStayEl) navStayEl.addEventListener('click', () => document.getElementById('mFabMenu').classList.remove('open'));
   document.getElementById('mFabMore').addEventListener('click', () => document.getElementById('mFabMenu').classList.toggle('open'));
   document.getElementById('mMenuRouteBtn').addEventListener('click', () => {
     state.showRoute = !state.showRoute;
@@ -4877,6 +5085,7 @@ function fallbackCopy(text) {
     const b = e.target.closest('[data-mpday]');
     if (!b) return;
     state.activeDay = Number(b.dataset.mpday);
+    disarmMReset();
     renderPlan(); if (state.showRoute) renderRoute();
   });
   document.getElementById('mPlanStart').addEventListener('change', (e) => {
@@ -4885,6 +5094,9 @@ function fallbackCopy(text) {
       plan.startTime = e.target.value; plan.updatedAt = Date.now();
       recordHistory(`Day ${plan.day}出発`, e.target.value, 'plan', String(plan.day));
       commitMutation(); renderPlan();
+    } else {
+      e.target.value = plan.startTime || '09:00';
+      showToast('時刻は HH:MM 形式で入力してください');
     }
   });
   document.getElementById('mPlanRouteBtn').addEventListener('click', () => {
@@ -4893,23 +5105,32 @@ function fallbackCopy(text) {
     renderPlan(); renderRoute();
   });
   document.getElementById('mPlanCopyBtn').addEventListener('click', () => {
-    copyTextSafe(buildLineShareText(getActivePlan(), state.resv)).then(() => showToast('LINE用テキストをコピーしました'));
+    copyTextSafe(buildLineShareText(getActivePlan(), state.resv)).then((ok) => showToast(ok ? 'LINE用テキストをコピーしました' : 'コピーに失敗しました'));
   });
   let armedMReset = false;
+  let mResetTimer = null;
+  function disarmMReset() {
+    armedMReset = false;
+    if (mResetTimer) { clearTimeout(mResetTimer); mResetTimer = null; }
+    const btn = document.getElementById('mPlanResetBtn');
+    if (btn) { btn.classList.remove('m-btn-vermilion'); btn.innerHTML = `${icon('reset', 16)}<span>初期案</span>`; }
+  }
   document.getElementById('mPlanResetBtn').addEventListener('click', () => {
     const btn = document.getElementById('mPlanResetBtn');
     if (!armedMReset) {
       armedMReset = true; btn.classList.add('m-btn-vermilion'); btn.textContent = '本当に初期案へ';
-      setTimeout(() => { armedMReset = false; btn.classList.remove('m-btn-vermilion'); btn.innerHTML = `${icon('reset', 16)}<span>初期案</span>`; }, 3500);
+      if (mResetTimer) clearTimeout(mResetTimer);
+      mResetTimer = setTimeout(disarmMReset, 3500);
       return;
     }
-    armedMReset = false; btn.classList.remove('m-btn-vermilion'); btn.innerHTML = `${icon('reset', 16)}<span>初期案</span>`;
+    disarmMReset();
     const def = DEFAULT_PLANS.find(p => p.day === state.activeDay);
     const idx = state.plans.findIndex(p => p.day === state.activeDay);
     if (def && idx >= 0) {
       state.plans[idx] = JSON.parse(JSON.stringify(def)); state.plans[idx].updatedAt = Date.now();
       recordHistory(`Day ${state.activeDay}初期化`, '', 'plan', String(state.activeDay));
       commitMutation(); renderPlan(); if (state.showRoute) renderRoute();
+      if (state.selectedSpotId && state.sheetDetent !== 'closed') renderSheetContent();
       showToast(`Day ${state.activeDay}を初期案に戻しました`);
     }
   });
@@ -4942,13 +5163,16 @@ function fallbackCopy(text) {
       const s = rem ? SPOT_MAP[rem.id] : null;
       recordHistory(`Day ${dayNum}削除`, s ? cleanSpotName(s.name) : '', 'plan', String(dayNum));
       commitMutation(); renderPlan(); if (state.showRoute) renderRoute();
+      if (state.selectedSpotId && state.sheetDetent !== 'closed') renderSheetContent();
       showToast('旅程から削除しました', {
         actionLabel: '元に戻す',
         onAction: () => {
           const tp = state.plans.find(p => p.day === dayNum);
           if (!tp || !rem) return;
           tp.stops.splice(Math.min(i, tp.stops.length), 0, rem); tp.updatedAt = Date.now();
+          recordHistory(`Day ${dayNum}復元`, s ? cleanSpotName(s.name) : '', 'plan', String(dayNum));
           commitMutation(); renderPlan(); if (state.showRoute && state.activeDay === dayNum) renderRoute();
+          if (state.selectedSpotId && state.sheetDetent !== 'closed') renderSheetContent();
         }
       });
       return;
@@ -4991,6 +5215,7 @@ function fallbackCopy(text) {
     document.getElementById('mExpSpotId').value = '';
     document.querySelectorAll('#mExpCustomGrid input[data-mcmem]').forEach(inp => { inp.value = ''; });
     document.getElementById('mExpCustomDetails').open = false;
+    updateExpSplitLive();
   });
   document.getElementById('mExpSaveBtn').addEventListener('click', () => {
     const title = document.getElementById('mExpTitle').value.trim();
@@ -5003,10 +5228,15 @@ function fallbackCopy(text) {
     if (!title || !Number.isFinite(amount) || amount <= 0 || amount > 10000000 || !participants.length) { showToast('項目名・金額（1〜1,000万円）・対象メンバーを入力してください'); return; }
 
     const customSplits = {};
+    let badCustom = false;
     document.querySelectorAll('#mExpCustomGrid input[data-mcmem]').forEach(inp => {
-      const v = Math.round(Number(inp.value));
-      if (inp.value !== '' && Number.isFinite(v) && v >= 0) customSplits[inp.dataset.mcmem] = v;
+      if (inp.value === '') return;
+      const rawV = Number(inp.value);
+      const v = Math.round(rawV);
+      if (!Number.isFinite(rawV) || v < 0 || v > 10000000) { badCustom = true; return; }
+      customSplits[inp.dataset.mcmem] = v;
     });
+    if (badCustom) { showToast('個別金額は0〜10,000,000円で入力してください'); return; }
     const hasCustom = Object.keys(customSplits).length > 0;
     if (hasCustom) {
       const cSum = Object.values(customSplits).reduce((a, b) => a + b, 0);
@@ -5019,8 +5249,10 @@ function fallbackCopy(text) {
 
     if (state.editingExpenseId) {
       const idx = state.expenses.findIndex(x => x.id === state.editingExpenseId);
-      if (idx >= 0) state.expenses[idx] = { ...state.expenses[idx], title, amount, payer, participants, note, spotId, customSplits: hasCustom ? customSplits : undefined, ts: Date.now() };
-      recordHistory('立替編集', `${title} ¥${amount.toLocaleString()}`, 'expense', state.editingExpenseId);
+      if (idx >= 0) {
+        state.expenses[idx] = { ...state.expenses[idx], title, amount, payer, participants, note, spotId, customSplits: hasCustom ? customSplits : undefined, ts: Date.now() };
+        recordHistory('立替編集', `${title} ¥${amount.toLocaleString()}`, 'expense', state.editingExpenseId);
+      }
       state.editingExpenseId = null;
       document.getElementById('mExpHeading').textContent = '立替を登録';
       document.getElementById('mExpCancelEditBtn').style.display = 'none';
@@ -5079,6 +5311,7 @@ function fallbackCopy(text) {
       const idx = state.expenses.findIndex(x => x.id === del.dataset.mexpDel);
       if (idx < 0) return;
       const rem = state.expenses.splice(idx, 1)[0];
+      if (state.editingExpenseId === rem.id) document.getElementById('mExpCancelEditBtn').click();
       state.deletedIds[rem.id] = Date.now();
       recordHistory('立替削除', rem.title, 'expense', rem.id);
       commitMutation(); renderAll();
@@ -5131,8 +5364,10 @@ function fallbackCopy(text) {
     if (!title || !url) { showToast('タイトルと正しいURLを入力してください'); return; }
     if (state.editingLinkId) {
       const idx = state.links.findIndex(x => x.id === state.editingLinkId);
-      if (idx >= 0) state.links[idx] = { ...state.links[idx], title, url, cat, spotId, memo, ts: Date.now() };
-      recordHistory('URL編集', title, 'link', state.editingLinkId);
+      if (idx >= 0) {
+        state.links[idx] = { ...state.links[idx], title, url, cat, spotId, memo, ts: Date.now() };
+        recordHistory('URL編集', title, 'link', state.editingLinkId);
+      }
       state.editingLinkId = null; document.getElementById('mLinkCancelBtn').style.display = 'none';
       document.getElementById('mLinkFormSummary').textContent = '＋ 予約URL・資料を追加';
     } else {
@@ -5180,6 +5415,7 @@ function fallbackCopy(text) {
       const idx = state.links.findIndex(x => x.id === id);
       if (idx >= 0) {
         const rem = state.links.splice(idx, 1)[0];
+        if (state.editingLinkId === id) document.getElementById('mLinkCancelBtn').click();
         state.deletedIds[id] = Date.now();
         recordHistory('URL削除', rem.title, 'link', id);
         commitMutation(); renderAll(); showToast('URLを削除しました');
@@ -5217,6 +5453,9 @@ function fallbackCopy(text) {
     if (!mid || !nick) { showToast('メンバーと表示名を入力してください'); return; }
     const oldName = getMemberDisplay(mid);
     const newName = nick.slice(0, 20);
+    if (newName.includes('->')) { showToast('表示名に「->」は使えません'); return; }
+    const dup = DEFAULT_NICKNAME_OPTIONS.some(m => m.id !== mid && getMemberDisplay(m.id) === newName);
+    if (dup) { showToast('他のメンバーと同じ表示名は設定できません'); return; }
     state.user = { memberId: mid, name: newName };
     state.nicknames[mid] = newName;
     if (oldName && oldName !== newName) {
@@ -5251,10 +5490,10 @@ function fallbackCopy(text) {
     renderAll(); showToast(`${state.user.name}として設定しました`);
   });
   document.getElementById('mLoginNickInput').addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') document.getElementById('mLoginSaveBtn').click();
+    if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) document.getElementById('mLoginSaveBtn').click();
   });
   document.getElementById('mSyncCloseBtn').addEventListener('click', () => document.getElementById('mSyncModal').classList.remove('open'));
-  document.getElementById('mSyncPullBtn').addEventListener('click', () => cloudSync.pullNow(true).then((r) => showToast(r === undefined ? '同期に失敗しました（接続設定を確認）' : '同期しました')));
+  document.getElementById('mSyncPullBtn').addEventListener('click', () => cloudSync.pullNow(true).then((r) => showToast(r && r.disconnected ? 'クラウド同期が未接続です' : r === undefined ? '同期に失敗しました（接続設定を確認）' : '同期しました')));
   document.getElementById('mSyncCopyInviteBtn').addEventListener('click', () => copyTextSafe(document.getElementById('mSyncInviteInput').value).then(() => showToast('招待URLをコピーしました')));
   document.getElementById('mSyncSaveConfigBtn').addEventListener('click', () => {
     cloudSync.configure(document.getElementById('mSyncDbUrl').value.trim(), document.getElementById('mSyncRoom').value.trim());
@@ -5274,7 +5513,15 @@ function fallbackCopy(text) {
     state.plans.forEach(p => { p.updatedAt = now; });
     Object.keys(state.resv).forEach(k => { if (state.resv[k]) state.resv[k].updatedAt = now; });
     state.links.forEach(l => { l.ts = now; });
-    Object.keys(state.favMeta).forEach(k => { if (state.favMeta[k]) state.favMeta[k].ts = now; });
+    state.expenses.forEach(ex => { ex.ts = now; });
+    Object.keys(state.settledTransfers).forEach(k => { if (state.settledTransfers[k]) state.settledTransfers[k].ts = now; });
+    ['A', 'B'].forEach(k => { if (state.cars[k]) state.cars[k].ts = now; });
+    if (!dec.favMeta) {
+      state.favMeta = {};
+      state.favs.forEach(id => { state.favMeta[id] = { on: true, ts: now }; });
+    } else {
+      Object.keys(state.favMeta).forEach(k => { if (state.favMeta[k]) state.favMeta[k].ts = now; });
+    }
     commitMutation(); renderAll(); showToast('復元しました');
   });
 

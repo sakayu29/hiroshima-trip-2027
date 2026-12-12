@@ -22,6 +22,16 @@
 </style>
 <script>
 (function() {
+  function isValidFirebaseDbB64(b64) {
+    if (!b64) return false;
+    try {
+      var s = String(b64).replace(/-/g, '+').replace(/_/g, '/');
+      while (s.length % 4) s += '=';
+      var decoded = atob(s);
+      var u = new URL(decoded);
+      return u.protocol === 'https:' && !u.username && !u.password && u.pathname === '/' && !u.search && !u.hash && /^[a-z0-9-]+(?:\.[a-z0-9-]+)?\.(?:firebaseio\.com|firebasedatabase\.app)$/i.test(u.hostname);
+    } catch (_) { return false; }
+  }
   var params = new URLSearchParams(location.search || '');
   var mode = params.get('mode');
   try {
@@ -32,6 +42,14 @@
     var db = params.get('db');
     var room = params.get('room');
     var prevDb = localStorage.getItem('hiroshima_last_db');
+    if (db && !isValidFirebaseDbB64(db)) {
+      params.delete('db');
+      db = '';
+    }
+    if (prevDb && !isValidFirebaseDbB64(prevDb)) {
+      localStorage.removeItem('hiroshima_last_db');
+      prevDb = '';
+    }
     if (db) {
       localStorage.setItem('hiroshima_last_db', db);
       if (prevDb && prevDb !== db && !room) localStorage.removeItem('hiroshima_last_room');

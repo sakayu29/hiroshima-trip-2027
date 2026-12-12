@@ -860,6 +860,33 @@ h1, h2, h3, p { margin: 0; }
 .custom-split-row > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .custom-split-row > input { width: 108px; flex-shrink: 0; }
 
+/* v17 Outdoor High-Contrast Map Pins, Hover & Focus-Visible Accessibility */
+.stay-beacon.is-hovered {
+  transform: scale(1.16);
+  box-shadow: 0 0 0 4px rgba(194, 65, 12, 0.35), 0 6px 16px rgba(15, 23, 42, 0.38);
+}
+.search-input::-webkit-search-cancel-button,
+.m-search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+:is(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+html[data-outdoor="1"] .arch-cluster,
+html[data-outdoor="1"] .marker-cluster div,
+html[data-outdoor="1"] .stay-beacon,
+html[data-outdoor="1"] .car-pin,
+html[data-outdoor="1"] .route-num-pin {
+  outline: 2px solid #0F172A;
+  box-shadow: 0 0 0 3px #FFFFFF, 0 4px 10px rgba(0, 0, 0, 0.45);
+}
+html[data-outdoor="1"] .badge,
+html[data-outdoor="1"] .transit-badge {
+  border: 1.5px solid #0F172A;
+}
+
 
 /* ===== PC EDITION v13 SOLID ARCHITECTURAL STYLES ===== */
 html, body {
@@ -1027,7 +1054,7 @@ html, body {
   color: var(--text-primary);
   background: var(--surface-card);
 }
-.search-input:focus { border-color: var(--accent-primary); outline: none; }
+.search-input:focus { border-color: var(--accent-primary); box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.18); }
 .search-clear {
   position: absolute;
   right: 6px;
@@ -1514,7 +1541,7 @@ html, body {
 }
 .field-input:focus, .field-select:focus, .field-textarea:focus {
   border-color: var(--accent-primary);
-  outline: none;
+  box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.18);
 }
 .preset-row {
   display: flex;
@@ -2301,14 +2328,14 @@ html, body {
     <!-- Bottom-Right Compact Map Control Dock -->
     <div class="map-dock-br" id="mapDockBr">
       <div class="dock-group">
-        <button class="dock-btn" id="dockLayerBtn" type="button" title="航空写真 / 標準地図 切替"><span data-ico="layers"></span></button>
-        <button class="dock-btn" id="dockRouteBtn" type="button" title="選択中Dayのルート表示"><span data-ico="route"></span></button>
-        <button class="dock-btn" id="dockGpsBtn" type="button" title="現在地を表示"><span data-ico="crosshair"></span></button>
-        <button class="dock-btn" id="dockStayBtn" type="button" title="宿（檜垣邸）へ移動"><span data-ico="home"></span></button>
+        <button class="dock-btn" id="dockLayerBtn" type="button" title="航空写真 / 標準地図 切替" aria-label="航空写真 / 標準地図 切替"><span data-ico="layers"></span></button>
+        <button class="dock-btn" id="dockRouteBtn" type="button" title="選択中Dayのルート表示" aria-label="選択中Dayのルート表示"><span data-ico="route"></span></button>
+        <button class="dock-btn" id="dockGpsBtn" type="button" title="現在地を表示" aria-label="現在地を表示"><span data-ico="crosshair"></span></button>
+        <button class="dock-btn" id="dockStayBtn" type="button" title="宿（檜垣邸）へ移動" aria-label="宿（檜垣邸）へ移動"><span data-ico="home"></span></button>
       </div>
       <div class="dock-group">
-        <button class="dock-btn" id="dockZoomInBtn" type="button" title="拡大"><span data-ico="plus"></span></button>
-        <button class="dock-btn" id="dockZoomOutBtn" type="button" title="縮小"><span data-ico="minus"></span></button>
+        <button class="dock-btn" id="dockZoomInBtn" type="button" title="拡大" aria-label="拡大"><span data-ico="plus"></span></button>
+        <button class="dock-btn" id="dockZoomOutBtn" type="button" title="縮小" aria-label="縮小"><span data-ico="minus"></span></button>
       </div>
     </div>
 
@@ -2463,17 +2490,17 @@ const DEFAULT_CREW = [
 ];
 
 const STAY_ID = 'stay-01';
-const CAT_MAP = Object.fromEntries(CATEGORIES.map(c => [c.id, c]));
-const SPOT_MAP = Object.fromEntries(SPOTS.map(s => [s.id, s]));
-const SPOT_INDEX = Object.fromEntries(SPOTS.map((s, i) => [s.id, i]));
+const CAT_MAP = Object.assign(Object.create(null), Object.fromEntries(CATEGORIES.map(c => [c.id, c])));
+const SPOT_MAP = Object.assign(Object.create(null), Object.fromEntries(SPOTS.map(s => [s.id, s])));
+const SPOT_INDEX = Object.assign(Object.create(null), Object.fromEntries(SPOTS.map((s, i) => [s.id, i])));
 const PARKING_SPOTS = SPOTS.filter(s => s.category === 'parking');
 
-const RESV_META = {
+const RESV_META = Object.assign(Object.create(null), {
   none:     { label: '未定',   cls: '' },
   required: { label: '要予約', cls: 'badge-resv-required' },
   booked:   { label: '予約済', cls: 'badge-resv-booked' },
   split:    { label: '2組分割', cls: 'badge-resv-split' }
-};
+});
 
 const LINK_CATEGORIES = [
   { id: 'flight', label: '航空券', bg: '#EFF6FF', ink: '#1D4ED8', border: '#BFDBFE' },
@@ -2482,7 +2509,7 @@ const LINK_CATEGORIES = [
   { id: 'shop', label: '店・予約', bg: '#FEF2F2', ink: '#B91C1C', border: '#FECACA' },
   { id: 'other', label: 'その他', bg: '#F1F5F9', ink: '#334155', border: '#CBD5E1' }
 ];
-const LINK_CAT_MAP = Object.fromEntries(LINK_CATEGORIES.map(c => [c.id, c]));
+const LINK_CAT_MAP = Object.assign(Object.create(null), Object.fromEntries(LINK_CATEGORIES.map(c => [c.id, c])));
 
 const _svg = (body, size = 16) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
@@ -2638,8 +2665,9 @@ function sanitizeCustomSplits(raw) {
   let hasAny = false;
   Object.entries(raw).forEach(([k, v]) => {
     const name = String(k || '').trim().slice(0, 24);
+    if (!name || name === '__proto__' || name === 'constructor' || name === 'prototype') return;
     const amt = Number(v);
-    if (name && Number.isFinite(amt) && amt >= 0 && amt <= 10000000) {
+    if (Number.isFinite(amt) && amt >= 0 && amt <= 10000000) {
       out[name] = Math.round(amt);
       hasAny = true;
     }
@@ -2685,7 +2713,7 @@ function sanitizeSettledTransfers(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
   Object.entries(raw).forEach(([k, v]) => {
     const key = String(k || '').trim().slice(0, 64);
-    if (!key || !v || typeof v !== 'object') return;
+    if (!key || key === '__proto__' || key === 'constructor' || key === 'prototype' || !v || typeof v !== 'object') return;
     out[key] = {
       settled: Boolean(v.settled),
       amount: Math.max(0, Math.round(Number(v.amount) || 0)),
@@ -2710,9 +2738,11 @@ function sanitizeCars(raw) {
       return;
     }
     const sp = SPOT_MAP[spotId];
-    const lat = Number.isFinite(Number(v.lat)) ? Number(v.lat) : (sp ? sp.lat : NaN);
-    const lng = Number.isFinite(Number(v.lng)) ? Number(v.lng) : (sp ? sp.lng : NaN);
-    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+    const rawLat = (v.lat === null || v.lat === undefined || v.lat === '') ? NaN : Number(v.lat);
+    const rawLng = (v.lng === null || v.lng === undefined || v.lng === '') ? NaN : Number(v.lng);
+    const lat = Number.isFinite(rawLat) ? rawLat : (sp ? sp.lat : NaN);
+    const lng = Number.isFinite(rawLng) ? rawLng : (sp ? sp.lng : NaN);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) return;
     out[k] = {
       spotId,
       name: String(v.name || (sp ? cleanSpotName(sp.name) : '')).trim().slice(0, 60),
@@ -2896,7 +2926,7 @@ function formatWalicaForLine(expenses, memberNames, opts = {}) {
     lines.push('■ 精算送金リスト（最小回数）');
     res.transfers.forEach(t => {
       const st = settledMap[transferKey(t)];
-      const amtOk = st && ((st.exactAmount > 0 && st.exactAmount === t.exactAmount) || (st.amount > 0 && st.amount === t.amount));
+      const amtOk = Boolean(st && (st.exactAmount > 0 ? st.exactAmount === t.exactAmount : (st.amount > 0 && st.amount === t.amount)));
       const done = st && st.settled && amtOk ? ' [済]' : '';
       lines.push(`・${t.from} → ${t.to} : ¥${t.amount.toLocaleString('ja-JP')}${done}`);
     });
@@ -2947,14 +2977,17 @@ function formatHistoryTime(ts) {
 
 function normalizeSafeUrl(raw) {
   let u = String(raw || '').trim();
-  if (!u || /\s/.test(u)) return '';
-  if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(u)) u = 'https://' + u;
+  if (!u || /[\s\u0000-\u001f\u007f\\]/.test(u)) return '';
+  if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(u)) {
+    if (/^[/.]/.test(u)) return '';
+    u = 'https://' + u;
+  }
   try {
     const parsed = new URL(u);
     if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return '';
     if (parsed.username || parsed.password) return '';
     const host = parsed.hostname || '';
-    if (!host || !host.includes('.') || host.startsWith('.') || host.endsWith('.') || !/^[a-z0-9.-]+$/i.test(host)) return '';
+    if (!host || !host.includes('.') || host.startsWith('.') || host.endsWith('.') || host.includes('..') || !/^[a-z0-9.-]+$/i.test(host)) return '';
     return parsed.href.slice(0, 1000);
   } catch (e) {
     return '';
@@ -3013,14 +3046,19 @@ function getSpotTotalExpense(spotId, expenses) {
 function getWarningMeta(note) {
   if (!note) return null;
   const mk = (level, tag) => ({ level, tag, label: tag, cls: level === 'danger' ? 'v6-badge-danger' : 'v6-badge-warn' });
-  if (/(閉城|焼失|冬季閉鎖|閉鎖)/.test(note)) return mk('danger', '閉鎖・注意');
+  const dangerNote = String(note).replace(/増水時は閉鎖/g, '');
+  if (/(閉城|焼失|冬季閉鎖|閉鎖|入館不可|3\/31まで休館)/.test(dangerNote)) return mk('danger', '閉鎖・注意');
   if (/(修復工事|工事中|改修)/.test(note)) return mk('danger', '工事中');
   if (/(移転)/.test(note)) return mk('warn', '移転済');
+  const cleanedForDays = String(note)
+    .replace(/第[1-3](?:[・、]第?[1-3])*[月火水木金土日]曜?(?:[・、][月火水木金土日]曜?)*(?:定休|休館|休業|休(?!憩))?/g, '')
+    .replace(/冬季火曜休は3\/14まで[^。／]*/g, '')
+    .replace(/(?:沿道|一部|併設)[^。／]*定休[^。／]*/g, '');
   const closedDays = [];
-  if (/(?:火曜(?:[・、][^。／]{0,12})?(?:定休|休|営業NG)|定休日[^。／]{0,12}火曜|3\/23[^。／]{0,6}(?:定休|休|振替休))/.test(note)) closedDays.push('火');
-  if (/(?:水曜(?:[・、][^。／]{0,12})?(?:定休|休|営業NG)|定休日[^。／]{0,12}水曜|3\/24[^。／]{0,6}(?:定休|休))/.test(note)) closedDays.push('水');
-  if (/(?:木曜(?:[・、][^。／]{0,12})?(?:定休|休|営業NG)|定休日[^。／]{0,12}木曜|3\/25[^。／]{0,6}(?:定休|休))/.test(note)) closedDays.push('木');
-  if (/(?:金曜(?:[・、][^。／]{0,12})?(?:定休|休|営業NG)|定休日[^。／]{0,12}金曜|3\/26[^。／]{0,6}(?:定休|休))/.test(note)) closedDays.push('金');
+  if (/(?:火曜?(?:[・、][^。／]{0,12})?(?:定休|休業|休(?!憩)|営業NG)|(?:[月水木金土日]曜?[・、])+火曜?(?:定休|休業|休(?!憩)|営業NG)|定休日[^。／]{0,12}火曜?|3\/23[^。／]{0,6}(?:定休|休業|休(?!憩)|振替休))/.test(cleanedForDays)) closedDays.push('火');
+  if (/(?:水曜?(?:[・、][^。／]{0,12})?(?:定休|休業|休(?!憩)|営業NG)|(?:[月火木金土日]曜?[・、])+水曜?(?:定休|休業|休(?!憩)|営業NG)|定休日[^。／]{0,12}水曜?|3\/24[^。／]{0,6}(?:定休|休業|休(?!憩)))/.test(cleanedForDays)) closedDays.push('水');
+  if (/(?:木曜?(?:[・、][^。／]{0,12})?(?:定休|休業|休(?!憩)|営業NG)|(?:[月火水金土日]曜?[・、])+木曜?(?:定休|休業|休(?!憩)|営業NG)|定休日[^。／]{0,12}木曜?|3\/25[^。／]{0,6}(?:定休|休業|休(?!憩)))/.test(cleanedForDays)) closedDays.push('木');
+  if (/(?:金曜?(?:[・、][^。／]{0,12})?(?:定休|休業|休(?!憩)|営業NG)|(?:[月火水木土日]曜?[・、])+金曜?(?:定休|休業|休(?!憩)|営業NG)|定休日[^。／]{0,12}金曜?|3\/26[^。／]{0,6}(?:定休|休業|休(?!憩)))/.test(cleanedForDays)) closedDays.push('金');
   if (closedDays.length) return mk('warn', closedDays.length === 1 ? `${closedDays[0]}曜定休` : `${closedDays.join('・')}定休`);
   if (/(要予約|予約必須)/.test(note)) return mk('warn', '要予約');
   if (/(休止|改定|注意)/.test(note)) return mk('warn', '要確認');
@@ -3195,15 +3233,20 @@ function mergePlansWithDefaults(saved) {
   if (!Array.isArray(saved) || saved.length !== 4) return JSON.parse(JSON.stringify(DEFAULT_PLANS));
   return DEFAULT_PLANS.map((dp, idx) => {
     const sp = saved[idx] && typeof saved[idx] === 'object' ? saved[idx] : {};
+    const rawStart = typeof sp.startTime === 'string' && /^\d:\d{2}$/.test(sp.startTime.trim())
+      ? ('0' + sp.startTime.trim())
+      : sp.startTime;
+    const updAt = Number(sp.updatedAt) || 0;
+    const stops = Array.isArray(sp.stops)
+      ? sp.stops
+          .filter(x => x && typeof x === 'object' && SPOT_MAP[x.id])
+          .map(x => ({ id: x.id, stayMin: clampStayMin(x.stayMin) }))
+      : (updAt > 0 ? [] : JSON.parse(JSON.stringify(dp.stops)));
     return {
       ...JSON.parse(JSON.stringify(dp)),
-      startTime: isValidHHMM(sp.startTime) ? sp.startTime : dp.startTime,
-      updatedAt: Number(sp.updatedAt) || 0,
-      stops: Array.isArray(sp.stops)
-        ? sp.stops
-            .filter(x => x && typeof x === 'object' && SPOT_MAP[x.id])
-            .map(x => ({ id: x.id, stayMin: clampStayMin(x.stayMin) }))
-        : JSON.parse(JSON.stringify(dp.stops))
+      startTime: isValidHHMM(rawStart) ? rawStart : dp.startTime,
+      updatedAt: updAt,
+      stops
     };
   });
 }
@@ -3228,11 +3271,11 @@ const StateCodec = {
     const safeSt = st && typeof st === 'object' ? st : {};
     const f = Array.from(safeSt.favs || []).map(id => SPOT_INDEX[id]).filter(i => i !== undefined);
     const p = (Array.isArray(safeSt.plans) ? safeSt.plans : DEFAULT_PLANS).map(pl => [
-      parseMinutes(pl.startTime || '09:00'),
-      pl.stops.map(s => [SPOT_INDEX[s.id], Number(s.stayMin ?? 45)]).filter(([idx]) => idx !== undefined)
+      parseMinutes((pl && pl.startTime) || '09:00'),
+      (pl && Array.isArray(pl.stops) ? pl.stops : []).map(s => [SPOT_INDEX[s.id], Number(s.stayMin ?? 45)]).filter(([idx]) => idx !== undefined)
     ]);
     const r = {};
-    Object.entries(st.resv || {}).forEach(([id, val]) => {
+    Object.entries(safeSt.resv || {}).forEach(([id, val]) => {
       const idx = SPOT_INDEX[id];
       if (idx !== undefined && val && (val.status !== 'none' || val.memo)) {
         r[idx] = [val.status || 'none', val.memo || ''];
@@ -3240,25 +3283,27 @@ const StateCodec = {
     });
     const c = {};
     ['A', 'B'].forEach(k => {
-      const pin = st.cars && st.cars[k];
-      if (pin && SPOT_INDEX[pin.spotId] !== undefined) {
-        c[k] = [SPOT_INDEX[pin.spotId], pin.time || ''];
+      const pin = safeSt.cars && safeSt.cars[k];
+      if (pin && pin.spotId && SPOT_INDEX[pin.spotId] !== undefined) {
+        c[k] = [SPOT_INDEX[pin.spotId], pin.time || '', Number(pin.ts) || 0];
+      } else if (pin && !pin.spotId && Number(pin.ts) > 0) {
+        c[k] = [-1, '', Number(pin.ts)];
       }
     });
-    const payload = { f, p };
+    const payload = { v: 2, f, p };
     if (Object.keys(r).length) payload.r = r;
     if (Object.keys(c).length) payload.c = c;
-    if (Array.isArray(st.crew)) {
-      payload.m = st.crew.map(x => [x.name || '', x.car || '', x.driver ? 1 : 0, x.kana || '', x.dob || '']);
+    if (Array.isArray(safeSt.crew)) {
+      payload.m = safeSt.crew.map(x => [x.name || '', x.car || '', x.driver ? 1 : 0, x.kana || '', x.dob || '', x.romaji || '']);
     }
-    if (Array.isArray(st.links) && st.links.length) {
-      payload.l = st.links.map(x => [x.cat || 'other', x.title || '', x.url || '', x.memo || '', x.spotId || '']);
+    if (Array.isArray(safeSt.links) && safeSt.links.length) {
+      payload.l = safeSt.links.map(x => [x.cat || 'other', x.title || '', x.url || '', x.memo || '', x.spotId || '', x.id || '', x.by || '']);
     }
-    if (Array.isArray(st.expenses) && st.expenses.length) {
-      payload.e = st.expenses.map(x => [x.id || '', x.title || '', x.amount || 0, x.payer || '', x.participants || [], x.note || '', x.ts || 0, x.by || '', x.spotId || '', x.customSplits || null]);
+    if (Array.isArray(safeSt.expenses) && safeSt.expenses.length) {
+      payload.e = safeSt.expenses.map(x => [x.id || '', x.title || '', x.amount || 0, x.payer || '', x.participants || [], x.note || '', x.ts || 0, x.by || '', x.spotId || '', x.customSplits || null]);
     }
-    if (Array.isArray(st.history) && st.history.length) {
-      payload.h = st.history.slice(0, 30).map(x => [x.ts || 0, x.user || '', x.action || '', x.detail || '']);
+    if (Array.isArray(safeSt.history) && safeSt.history.length) {
+      payload.h = safeSt.history.slice(0, 30).map(x => [x.ts || 0, x.user || '', x.action || '', x.detail || '']);
     }
     if (safeSt.nicknames && typeof safeSt.nicknames === 'object' && Object.keys(safeSt.nicknames).length) {
       payload.n = sanitizeNicknames(safeSt.nicknames);
@@ -3300,12 +3345,17 @@ const StateCodec = {
         const sp = SPOTS[Number(idx)];
         if (sp && Array.isArray(arr)) resv[sp.id] = { status: arr[0] || 'none', memo: arr[1] || '' };
       });
+      const isV2 = Number(parsed.v) >= 2;
       const cars = { A: null, B: null };
       ['A', 'B'].forEach(k => {
         const arr = parsed.c && parsed.c[k];
+        if (Array.isArray(arr) && arr[0] === -1 && Number(arr[2]) > 0) {
+          cars[k] = { spotId: '', ts: Number(arr[2]) };
+          return;
+        }
         const sp = Array.isArray(arr) ? SPOTS[arr[0]] : null;
         if (sp) {
-          cars[k] = { spotId: sp.id, name: sp.shortName || sp.name, lat: sp.lat, lng: sp.lng, time: arr[1] || '', ts: Date.now() };
+          cars[k] = { spotId: sp.id, name: sp.shortName || sp.name, lat: sp.lat, lng: sp.lng, time: arr[1] || '', ts: Number(arr[2]) || Date.now() };
         }
       });
       const crew = Array.isArray(parsed.m)
@@ -3315,19 +3365,21 @@ const StateCodec = {
             car: Array.isArray(arr) && (arr[1] === 'A' || arr[1] === 'B') ? arr[1] : '',
             driver: Boolean(Array.isArray(arr) && arr[2]),
             kana: Array.isArray(arr) ? String(arr[3] || '') : '',
-            dob: Array.isArray(arr) ? String(arr[4] || '') : ''
+            dob: Array.isArray(arr) ? String(arr[4] || '') : '',
+            romaji: Array.isArray(arr) ? String(arr[5] || '') : ''
           }))
         : null;
       const links = Array.isArray(parsed.l)
         ? sanitizeLinks(parsed.l.map((arr, idx) => ({
-            id: 'l' + (idx + 1),
+            id: (Array.isArray(arr) && arr[5]) ? String(arr[5]) : ('l' + (idx + 1)),
             cat: Array.isArray(arr) ? arr[0] : 'other',
             title: Array.isArray(arr) ? arr[1] : '',
             url: Array.isArray(arr) ? arr[2] : '',
             memo: Array.isArray(arr) ? arr[3] : '',
-            spotId: Array.isArray(arr) ? arr[4] : ''
+            spotId: Array.isArray(arr) ? arr[4] : '',
+            by: (Array.isArray(arr) && arr[6]) ? String(arr[6]) : ''
           })))
-        : null;
+        : (isV2 ? [] : null);
       const expenses = Array.isArray(parsed.e)
         ? sanitizeExpenses(parsed.e.map((arr, idx) => ({
             id: Array.isArray(arr) ? arr[0] : ('exp_' + idx),
@@ -3341,7 +3393,7 @@ const StateCodec = {
             spotId: Array.isArray(arr) ? arr[8] : '',
             customSplits: Array.isArray(arr) ? arr[9] : null
           })))
-        : null;
+        : (isV2 ? [] : null);
       const history = Array.isArray(parsed.h)
         ? sanitizeHistory(parsed.h.map((arr, idx) => ({
             id: 'h_' + idx + '_' + (Array.isArray(arr) ? arr[0] : 0),
@@ -3350,11 +3402,11 @@ const StateCodec = {
             action: Array.isArray(arr) ? arr[2] : '',
             detail: Array.isArray(arr) ? arr[3] : ''
           })))
-        : null;
-      const nicknames = parsed.n && typeof parsed.n === 'object' ? sanitizeNicknames(parsed.n) : null;
-      const settledTransfers = parsed.st && typeof parsed.st === 'object' ? sanitizeSettledTransfers(parsed.st) : null;
-      const favMeta = parsed.fm && typeof parsed.fm === 'object' ? sanitizeFavMeta(parsed.fm) : null;
-      const deletedIds = parsed.d && typeof parsed.d === 'object' ? normalizeTombstones(parsed.d) : null;
+        : (isV2 ? [] : null);
+      const nicknames = parsed.n && typeof parsed.n === 'object' ? sanitizeNicknames(parsed.n) : (isV2 ? {} : null);
+      const settledTransfers = parsed.st && typeof parsed.st === 'object' ? sanitizeSettledTransfers(parsed.st) : (isV2 ? {} : null);
+      const favMeta = parsed.fm && typeof parsed.fm === 'object' ? sanitizeFavMeta(parsed.fm) : (isV2 ? {} : null);
+      const deletedIds = parsed.d && typeof parsed.d === 'object' ? normalizeTombstones(parsed.d) : (isV2 ? {} : null);
       return { favs, plans, resv, cars, crew, links, expenses, history, nicknames, settledTransfers, favMeta, deletedIds };
     }
     const parsed = JSON.parse(text);
@@ -3396,7 +3448,19 @@ function sanitizeCloudConfig(raw) {
   if (!raw || typeof raw !== 'object') return { dbUrl: DEFAULT_CLOUD_DB_URL, room: DEFAULT_CLOUD_ROOM, disconnected: false };
   const disconnected = Boolean(raw.disconnected);
   let dbUrl = String(raw.dbUrl || '').trim().replace(/\/+$/, '');
-  if (dbUrl && !/^https:\/\//i.test(dbUrl)) dbUrl = '';
+  if (dbUrl) {
+    try {
+      const parsed = new URL(dbUrl);
+      const validHost = /^[a-z0-9-]+(?:\.[a-z0-9-]+)?\.(?:firebaseio\.com|firebasedatabase\.app)$/i.test(parsed.hostname || '');
+      if (parsed.protocol === 'https:' && !parsed.username && !parsed.password && parsed.pathname === '/' && !parsed.search && !parsed.hash && validHost) {
+        dbUrl = parsed.origin;
+      } else {
+        dbUrl = '';
+      }
+    } catch (_) {
+      dbUrl = '';
+    }
+  }
   if (!dbUrl && !disconnected) dbUrl = DEFAULT_CLOUD_DB_URL;
   let room = String(raw.room || DEFAULT_CLOUD_ROOM).trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 48);
   if (!room) room = DEFAULT_CLOUD_ROOM;
@@ -3442,6 +3506,8 @@ function createCloudSync(rawOpts) {
   let needsRePush = false;
   let mutationSeq = 0;
   let pendingChanges = 0;
+  let syncEpoch = 0;
+  let serverTimeOffset = 0;
   let listenersBound = false;
   let clientId = '';
   try {
@@ -3463,6 +3529,11 @@ function createCloudSync(rawOpts) {
   function endpointUrl() {
     if (!config.dbUrl || !config.room) return '';
     return `${config.dbUrl}/rooms/${encodeURIComponent(config.room)}.json`;
+  }
+
+  function stateEndpointUrl() {
+    if (!config.dbUrl || !config.room) return '';
+    return `${config.dbUrl}/rooms/${encodeURIComponent(config.room)}/state.json`;
   }
 
   function presenceEndpointUrl() {
@@ -3491,7 +3562,8 @@ function createCloudSync(rawOpts) {
       });
     }
     const maxTs = entries.reduce((mx, e) => Math.max(mx, e.lastSeen), 0);
-    const refNow = maxTs > 0 ? maxTs : Date.now();
+    const approxNow = Date.now() + serverTimeOffset;
+    const refNow = Math.max(approxNow, maxTs);
     const active = entries.filter(e => e.cid === clientId || (e.lastSeen > 0 && (refNow - e.lastSeen) <= 40000));
     const selfName = opts.getUserName ? (opts.getUserName() || 'ゲスト') : 'ゲスト';
     const selfMid = opts.getMemberId ? (opts.getMemberId() || '') : '';
@@ -3535,11 +3607,23 @@ function createCloudSync(rawOpts) {
       const name = opts.getUserName ? (opts.getUserName() || 'ゲスト') : 'ゲスト';
       const memberId = opts.getMemberId ? (opts.getMemberId() || '') : '';
       const device = opts.deviceLabel || '';
-      await fetchWithTimeout(pUrl, {
+      const pRes = await fetchWithTimeout(pUrl, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name, memberId, device, lastSeen: { '.sv': 'timestamp' } })
       }, 5000);
+      if (pRes && pRes.ok) {
+        try {
+          const pData = await pRes.json();
+          if (pData && typeof pData.lastSeen === 'number' && pData.lastSeen > 0) {
+            serverTimeOffset = pData.lastSeen - Date.now();
+          }
+        } catch (_) {
+          const dateHdr = pRes.headers && pRes.headers.get('Date');
+          const parsedDate = dateHdr ? Date.parse(dateHdr) : NaN;
+          if (Number.isFinite(parsedDate)) serverTimeOffset = parsedDate - Date.now();
+        }
+      }
     } catch (_) {}
   }
 
@@ -3689,24 +3773,51 @@ function createCloudSync(rawOpts) {
     }
   }
 
+  function mergeRemoteIntoLocal(localPayload, rs) {
+    if (!rs || typeof rs !== 'object') return localPayload;
+    const rTombs = normalizeTombstones(rs.deletedIds);
+    const lTombs = normalizeTombstones(localPayload.deletedIds);
+    const mergedTombs = { ...rTombs };
+    Object.keys(lTombs).forEach(k => { mergedTombs[k] = Math.max(mergedTombs[k] || 0, lTombs[k]); });
+    const mergedFav = mergeFavs(localPayload.favs, localPayload.favMeta, rs.favs, rs.favMeta);
+    return {
+      ...localPayload,
+      favs: mergedFav.favs,
+      favMeta: mergedFav.favMeta,
+      plans: mergePlansByDay(localPayload.plans, rs.plans),
+      resv: mergeResvMap(localPayload.resv, rs.resv),
+      cars: mergeCars(localPayload.cars, rs.cars),
+      settledTransfers: mergeSettled(localPayload.settledTransfers, rs.settledTransfers),
+      deletedIds: mergedTombs,
+      expenses: sanitizeExpenses(mergeWithTombstones(localPayload.expenses, rs.expenses, mergedTombs, 200)),
+      links: sanitizeLinks(mergeWithTombstones(localPayload.links, rs.links, mergedTombs, 100)),
+      nicknames: sanitizeNicknames({ ...(rs.nicknames || {}), ...(localPayload.nicknames || {}) }),
+      history: sanitizeHistory(mergeById(localPayload.history, rs.history, 100))
+    };
+  }
+
   async function pullNow(silent) {
     const url = endpointUrl();
     if (!url || typeof fetch !== 'function') {
       emitStatus({ state: 'offline', label: '未接続' });
-      return null;
+      return { disconnected: true };
     }
     if (pendingChanges > 0) {
-      await pushNow();
-      return { pushed: true };
+      return (await pushNow()) ? { pushed: true } : undefined;
     }
     const seqAtStart = mutationSeq;
+    const epoch = syncEpoch;
     try {
       if (!silent) emitStatus({ state: 'syncing', label: '同期中...' });
       const res = await fetchWithTimeout(url, { method: 'GET', cache: 'no-store', headers: { 'X-Firebase-ETag': 'true' } }, 8000);
+      if (epoch !== syncEpoch) return null;
       if (!res.ok) throw new Error('HTTP ' + res.status);
+      const dateHdr = res.headers && res.headers.get('Date');
+      const parsedDate = dateHdr ? Date.parse(dateHdr) : NaN;
+      if (Number.isFinite(parsedDate)) serverTimeOffset = parsedDate - Date.now();
       const etag = res.headers ? (res.headers.get('ETag') || '') : '';
       const data = await res.json();
-      if (pendingChanges > 0 || pushInFlight || mutationSeq !== seqAtStart) {
+      if (epoch !== syncEpoch || pendingChanges > 0 || pushInFlight || mutationSeq !== seqAtStart) {
         return null;
       }
       if (data && data.state) {
@@ -3728,6 +3839,7 @@ function createCloudSync(rawOpts) {
         return null;
       }
     } catch (e) {
+      if (epoch !== syncEpoch) return null;
       emitStatus({ state: 'error', label: pendingChanges > 0 ? `未送信${pendingChanges}件` : 'オフライン' });
       return undefined;
     }
@@ -3735,60 +3847,64 @@ function createCloudSync(rawOpts) {
 
   async function pushNow() {
     const url = endpointUrl();
-    if (!url || typeof fetch !== 'function') return false;
+    const sUrl = stateEndpointUrl();
+    if (!url || !sUrl || typeof fetch !== 'function') return false;
     if (pushTimer) { clearTimeout(pushTimer); pushTimer = null; }
     if (pushInFlight) { needsRePush = true; return false; }
     pushInFlight = true;
     const seqAtStart = mutationSeq;
+    const epoch = syncEpoch;
     try {
       const by = opts.getUserName ? (opts.getUserName() || 'ゲスト') : 'ゲスト';
       emitStatus({ state: 'syncing', label: '送信中...' });
-      let localPayload = opts.getStatePayload();
-      const preMergeHash = JSON.stringify(localPayload);
-      try {
-        const getRes = await fetchWithTimeout(url, { method: 'GET', cache: 'no-store' }, 5000);
-        if (getRes.ok) {
-          const remote = await getRes.json();
-          if (remote && remote.state && typeof remote.state === 'object') {
-            const rs = remote.state;
-            const rTombs = normalizeTombstones(rs.deletedIds);
-            const lTombs = normalizeTombstones(localPayload.deletedIds);
-            const mergedTombs = { ...rTombs };
-            Object.keys(lTombs).forEach(k => { mergedTombs[k] = Math.max(mergedTombs[k] || 0, lTombs[k]); });
-            const mergedFav = mergeFavs(localPayload.favs, localPayload.favMeta, rs.favs, rs.favMeta);
-            localPayload = {
-              ...localPayload,
-              favs: mergedFav.favs,
-              favMeta: mergedFav.favMeta,
-              plans: mergePlansByDay(localPayload.plans, rs.plans),
-              resv: mergeResvMap(localPayload.resv, rs.resv),
-              cars: mergeCars(localPayload.cars, rs.cars),
-              settledTransfers: mergeSettled(localPayload.settledTransfers, rs.settledTransfers),
-              deletedIds: mergedTombs,
-              expenses: sanitizeExpenses(mergeWithTombstones(localPayload.expenses, rs.expenses, mergedTombs, 200)),
-              links: sanitizeLinks(mergeWithTombstones(localPayload.links, rs.links, mergedTombs, 100)),
-              nicknames: sanitizeNicknames({ ...(rs.nicknames || {}), ...(localPayload.nicknames || {}) }),
-              history: sanitizeHistory(mergeById(localPayload.history, rs.history, 100))
-            };
-          }
-        }
-      } catch (_) {}
 
-      const hash = JSON.stringify(localPayload);
-      const res = await fetchWithTimeout(url, {
+      const getRes = await fetchWithTimeout(sUrl, { method: 'GET', cache: 'no-store', headers: { 'X-Firebase-ETag': 'true' } }, 6000);
+      if (epoch !== syncEpoch) return false;
+      if (!getRes.ok && getRes.status !== 404) throw new Error('HTTP ' + getRes.status);
+      let remoteEtag = getRes.status === 404 ? 'null_etag' : ((getRes.headers && getRes.headers.get('ETag')) || 'null_etag');
+      let remoteState = getRes.status === 404 ? null : await getRes.json();
+
+      let finalPayload = null;
+      let preMergeHash = '';
+      let hash = '';
+      let writtenEtag = '';
+
+      for (let attempt = 0; attempt < 4; attempt++) {
+        if (epoch !== syncEpoch) return false;
+        const baseLocal = opts.getStatePayload();
+        preMergeHash = JSON.stringify(baseLocal);
+        finalPayload = mergeRemoteIntoLocal(baseLocal, remoteState);
+        hash = JSON.stringify(finalPayload);
+
+        const putRes = await fetchWithTimeout(sUrl, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', 'X-Firebase-ETag': 'true', 'If-Match': remoteEtag || 'null_etag' },
+          body: hash
+        }, 8000);
+        if (epoch !== syncEpoch) return false;
+        if (putRes.status === 412 && attempt < 3) {
+          remoteEtag = (putRes.headers && putRes.headers.get('ETag')) || 'null_etag';
+          try { remoteState = await putRes.json(); } catch (_) { remoteState = null; }
+          continue;
+        }
+        if (!putRes.ok) throw new Error('HTTP ' + putRes.status);
+        writtenEtag = (putRes.headers && putRes.headers.get('ETag')) || '';
+        break;
+      }
+
+      fetchWithTimeout(url, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json', 'X-Firebase-ETag': 'true' },
-        body: JSON.stringify({ updatedAt: { '.sv': 'timestamp' }, updatedBy: by, state: localPayload })
-      }, 8000);
-      if (!res.ok) throw new Error('HTTP ' + res.status);
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ updatedAt: { '.sv': 'timestamp' }, updatedBy: by })
+      }, 5000).catch(() => {});
+
       roomSeeded = true;
-      const nextEtag = res.headers && res.headers.get('ETag');
-      if (nextEtag) lastEtag = nextEtag;
+      if (writtenEtag) lastEtag = writtenEtag;
       lastStateHash = hash;
       if (mutationSeq === seqAtStart) {
         pendingChanges = 0;
         if (hash !== preMergeHash && opts.applyRemoteState) {
-          opts.applyRemoteState(localPayload, by);
+          opts.applyRemoteState(finalPayload, by);
         }
       } else {
         needsRePush = true;
@@ -3797,14 +3913,15 @@ function createCloudSync(rawOpts) {
       emitStatus({ state: 'online', label: '同期済み', lastSync: Date.now(), lastBy: by, onlineMembers: status.onlineMembers && status.onlineMembers.length ? status.onlineMembers : extractOnlineMembers(null) });
       return true;
     } catch (e) {
+      if (epoch !== syncEpoch) return false;
       pendingChanges = Math.max(1, pendingChanges);
       emitStatus({ state: 'error', label: `未送信${pendingChanges}件（圏外）` });
       return false;
     } finally {
       pushInFlight = false;
-      if (needsRePush) {
+      if (needsRePush && epoch === syncEpoch) {
         needsRePush = false;
-        setTimeout(() => { pushNow(); }, 200);
+        pushTimer = setTimeout(() => { pushNow(); }, 200);
       }
     }
   }
@@ -3844,6 +3961,7 @@ function createCloudSync(rawOpts) {
 
   async function configure(nextCfg, roomArg) {
     removePresence();
+    syncEpoch++;
     if (pushTimer) { clearTimeout(pushTimer); pushTimer = null; }
     pendingChanges = 0;
     needsRePush = false;
@@ -3854,6 +3972,12 @@ function createCloudSync(rawOpts) {
         : { dbUrl: DEFAULT_CLOUD_DB_URL, room: DEFAULT_CLOUD_ROOM, disconnected: false });
     config = sanitizeCloudConfig(raw);
     safeSetStorage(STORAGE_KEY_CLOUD, config);
+    try {
+      if (config.dbUrl) {
+        localStorage.setItem('hiroshima_last_db', StateCodec._toB64Url(config.dbUrl));
+        localStorage.setItem('hiroshima_last_room', config.room);
+      }
+    } catch (_) {}
     lastEtag = '';
     lastStateHash = '';
     roomSeeded = false;
@@ -3873,8 +3997,15 @@ function createCloudSync(rawOpts) {
 
   function disconnect() {
     removePresence();
+    syncEpoch++;
+    if (pushTimer) { clearTimeout(pushTimer); pushTimer = null; }
+    needsRePush = false;
     config = { dbUrl: '', room: config.room || DEFAULT_CLOUD_ROOM, disconnected: true };
     safeSetStorage(STORAGE_KEY_CLOUD, config);
+    try {
+      localStorage.removeItem('hiroshima_last_db');
+      localStorage.removeItem('hiroshima_last_room');
+    } catch (_) {}
     lastEtag = '';
     lastStateHash = '';
     roomSeeded = false;
@@ -3891,7 +4022,9 @@ function createCloudSync(rawOpts) {
       const roomParam = params.get('room');
       if (dbEncoded) {
         const decodedUrl = StateCodec._fromB64Url(dbEncoded);
-        const next = sanitizeCloudConfig({ dbUrl: decodedUrl, room: roomParam || config.room, disconnected: false });
+        const cleanDecoded = String(decodedUrl || '').trim().replace(/\/+$/, '');
+        const fallbackRoom = (cleanDecoded && config.dbUrl && cleanDecoded !== config.dbUrl) ? DEFAULT_CLOUD_ROOM : config.room;
+        const next = sanitizeCloudConfig({ dbUrl: decodedUrl, room: roomParam || fallbackRoom, disconnected: false });
         if (next.dbUrl) {
           config = next;
           safeSetStorage(STORAGE_KEY_CLOUD, config);
@@ -4198,20 +4331,27 @@ function fallbackCopy(text) {
     safeSetStorage(STORAGE_KEY_HISTORY, state.history);
   }
 
+  let lastQuotaToastTs = 0;
   function saveAllLocal() {
-    safeSetStorage(STORAGE_KEY_FAVS, [...state.favs]);
-    safeSetStorage(STORAGE_KEY_FAVMETA, state.favMeta);
-    safeSetStorage(STORAGE_KEY_PLANS, state.plans);
-    safeSetStorage(STORAGE_KEY_RESV, state.resv);
-    safeSetStorage(STORAGE_KEY_CARS, state.cars);
-    safeSetStorage(STORAGE_KEY_CREW, state.crew);
-    safeSetStorage(STORAGE_KEY_LINKS, state.links);
-    safeSetStorage(STORAGE_KEY_USER, state.user);
-    safeSetStorage(STORAGE_KEY_NICKNAMES, state.nicknames);
-    safeSetStorage(STORAGE_KEY_EXPENSES, state.expenses);
-    safeSetStorage(STORAGE_KEY_SETTLED, state.settledTransfers);
-    safeSetStorage(STORAGE_KEY_HISTORY, state.history);
-    safeSetStorage(STORAGE_KEY_DELETED, state.deletedIds);
+    const ok = [
+      safeSetStorage(STORAGE_KEY_FAVS, [...state.favs]),
+      safeSetStorage(STORAGE_KEY_FAVMETA, state.favMeta),
+      safeSetStorage(STORAGE_KEY_PLANS, state.plans),
+      safeSetStorage(STORAGE_KEY_RESV, state.resv),
+      safeSetStorage(STORAGE_KEY_CARS, state.cars),
+      safeSetStorage(STORAGE_KEY_CREW, state.crew),
+      safeSetStorage(STORAGE_KEY_LINKS, state.links),
+      safeSetStorage(STORAGE_KEY_USER, state.user),
+      safeSetStorage(STORAGE_KEY_NICKNAMES, state.nicknames),
+      safeSetStorage(STORAGE_KEY_EXPENSES, state.expenses),
+      safeSetStorage(STORAGE_KEY_SETTLED, state.settledTransfers),
+      safeSetStorage(STORAGE_KEY_HISTORY, state.history),
+      safeSetStorage(STORAGE_KEY_DELETED, state.deletedIds)
+    ].every(Boolean);
+    if (!ok && Date.now() - lastQuotaToastTs > 8000) {
+      lastQuotaToastTs = Date.now();
+      showToast('端末の保存容量上限によりローカル保存に失敗しました');
+    }
   }
 
   function getExportPayload() {
@@ -4231,20 +4371,41 @@ function fallbackCopy(text) {
     };
   }
 
-  function applyImportedPayload(p) {
+  function applyImportedPayload(p, isCloud) {
     if (!p || typeof p !== 'object') return;
+    const prevNick = { ...state.nicknames };
     if (Array.isArray(p.favs)) state.favs = new Set(p.favs.filter(id => SPOT_MAP[id]));
+    else if (isCloud) state.favs = new Set();
     if (p.favMeta && typeof p.favMeta === 'object') state.favMeta = sanitizeFavMeta(p.favMeta);
+    else if (isCloud) state.favMeta = {};
     if (Array.isArray(p.plans)) state.plans = mergePlansWithDefaults(p.plans);
     if (p.resv && typeof p.resv === 'object') state.resv = sanitizeResv(p.resv);
+    else if (isCloud) state.resv = {};
     if (p.cars && typeof p.cars === 'object') state.cars = sanitizeCars(p.cars);
+    else if (isCloud) state.cars = { A: null, B: null };
     if (Array.isArray(p.crew)) state.crew = sanitizeCrew(p.crew);
     if (Array.isArray(p.links)) state.links = sanitizeLinks(p.links);
+    else if (isCloud) state.links = [];
     if (p.nicknames && typeof p.nicknames === 'object') state.nicknames = sanitizeNicknames(p.nicknames);
+    else if (isCloud) state.nicknames = {};
     if (Array.isArray(p.expenses)) state.expenses = sanitizeExpenses(p.expenses);
+    else if (isCloud) state.expenses = [];
     if (p.settledTransfers && typeof p.settledTransfers === 'object') state.settledTransfers = sanitizeSettledTransfers(p.settledTransfers);
+    else if (isCloud) state.settledTransfers = {};
     if (Array.isArray(p.history)) state.history = sanitizeHistory(p.history);
+    else if (isCloud) state.history = [];
     if (p.deletedIds && typeof p.deletedIds === 'object') state.deletedIds = normalizeTombstones(p.deletedIds);
+    else if (isCloud) state.deletedIds = {};
+    if (typeof expSelectedMembers !== 'undefined') {
+      DEFAULT_NICKNAME_OPTIONS.forEach(m => {
+        const oldN = prevNick[m.id] || m.short;
+        const newN = state.nicknames[m.id] || m.short;
+        if (oldN !== newN && expSelectedMembers.has(oldN)) {
+          expSelectedMembers.delete(oldN);
+          expSelectedMembers.add(newN);
+        }
+      });
+    }
     saveAllLocal();
   }
 
@@ -4265,7 +4426,7 @@ function fallbackCopy(text) {
 
   function notifyRemoteUpdate(remote) {
     const prevTopId = state.history[0] ? state.history[0].id : '';
-    applyImportedPayload(remote);
+    applyImportedPayload(remote, true);
     renderAll();
     const newTop = state.history[0];
     if (!newTop || newTop.id === prevTopId) return;
@@ -4329,10 +4490,13 @@ function fallbackCopy(text) {
 
   // Stay beacon
   const staySpot = SPOT_MAP[STAY_ID];
+  let stayM = null;
   if (staySpot) {
-    const stayM = L.marker([staySpot.lat, staySpot.lng], { icon: createStayBeaconIcon(), zIndexOffset: 700 });
+    stayM = L.marker([staySpot.lat, staySpot.lng], { icon: createStayBeaconIcon(), zIndexOffset: 700 });
     stayM.bindTooltip('宿泊拠点：檜垣邸 都町', { direction: 'top', offset: [0, -28] });
     stayM.on('click', () => openInspector(STAY_ID));
+    stayM.on('mouseover', () => highlightSpotCard(STAY_ID, true));
+    stayM.on('mouseout', () => highlightSpotCard(STAY_ID, false));
     stayLayer.addLayer(stayM);
   }
 
@@ -4343,7 +4507,7 @@ function fallbackCopy(text) {
       icon: createSpotIcon(s.category, { starred: state.favs.has(s.id) })
     });
     const tipText = `${cleanSpotName(s.name)}｜${s.budget || '予算未定'}${s.groupOk ? '｜9人OK' : ''}`;
-    m.bindTooltip(tipText, { direction: 'top', offset: [0, -16], opacity: 0.96 });
+    m.bindTooltip(escapeHtml(tipText), { direction: 'top', offset: [0, -16], opacity: 0.96 });
     m.on('click', () => openInspector(s.id));
     m.on('mouseover', () => highlightSpotCard(s.id, true));
     m.on('mouseout', () => highlightSpotCard(s.id, false));
@@ -4352,16 +4516,17 @@ function fallbackCopy(text) {
 
   function highlightSpotCard(spotId, active) {
     state.hoveredSpotId = active ? spotId : null;
-    const card = document.querySelector(`.spot-card[data-spot-id="${spotId}"]`);
+    const safeId = (typeof CSS !== 'undefined' && CSS.escape) ? CSS.escape(spotId) : String(spotId).replace(/"/g, '\"');
+    const card = document.querySelector(`.spot-card[data-spot-id="${safeId}"]`);
     if (card) card.classList.toggle('is-hovered', active);
   }
 
   function highlightMarker(spotId, active) {
-    const m = markerMap[spotId];
+    const m = spotId === STAY_ID ? stayM : markerMap[spotId];
     if (!m) return;
     const el = m.getElement();
     if (el) {
-      const pin = el.querySelector('.arch-pin');
+      const pin = el.querySelector('.arch-pin, .stay-beacon');
       if (pin) pin.classList.toggle('is-hovered', active);
     }
   }
@@ -4385,7 +4550,7 @@ function fallbackCopy(text) {
       if (state.dayFilter !== 'all' && !(Array.isArray(s.day) && s.day.includes(Number(state.dayFilter)))) return false;
       if (state.favOnly && !state.favs.has(s.id)) return false;
       if (state.group9Only && !s.groupOk) return false;
-      if (state.budget3kOnly && !(s.minPrice > 0 && s.minPrice <= 3000)) return false;
+      if (state.budget3kOnly && !(typeof s.minPrice === 'number' && s.minPrice >= 0 && s.minPrice <= 3000)) return false;
       if (q && !(SPOT_SEARCH_INDEX[s.id] || '').includes(q)) return false;
       if (bounds && !bounds.contains([s.lat, s.lng])) return false;
       return true;
@@ -4437,16 +4602,21 @@ function fallbackCopy(text) {
       `<button class="applied-chip" data-clear="${a.k}" type="button">${escapeHtml(a.label)} ×</button>`
     ).join('');
 
-    // Sync map markers
-    clusterGroup.clearLayers();
-    const visibleSet = new Set(list.map(s => s.id));
-    list.forEach(s => {
-      const m = markerMap[s.id];
-      if (m) {
-        updateMarkerIcon(s.id);
-        clusterGroup.addLayer(m);
-      }
-    });
+    // Sync map markers (preserve spiderfied cluster state when visible IDs unchanged)
+    const nextIds = list.map(s => s.id).filter(id => markerMap[id]);
+    const nextKey = nextIds.join(',');
+    if (nextKey !== renderExplore._lastMarkerKey) {
+      renderExplore._lastMarkerKey = nextKey;
+      clusterGroup.clearLayers();
+      const batch = [];
+      nextIds.forEach(id => {
+        updateMarkerIcon(id);
+        batch.push(markerMap[id]);
+      });
+      if (batch.length) clusterGroup.addLayers(batch);
+    } else {
+      nextIds.forEach(id => updateMarkerIcon(id));
+    }
 
     // Render cards
     const container = document.getElementById('spotList');
@@ -4582,9 +4752,9 @@ function fallbackCopy(text) {
             </div>
           </div>
           <div style="display:flex;gap:3px;flex-shrink:0">
-            <button class="btn btn-icon" data-tl-up="${idx}" type="button" title="上へ" ${idx === 0 ? 'disabled' : ''}>${icon('chevronUp', 14)}</button>
-            <button class="btn btn-icon" data-tl-down="${idx}" type="button" title="下へ" ${idx === tl.items.length - 1 ? 'disabled' : ''}>${icon('chevronDown', 14)}</button>
-            <button class="btn btn-icon btn-danger" data-tl-del="${idx}" type="button" title="削除">${icon('trash', 14)}</button>
+            <button class="btn btn-icon" data-tl-up="${idx}" type="button" title="上へ" aria-label="上へ移動" ${idx === 0 ? 'disabled' : ''}>${icon('chevronUp', 14)}</button>
+            <button class="btn btn-icon" data-tl-down="${idx}" type="button" title="下へ" aria-label="下へ移動" ${idx === tl.items.length - 1 ? 'disabled' : ''}>${icon('chevronDown', 14)}</button>
+            <button class="btn btn-icon btn-danger" data-tl-del="${idx}" type="button" title="削除" aria-label="旅程から削除">${icon('trash', 14)}</button>
           </div>
         </div>
         <div class="tl-controls">
@@ -4608,6 +4778,7 @@ function fallbackCopy(text) {
   let routeReqSeq = 0;
   async function renderRoute() {
     routeLayer.clearLayers();
+    const seq = ++routeReqSeq;
     document.getElementById('dockRouteBtn').classList.toggle('active', state.showRoute);
     if (!state.showRoute) return;
     const plan = getActivePlan();
@@ -4629,7 +4800,6 @@ function fallbackCopy(text) {
     });
 
     if (stops.length < 2) return;
-    const seq = ++routeReqSeq;
     const coords = await fetchOsrmRoute(stops);
     if (seq !== routeReqSeq || !state.showRoute) return;
     const lineCoords = coords || stops.map(s => [s.lat, s.lng]);
@@ -4716,7 +4886,8 @@ function fallbackCopy(text) {
       tHost.innerHTML = res.transfers.map(t => {
         const k = transferKey(t);
         const st = state.settledTransfers[k];
-        const settled = Boolean(st && st.settled && (st.exactAmount === t.exactAmount || st.amount === t.amount));
+        const amtOk = Boolean(st && (st.exactAmount > 0 ? st.exactAmount === t.exactAmount : (st.amount > 0 && st.amount === t.amount)));
+        const settled = Boolean(st && st.settled && amtOk);
         return `<label class="v6-transfer-row${settled ? ' is-settled' : ''}" style="cursor:pointer;margin-top:6px">
           <span style="display:inline-flex;align-items:center;gap:7px">
             <input type="checkbox" data-settle-key="${escapeHtml(k)}" data-settle-amt="${t.amount}" data-settle-exact="${t.exactAmount != null ? t.exactAmount : t.amount}" ${settled ? 'checked' : ''}>
@@ -4771,6 +4942,7 @@ function fallbackCopy(text) {
   }
 
   function prefillWalicaExpense({ title = '', spotId = '', day = null } = {}) {
+    toggleSidebar(false);
     switchTab('walica');
     state.walicaSub = 'add';
     state.editingExpenseId = null;
@@ -4880,10 +5052,8 @@ function fallbackCopy(text) {
 
     if (pan) {
       const z = Math.max(map.getZoom(), 15);
-      map.flyTo([s.lat, s.lng], z, { duration: 0.45 });
-      setTimeout(() => {
-        map.panBy([192, 0], { animate: true, duration: 0.25 });
-      }, 220);
+      const targetPt = map.project([s.lat, s.lng], z).add([192, 0]);
+      map.flyTo(map.unproject(targetPt, z), z, { duration: 0.45 });
     }
 
     renderInspector();
@@ -5001,7 +5171,7 @@ function fallbackCopy(text) {
         <div class="insp-section-title"><span>近くの駐車場（徒歩圏）</span></div>
         ${nearbyP.map(p => `
           <button class="btn btn-sm" data-open-spot="${p.spot.id}" type="button" style="justify-content:space-between;width:100%">
-            <span style="overflow:hidden;text-overflow:ellipsis">${escapeHtml(cleanSpotName(p.spot.name))}</span>
+            <span style="overflow:hidden;text-overflow:ellipsis">${escapeHtml(cleanSpotName(p.spot.name))}${p.viaFerry ? '（フェリー乗換）' : ''}</span>
             <span style="color:var(--text-muted)">${formatDist(p.km)}</span>
           </button>
         `).join('')}
@@ -5017,6 +5187,7 @@ function fallbackCopy(text) {
       state.editingLinkId = null;
       document.getElementById('linkCancelBtn').style.display = 'none';
       document.getElementById('linkFormSummary').textContent = '＋ 予約URL・資料を追加';
+      toggleSidebar(false);
       switchTab('docs');
       state.docsSub = 'links';
       renderDocs();
@@ -5132,7 +5303,7 @@ function fallbackCopy(text) {
     const idx = plan.stops.findIndex(st => st.id === spotId);
     const s = SPOT_MAP[spotId];
     if (idx >= 0) {
-      plan.stops.splice(idx, 1);
+      plan.stops = plan.stops.filter(st => st.id !== spotId);
       plan.updatedAt = Date.now();
       recordHistory(`Day ${dayNum}削除`, s ? cleanSpotName(s.name) : spotId, 'plan', String(dayNum));
       showToast(`Day ${dayNum}から外しました`);
@@ -5216,17 +5387,24 @@ function fallbackCopy(text) {
   }
 
   // ===== SYNC MODAL =====
+  let lastRenderedSyncCfgKey = '';
   function renderSyncModalBody(st, cfg) {
     const connected = cloudSync.isConnected();
     document.getElementById('syncStatusText').textContent = connected
       ? `${st.label}${st.pending > 0 ? '（未送信 ' + st.pending + '件）' : ''}`
       : '未接続（ローカル保存のみ）';
     document.getElementById('syncPresenceHost').innerHTML = renderPresenceChipsHtml(st.onlineMembers || [], connected);
-    document.getElementById('syncInviteInput').value = cloudSync.buildInviteUrl() || location.href;
-    const dbEl = document.getElementById('syncDbUrlInput');
-    const roomEl = document.getElementById('syncRoomInput');
-    if (document.activeElement !== dbEl) dbEl.value = cfg.dbUrl || DEFAULT_CLOUD_DB_URL;
-    if (document.activeElement !== roomEl) roomEl.value = cfg.room || DEFAULT_CLOUD_ROOM;
+    const invEl = document.getElementById('syncInviteInput');
+    const nextInv = cloudSync.buildInviteUrl() || location.href;
+    if (invEl.value !== nextInv) invEl.value = nextInv;
+    const cfgKey = `${cfg.dbUrl || ''}|${cfg.room || ''}`;
+    if (cfgKey !== lastRenderedSyncCfgKey) {
+      lastRenderedSyncCfgKey = cfgKey;
+      const dbEl = document.getElementById('syncDbUrlInput');
+      const roomEl = document.getElementById('syncRoomInput');
+      if (document.activeElement !== dbEl) dbEl.value = cfg.dbUrl || DEFAULT_CLOUD_DB_URL;
+      if (document.activeElement !== roomEl) roomEl.value = cfg.room || DEFAULT_CLOUD_ROOM;
+    }
   }
 
   // ===== NAVIGATION & TABS =====
@@ -5301,13 +5479,13 @@ function fallbackCopy(text) {
     } else if (!inField && e.key === '[') {
       toggleSidebar();
     } else if (e.key === 'Escape') {
+      if (e.isComposing || e.keyCode === 229) return;
       const hadOverlay = Boolean(document.querySelector('.modal-backdrop.open, #filterPopover.open, #onlinePopover.open, #morePopover.open'));
-      document.getElementById('filterPopover').classList.remove('open');
-      document.getElementById('filterPopBtn').setAttribute('aria-expanded', 'false');
+      closeFilterPopover();
       document.getElementById('onlinePopover').classList.remove('open');
       document.getElementById('morePopover').classList.remove('open');
       document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
-      if (!hadOverlay && state.selectedSpotId) closeInspector();
+      if (!hadOverlay && !inField && state.selectedSpotId) closeInspector();
     }
   });
 
@@ -5332,6 +5510,10 @@ function fallbackCopy(text) {
   map.on('moveend', () => { if (state.boundsFilter) renderExplore(); });
 
   // Filter popover
+  function closeFilterPopover() {
+    document.getElementById('filterPopover').classList.remove('open');
+    document.getElementById('filterPopBtn').setAttribute('aria-expanded', 'false');
+  }
   document.getElementById('filterPopBtn').addEventListener('click', (e) => {
     e.stopPropagation();
     const pop = document.getElementById('filterPopover');
@@ -5339,8 +5521,8 @@ function fallbackCopy(text) {
     pop.classList.toggle('open', next);
     document.getElementById('filterPopBtn').setAttribute('aria-expanded', next ? 'true' : 'false');
   });
-  document.getElementById('filterCloseBtn').addEventListener('click', () => document.getElementById('filterPopover').classList.remove('open'));
-  document.getElementById('filterResetBtn').addEventListener('click', () => { resetAllFilters(); document.getElementById('filterPopover').classList.remove('open'); });
+  document.getElementById('filterCloseBtn').addEventListener('click', closeFilterPopover);
+  document.getElementById('filterResetBtn').addEventListener('click', () => { resetAllFilters(); closeFilterPopover(); });
   document.getElementById('fpopCats').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-cat]');
     if (!btn) return;
@@ -5399,6 +5581,7 @@ function fallbackCopy(text) {
     if (!b) return;
     state.activeDay = Number(b.dataset.pday);
     renderPlan();
+    disarmResetDay();
     if (state.showRoute) renderRoute();
   });
   document.getElementById('planStartTime').addEventListener('change', (e) => {
@@ -5409,6 +5592,9 @@ function fallbackCopy(text) {
       recordHistory(`Day ${plan.day}出発時刻`, e.target.value, 'plan', String(plan.day));
       commitMutation();
       renderPlan();
+    } else {
+      e.target.value = plan.startTime || '09:00';
+      showToast('時刻は HH:MM 形式で入力してください');
     }
   });
   document.getElementById('planShowRouteBtn').addEventListener('click', () => {
@@ -5417,26 +5603,31 @@ function fallbackCopy(text) {
     renderRoute();
   });
   document.getElementById('planCopyLineBtn').addEventListener('click', () => {
-    copyTextSafe(buildLineShareText(getActivePlan(), state.resv)).then(() => showToast('LINE用テキストをコピーしました'));
+    copyTextSafe(buildLineShareText(getActivePlan(), state.resv)).then((ok) => showToast(ok ? 'LINE用テキストをコピーしました' : 'コピーに失敗しました'));
   });
 
   let armedResetDay = false;
+  let resetArmTimer = null;
+  function disarmResetDay() {
+    armedResetDay = false;
+    if (resetArmTimer) { clearTimeout(resetArmTimer); resetArmTimer = null; }
+    const btn = document.getElementById('planResetDayBtn');
+    if (btn) {
+      btn.classList.remove('btn-vermilion');
+      btn.innerHTML = `${icon('reset', 15)}<span>初期案</span>`;
+    }
+  }
   document.getElementById('planResetDayBtn').addEventListener('click', () => {
     const btn = document.getElementById('planResetDayBtn');
     if (!armedResetDay) {
       armedResetDay = true;
       btn.classList.add('btn-vermilion');
       btn.textContent = '本当に初期案に戻す';
-      setTimeout(() => {
-        armedResetDay = false;
-        btn.classList.remove('btn-vermilion');
-        btn.innerHTML = `${icon('reset', 15)}<span>初期案</span>`;
-      }, 3500);
+      if (resetArmTimer) clearTimeout(resetArmTimer);
+      resetArmTimer = setTimeout(disarmResetDay, 3500);
       return;
     }
-    armedResetDay = false;
-    btn.classList.remove('btn-vermilion');
-    btn.innerHTML = `${icon('reset', 15)}<span>初期案</span>`;
+    disarmResetDay();
     const def = DEFAULT_PLANS.find(p => p.day === state.activeDay);
     const idx = state.plans.findIndex(p => p.day === state.activeDay);
     if (def && idx >= 0) {
@@ -5502,6 +5693,7 @@ function fallbackCopy(text) {
           if (!tp || !removed) return;
           tp.stops.splice(Math.min(i, tp.stops.length), 0, removed);
           tp.updatedAt = Date.now();
+          recordHistory(`Day ${dayNum}復元`, s ? cleanSpotName(s.name) : '', 'plan', String(dayNum));
           commitMutation(); renderPlan(); if (state.showRoute && state.activeDay === dayNum) renderRoute(); if (state.selectedSpotId) renderInspector();
         }
       });
@@ -5556,6 +5748,7 @@ function fallbackCopy(text) {
     document.getElementById('expSpotId').value = '';
     document.querySelectorAll('#expCustomGrid input[data-cmem]').forEach(inp => { inp.value = ''; });
     document.getElementById('expCustomDetails').open = false;
+    updateExpSplitLiveLabel();
   });
   document.getElementById('expSaveBtn').addEventListener('click', () => {
     const title = document.getElementById('expTitle').value.trim();
@@ -5570,10 +5763,15 @@ function fallbackCopy(text) {
     if (!participants.length) { showToast('対象メンバーを1名以上選んでください'); return; }
 
     const customSplits = {};
+    let badCustom = false;
     document.querySelectorAll('#expCustomGrid input[data-cmem]').forEach(inp => {
-      const v = Math.round(Number(inp.value));
-      if (inp.value !== '' && Number.isFinite(v) && v >= 0) customSplits[inp.dataset.cmem] = v;
+      if (inp.value === '') return;
+      const rawV = Number(inp.value);
+      const v = Math.round(rawV);
+      if (!Number.isFinite(rawV) || v < 0 || v > 10000000) { badCustom = true; return; }
+      customSplits[inp.dataset.cmem] = v;
     });
+    if (badCustom) { showToast('個別金額は0〜10,000,000円で入力してください'); return; }
     const hasCustom = Object.keys(customSplits).length > 0;
     if (hasCustom) {
       const cSum = Object.values(customSplits).reduce((a, b) => a + b, 0);
@@ -5675,6 +5873,7 @@ function fallbackCopy(text) {
       const idx = state.expenses.findIndex(x => x.id === del.dataset.expDel);
       if (idx < 0) return;
       const removed = state.expenses.splice(idx, 1)[0];
+      if (state.editingExpenseId === removed.id) document.getElementById('expCancelEditBtn').click();
       state.deletedIds[removed.id] = Date.now();
       recordHistory('立替削除', `${removed.title} ¥${removed.amount.toLocaleString()}`, 'expense', removed.id);
       commitMutation();
@@ -5683,8 +5882,9 @@ function fallbackCopy(text) {
         actionLabel: '元に戻す',
         onAction: () => {
           removed.ts = Date.now();
-          state.expenses.splice(idx, 0, removed);
+          state.expenses.splice(Math.min(idx, state.expenses.length), 0, removed);
           delete state.deletedIds[removed.id];
+          recordHistory('立替復元', `${removed.title} ¥${removed.amount.toLocaleString()}`, 'expense', removed.id);
           commitMutation();
           renderAll();
         }
@@ -5714,8 +5914,10 @@ function fallbackCopy(text) {
     if (!title || !url) { showToast('タイトルと正しいURL(https://...)を入力してください'); return; }
     if (state.editingLinkId) {
       const idx = state.links.findIndex(x => x.id === state.editingLinkId);
-      if (idx >= 0) state.links[idx] = { ...state.links[idx], title, url, cat, spotId, memo, ts: Date.now() };
-      recordHistory('URL編集', title, 'link', state.editingLinkId);
+      if (idx >= 0) {
+        state.links[idx] = { ...state.links[idx], title, url, cat, spotId, memo, ts: Date.now() };
+        recordHistory('URL編集', title, 'link', state.editingLinkId);
+      }
       state.editingLinkId = null;
       document.getElementById('linkCancelBtn').style.display = 'none';
       document.getElementById('linkFormSummary').textContent = '＋ 予約URL・資料を追加';
@@ -5740,6 +5942,7 @@ function fallbackCopy(text) {
     document.getElementById('linkTitle').value = '';
     document.getElementById('linkUrl').value = '';
     document.getElementById('linkNote').value = '';
+    document.getElementById('linkSpotId').value = '';
   });
   document.getElementById('linksListHost').addEventListener('click', (e) => {
     const sp = e.target.closest('[data-open-spot]');
@@ -5774,6 +5977,7 @@ function fallbackCopy(text) {
       const idx = state.links.findIndex(x => x.id === id);
       if (idx >= 0) {
         const rem = state.links.splice(idx, 1)[0];
+        if (state.editingLinkId === id) document.getElementById('linkCancelBtn').click();
         state.deletedIds[id] = Date.now();
         recordHistory('URL削除', rem.title, 'link', id);
         commitMutation();
@@ -5835,13 +6039,13 @@ function fallbackCopy(text) {
       document.getElementById('morePopover').classList.remove('open');
     }
     if (!e.target.closest('.filter-zone')) {
-      document.getElementById('filterPopover').classList.remove('open');
+      closeFilterPopover();
     }
   });
 
   document.getElementById('popSyncNowBtn').addEventListener('click', () => {
     document.getElementById('onlinePopover').classList.remove('open');
-    cloudSync.pullNow(true).then((r) => showToast(r === undefined ? '同期に失敗しました（接続設定を確認）' : '最新データと同期しました'));
+    cloudSync.pullNow(true).then((r) => showToast(r && r.disconnected ? 'クラウド同期が未接続です' : r === undefined ? '同期に失敗しました（接続設定を確認）' : '最新データと同期しました'));
   });
   document.getElementById('popOpenSyncModalBtn').addEventListener('click', () => {
     document.getElementById('onlinePopover').classList.remove('open');
@@ -5888,7 +6092,7 @@ function fallbackCopy(text) {
       if (!gpsMarker) gpsMarker = L.marker([state.userPos.lat, state.userPos.lng], { icon: createGpsDotIcon(), zIndexOffset: 900 }).addTo(map);
       else gpsMarker.setLatLng([state.userPos.lat, state.userPos.lng]);
       map.flyTo([state.userPos.lat, state.userPos.lng], 15, { duration: 0.45 });
-      if (state.sortMode === 'gps') renderExplore();
+      renderExplore();
     }, () => showToast('現在地を取得できませんでした'));
   }
   document.getElementById('dockGpsBtn').addEventListener('click', locateUser);
@@ -5923,6 +6127,9 @@ function fallbackCopy(text) {
     if (!mid || !nick) { showToast('メンバーと表示名を入力してください'); return; }
     const oldName = getMemberDisplay(mid);
     const newName = nick.slice(0, 20);
+    if (newName.includes('->')) { showToast('表示名に「->」は使えません'); return; }
+    const dup = DEFAULT_NICKNAME_OPTIONS.some(m => m.id !== mid && getMemberDisplay(m.id) === newName);
+    if (dup) { showToast('他のメンバーと同じ表示名は設定できません'); return; }
     state.user = { memberId: mid, name: newName };
     state.nicknames[mid] = newName;
     if (oldName && oldName !== newName) {
@@ -5959,12 +6166,12 @@ function fallbackCopy(text) {
     showToast(`${state.user.name}として設定しました`);
   });
   document.getElementById('loginNickInput').addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') document.getElementById('loginSaveBtn').click();
+    if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) document.getElementById('loginSaveBtn').click();
   });
 
   // Sync Modal Events
   document.getElementById('syncCloseBtn').addEventListener('click', () => document.getElementById('syncModal').classList.remove('open'));
-  document.getElementById('syncPullBtn').addEventListener('click', () => cloudSync.pullNow(true).then((r) => showToast(r === undefined ? '同期に失敗しました（接続設定を確認）' : '最新データを取得しました')));
+  document.getElementById('syncPullBtn').addEventListener('click', () => cloudSync.pullNow(true).then((r) => showToast(r && r.disconnected ? 'クラウド同期が未接続です' : r === undefined ? '同期に失敗しました（接続設定を確認）' : '最新データを取得しました')));
   document.getElementById('syncCopyInviteBtn').addEventListener('click', () => {
     copyTextSafe(document.getElementById('syncInviteInput').value).then(() => showToast('招待URLをコピーしました'));
   });
@@ -5992,7 +6199,15 @@ function fallbackCopy(text) {
     state.plans.forEach(p => { p.updatedAt = now; });
     Object.keys(state.resv).forEach(k => { if (state.resv[k]) state.resv[k].updatedAt = now; });
     state.links.forEach(l => { l.ts = now; });
-    Object.keys(state.favMeta).forEach(k => { if (state.favMeta[k]) state.favMeta[k].ts = now; });
+    state.expenses.forEach(ex => { ex.ts = now; });
+    Object.keys(state.settledTransfers).forEach(k => { if (state.settledTransfers[k]) state.settledTransfers[k].ts = now; });
+    ['A', 'B'].forEach(k => { if (state.cars[k]) state.cars[k].ts = now; });
+    if (!decoded.favMeta) {
+      state.favMeta = {};
+      state.favs.forEach(id => { state.favMeta[id] = { on: true, ts: now }; });
+    } else {
+      Object.keys(state.favMeta).forEach(k => { if (state.favMeta[k]) state.favMeta[k].ts = now; });
+    }
     commitMutation();
     renderAll();
     showToast('共有コードからデータを復元しました');
