@@ -25,8 +25,10 @@
   var params = new URLSearchParams(location.search || '');
   var mode = params.get('mode');
   try {
-    if (mode === 'pc' || mode === 'mobile') localStorage.setItem('hiroshima_view_mode', mode);
-    else mode = localStorage.getItem('hiroshima_view_mode');
+    if (mode !== 'pc' && mode !== 'mobile') {
+      mode = '';
+      localStorage.removeItem('hiroshima_view_mode');
+    }
     var db = params.get('db');
     var room = params.get('room');
     if (db) localStorage.setItem('hiroshima_last_db', db);
@@ -34,8 +36,10 @@
     if (room) localStorage.setItem('hiroshima_last_room', room);
     else if (localStorage.getItem('hiroshima_last_room') && params.get('db')) params.set('room', localStorage.getItem('hiroshima_last_room'));
   } catch (_) {}
+  var isMobileUA = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent);
   var isTouchMac = /Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
-  var isMobile = mode ? (mode === 'mobile') : (/iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) || isTouchMac || window.innerWidth <= 900);
+  var isCoarseNarrow = (typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches) && window.innerWidth <= 900;
+  var isMobile = mode ? (mode === 'mobile') : (isMobileUA || isTouchMac || isCoarseNarrow);
   var qs = params.toString();
   var target = (isMobile ? './mobile.html' : './pc.html') + (qs ? '?' + qs : '') + (location.hash || '');
   location.replace(target);
