@@ -3659,6 +3659,8 @@ function createTileLayers(onTileError, onTileLoad) {
       if (onTileLoad) l.on('load', onTileLoad);
     }
   });
+  layers.std = layers.pale;
+  layers.sat = layers.satellite;
   return layers;
 }
 
@@ -3878,7 +3880,7 @@ function fallbackCopy(text) {
     state.history.unshift({
       id: 'h_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5),
       ts: Date.now(),
-      by: getActorName(),
+      user: getActorName(),
       action,
       detail: String(detail || '').slice(0, 80),
       targetType: targetType || undefined,
@@ -3973,7 +3975,7 @@ function fallbackCopy(text) {
     } else {
       pendingRemoteCount = 1;
       lastRemoteToastTs = now;
-      const msg = `${newTop.by}さんが${newTop.action}${newTop.detail ? '：' + newTop.detail : ''}`;
+      const msg = `${newTop.user || 'メンバー'}さんが${newTop.action}${newTop.detail ? '：' + newTop.detail : ''}`;
       showToast(msg);
     }
   }
@@ -4214,8 +4216,8 @@ function fallbackCopy(text) {
     const plan = getActivePlan();
     document.getElementById('planStartTime').value = isValidHHMM(plan.startTime) ? plan.startTime : '09:30';
     const tl = computeTimeline(plan);
-    const endLabel = tl.items.length ? formatMinutes(tl.items[tl.items.length - 1].departMin, true) : '--:--';
-    document.getElementById('planStatsText').textContent = `${tl.items.length}件 · 移動${tl.totalDriveMin}分 · 終了${endLabel}`;
+    const endLabel = tl.items.length ? tl.endTime : '--:--';
+    document.getElementById('planStatsText').textContent = `${tl.items.length}件 · 移動${tl.totalMoveMin}分 · 終了${endLabel}`;
     document.getElementById('planGmapsLink').href = buildGoogleMapsDirUrl(plan);
     document.getElementById('planShowRouteBtn').classList.toggle('btn-vermilion', state.showRoute);
 
@@ -4264,7 +4266,7 @@ function fallbackCopy(text) {
           <div style="display:flex;gap:8px;min-width:0">
             <span class="tl-num">${idx + 1}</span>
             <div style="min-width:0">
-              <div class="tl-time">${formatMinutes(item.arriveMin, true)} – ${formatMinutes(item.departMin, true)}（滞在${item.stayMin}分）</div>
+              <div class="tl-time">${item.arrive} – ${item.depart}（滞在${item.stayMin}分）</div>
               <div class="tl-title" data-open-spot="${s.id}">${escapeHtml(cleanSpotName(s.name))}</div>
               ${resvHtml ? `<div style="margin-top:3px">${resvHtml}</div>` : ''}
             </div>
@@ -4333,14 +4335,19 @@ function fallbackCopy(text) {
   }
 
   // ===== RENDER WALICA (INLINE) =====
-  let expSelectedMembers = new Set(DEFAULT_CREW.map(m => m.id));
+  let expSelectedMembers = new Set(getMemberNames(state.nicknames));
+  function getMemberDisplay(mid) {
+    const opt = DEFAULT_NICKNAME_OPTIONS.find(o => o.id === mid);
+    return state.nicknames[mid] || (opt ? opt.short : mid);
+  }
   function renderWalica() {
     const memberNames = getMemberNames(state.nicknames);
+    if (!expSelectedMembers.size) expSelectedMembers = new Set(memberNames);
     const res = computeWalica(state.expenses, memberNames, { round100: state.walicaRound100 });
 
-    document.getElementById('walicaTotalVal').textContent = `¥${res.totalSpent.toLocaleString()}`;
-    const myId = state.user && state.user.memberId;
-    const myRow = myId ? res.members.find(m => m.id === myId) : null;
+    document.getElementById('walicaTotalVal').textContent = `¥${res.total.toLocaleString()}`;
+    const myName = state.user && state.user.name;
+    const myRow = myName ? res.summary.find(m => m.name === myName) : null;
     const myValEl = document.getElementById('walicaMyVal');
     if (myRow) {
       document.getElementById('walicaMyLabel').textContent = `${myRow.name}の収支`;
@@ -4348,7 +4355,7 @@ function fallbackCopy(text) {
       myValEl.className = 'walica-dark-val ' + (myRow.net > 0 ? 'is-plus' : myRow.net < 0 ? 'is-minus' : '');
     } else {
       document.getElementById('walicaMyLabel').textContent = '1人平均目安';
-      myValEl.textContent = `¥${Math.round(res.totalSpent / 9).toLocaleString()}`;
+      myValEl.textContent = `¥${Math.round(res.total / 9).toLocaleString()}`;
       myValEl.className = 'walica-dark-val';
     }
 
@@ -4360,9 +4367,9 @@ function fallbackCopy(text) {
 
     // Payer select
     const payerSel = document.getElementById('expPayer');
-    const prevPayer = payerSel.value || myId || 'm1';
-    payerSel.innerHTML = DEFAULT_CREW.map(m => `<option value="${m.id}">${escapeHtml(memberNames[m.id])}</option>`).join('');
-    payerSel.value = memberNames[prevPayer] ? prevPayer : 'm1';
+    const prevPayer = payerSel.value || myName || memberNames[0];
+    payerSel.innerHTML = memberNames.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+    payerSel.value = memberNames.includes(prevPayer) ? prevPayer : memberNames[0];
 
     // Spot link select
     const spotSel = document.getElementById('expSpotId');
@@ -4374,9 +4381,9 @@ function fallbackCopy(text) {
 
     // Member check grid
     const grid = document.getElementById('expMembersGrid');
-    grid.innerHTML = DEFAULT_CREW.map(m => {
-      const sel = expSelectedMembers.has(m.id);
-      return `<button class="member-check-btn${sel ? ' selected' : ''}" data-emem="${m.id}" type="button">${escapeHtml(memberNames[m.id])}</button>`;
+    grid.innerHTML = memberNames.map(n => {
+      const sel = expSelectedMembers.has(n);
+      return `<button class="member-check-btn${sel ? ' selected' : ''}" data-emem="${escapeHtml(n)}" type="button">${escapeHtml(n)}</button>`;
     }).join('');
     updateExpSplitLiveLabel();
 
@@ -4384,10 +4391,10 @@ function fallbackCopy(text) {
     const cGrid = document.getElementById('expCustomGrid');
     const prevCustomVals = {};
     cGrid.querySelectorAll('input[data-cmem]').forEach(inp => { if (inp.value) prevCustomVals[inp.dataset.cmem] = inp.value; });
-    cGrid.innerHTML = DEFAULT_CREW.filter(m => expSelectedMembers.has(m.id)).map(m => `
+    cGrid.innerHTML = memberNames.filter(n => expSelectedMembers.has(n)).map(n => `
       <div class="custom-split-row">
-        <span>${escapeHtml(memberNames[m.id])}</span>
-        <input class="field-input" style="padding:5px 7px" type="number" inputmode="numeric" min="0" placeholder="均等" data-cmem="${m.id}" value="${escapeHtml(prevCustomVals[m.id] || '')}">
+        <span>${escapeHtml(n)}</span>
+        <input class="field-input" style="padding:5px 7px" type="number" inputmode="numeric" min="0" placeholder="均等" data-cmem="${escapeHtml(n)}" value="${escapeHtml(prevCustomVals[n] || '')}">
       </div>
     `).join('');
 
@@ -4403,7 +4410,7 @@ function fallbackCopy(text) {
         return `<label class="v6-transfer-row${settled ? ' is-settled' : ''}" style="cursor:pointer;margin-top:6px">
           <span style="display:inline-flex;align-items:center;gap:7px">
             <input type="checkbox" data-settle-key="${escapeHtml(k)}" ${settled ? 'checked' : ''}>
-            <span>${escapeHtml(t.fromName)} → ${escapeHtml(t.toName)}</span>
+            <span>${escapeHtml(t.from)} → ${escapeHtml(t.to)}</span>
           </span>
           <strong>¥${t.amount.toLocaleString()}</strong>
         </label>`;
@@ -4411,7 +4418,7 @@ function fallbackCopy(text) {
     }
 
     // Member balances
-    document.getElementById('walicaMemberBalanceHost').innerHTML = res.members.map(m => `
+    document.getElementById('walicaMemberBalanceHost').innerHTML = res.summary.map(m => `
       <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border-subtle);font-size:12px;font-variant-numeric:tabular-nums">
         <span style="font-weight:800">${escapeHtml(m.name)}</span>
         <span>支払 ¥${m.paid.toLocaleString()} / 負担 ¥${m.owed.toLocaleString()}</span>
@@ -4430,7 +4437,7 @@ function fallbackCopy(text) {
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
             <div>
               <div style="font-size:13px;font-weight:800">${escapeHtml(e.title)}</div>
-              <div style="font-size:12px;color:var(--text-muted)">Day ${e.day} · 支払: ${escapeHtml(memberNames[e.payerId] || e.payerId)} · 対象${e.splitIds.length}名${e.customSplits ? '（個別割）' : ''}</div>
+              <div style="font-size:12px;color:var(--text-muted)">支払: ${escapeHtml(e.payer)} · 対象${(e.participants || []).length}名${e.customSplits ? '（個別割）' : ''}${e.note ? ' · ' + escapeHtml(e.note) : ''}</div>
               ${sp ? `<div style="margin-top:3px"><button class="btn btn-sm" data-open-spot="${sp.id}" type="button">${icon('pin', 12)} ${escapeHtml(cleanSpotName(sp.name))}</button></div>` : ''}
             </div>
             <strong style="font-size:15px;font-variant-numeric:tabular-nums">¥${e.amount.toLocaleString()}</strong>
@@ -4502,7 +4509,7 @@ function fallbackCopy(text) {
             <div style="min-width:0">
               <span class="v6-badge" style="color:${cm.color};border-color:${cm.color}">${escapeHtml(cm.label)}</span>
               <div style="font-size:13px;font-weight:800;margin-top:3px">${escapeHtml(l.title)}</div>
-              ${l.note ? `<div style="font-size:12px;color:var(--text-secondary)">${escapeHtml(l.note)}</div>` : ''}
+              ${l.memo ? `<div style="font-size:12px;color:var(--text-secondary)">${escapeHtml(l.memo)}</div>` : ''}
               ${sp ? `<div style="margin-top:3px"><button class="btn btn-sm" data-open-spot="${sp.id}" type="button">${icon('pin', 12)} ${escapeHtml(cleanSpotName(sp.name))}</button></div>` : ''}
             </div>
           </div>
@@ -4536,7 +4543,7 @@ function fallbackCopy(text) {
         const clickable = Boolean(h.targetType && h.targetId);
         return `<div class="hist-row-card${clickable ? ' is-clickable' : ''}" ${clickable ? `data-h-type="${escapeHtml(h.targetType)}" data-h-id="${escapeHtml(h.targetId)}"` : ''}>
           <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px">
-            <strong>${escapeHtml(h.by)} · ${escapeHtml(h.action)}</strong>
+            <strong>${escapeHtml(h.user || 'ゲスト')} · ${escapeHtml(h.action)}</strong>
             <span style="color:var(--text-muted);font-variant-numeric:tabular-nums">${formatHistoryTime(h.ts)}</span>
           </div>
           ${h.detail ? `<div style="font-size:12px;color:var(--text-secondary)">${escapeHtml(h.detail)}</div>` : ''}
@@ -4852,16 +4859,16 @@ function fallbackCopy(text) {
   }
 
   function renderLoginModal() {
-    const names = getMemberNames(state.nicknames);
     const onlineIds = new Set((cloudSync.getStatus().onlineMembers || []).map(m => m.memberId).filter(Boolean));
     const grid = document.getElementById('loginMemberGrid');
-    grid.innerHTML = DEFAULT_CREW.map(m => {
+    grid.innerHTML = DEFAULT_NICKNAME_OPTIONS.map(m => {
       const sel = state.selectedLoginMemberId === m.id;
       const isOn = onlineIds.has(m.id);
+      const disp = getMemberDisplay(m.id);
       return `<button class="v6-member-btn${sel ? ' active' : ''}" data-lm="${m.id}" type="button">
         ${isOn ? '<span class="v6-member-online-dot" title="オンライン"></span>' : ''}
-        <span style="display:block">${escapeHtml(names[m.id])}</span>
-        <span style="display:block;font-size:12px;opacity:0.7;font-weight:600">${escapeHtml(m.name)}</span>
+        <span style="display:block">${escapeHtml(disp)}</span>
+        <span style="display:block;font-size:12px;opacity:0.7;font-weight:600">${escapeHtml(m.full)}</span>
       </button>`;
     }).join('');
 
@@ -4869,7 +4876,7 @@ function fallbackCopy(text) {
     if (state.selectedLoginMemberId) {
       step2.style.display = 'flex';
       const inp = document.getElementById('loginNickInput');
-      inp.value = names[state.selectedLoginMemberId] || '';
+      inp.value = getMemberDisplay(state.selectedLoginMemberId);
     } else {
       step2.style.display = 'none';
     }
@@ -5182,7 +5189,7 @@ function fallbackCopy(text) {
   });
   document.getElementById('expAmount').addEventListener('input', updateExpSplitLiveLabel);
   document.getElementById('expSelectAllBtn').addEventListener('click', () => {
-    expSelectedMembers = new Set(DEFAULT_CREW.map(m => m.id));
+    expSelectedMembers = new Set(getMemberNames(state.nicknames));
     renderWalica();
   });
   document.getElementById('expSelectNoneBtn').addEventListener('click', () => {
@@ -5208,13 +5215,14 @@ function fallbackCopy(text) {
   document.getElementById('expSaveBtn').addEventListener('click', () => {
     const title = document.getElementById('expTitle').value.trim();
     const amount = Math.round(Number(document.getElementById('expAmount').value));
-    const payerId = document.getElementById('expPayer').value;
+    const payer = document.getElementById('expPayer').value;
     const day = Number(document.getElementById('expDay').value) || 1;
     const spotId = document.getElementById('expSpotId').value || undefined;
-    const splitIds = [...expSelectedMembers];
+    const participants = [...expSelectedMembers];
+    const note = `Day ${day}`;
     if (!title) { showToast('項目名を入力してください'); return; }
     if (!Number.isFinite(amount) || amount <= 0) { showToast('正しい金額を入力してください'); return; }
-    if (!splitIds.length) { showToast('対象メンバーを1名以上選んでください'); return; }
+    if (!participants.length) { showToast('対象メンバーを1名以上選んでください'); return; }
 
     const customSplits = {};
     document.querySelectorAll('#expCustomGrid input[data-cmem]').forEach(inp => {
@@ -5232,7 +5240,7 @@ function fallbackCopy(text) {
       if (idx >= 0) {
         state.expenses[idx] = {
           ...state.expenses[idx],
-          title, amount, payerId, splitIds, day, spotId,
+          title, amount, payer, participants, note, spotId,
           customSplits: hasCustom ? customSplits : undefined,
           ts: Date.now()
         };
@@ -5244,7 +5252,7 @@ function fallbackCopy(text) {
     } else {
       const id = 'e_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5);
       state.expenses.unshift({
-        id, title, amount, payerId, splitIds, day, spotId,
+        id, title, amount, payer, participants, note, spotId,
         customSplits: hasCustom ? customSplits : undefined,
         ts: Date.now(), by: getActorName()
       });
@@ -5289,14 +5297,13 @@ function fallbackCopy(text) {
       if (!item) return;
       state.editingExpenseId = item.id;
       state.walicaSub = 'add';
-      expSelectedMembers = new Set(item.splitIds);
+      expSelectedMembers = new Set(item.participants || getMemberNames(state.nicknames));
       document.getElementById('expFormHeading').textContent = '立替を編集';
       document.getElementById('expCancelEditBtn').style.display = 'inline-flex';
       document.getElementById('expTitle').value = item.title;
       document.getElementById('expAmount').value = String(item.amount);
-      document.getElementById('expDay').value = String(item.day || 1);
       renderWalica();
-      document.getElementById('expPayer').value = item.payerId;
+      document.getElementById('expPayer').value = item.payer;
       document.getElementById('expSpotId').value = item.spotId || '';
       if (item.customSplits) {
         document.getElementById('expCustomDetails').open = true;
@@ -5346,18 +5353,18 @@ function fallbackCopy(text) {
     const url = normalizeSafeUrl(document.getElementById('linkUrl').value);
     const cat = document.getElementById('linkCat').value;
     const spotId = document.getElementById('linkSpotId').value || undefined;
-    const note = document.getElementById('linkNote').value.trim();
+    const memo = document.getElementById('linkNote').value.trim();
     if (!title || !url) { showToast('タイトルと正しいURL(https://...)を入力してください'); return; }
     if (state.editingLinkId) {
       const idx = state.links.findIndex(x => x.id === state.editingLinkId);
-      if (idx >= 0) state.links[idx] = { ...state.links[idx], title, url, cat, spotId, note };
+      if (idx >= 0) state.links[idx] = { ...state.links[idx], title, url, cat, spotId, memo, ts: Date.now() };
       recordHistory('URL編集', title, 'link', state.editingLinkId);
       state.editingLinkId = null;
       document.getElementById('linkCancelBtn').style.display = 'none';
       document.getElementById('linkFormSummary').textContent = '＋ 予約URL・資料を追加';
     } else {
       const id = 'l_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5);
-      state.links.unshift({ id, title, url, cat, spotId, note, by: getActorName() });
+      state.links.unshift({ id, title, url, cat, spotId, memo, ts: Date.now(), by: getActorName() });
       recordHistory('URL追加', title, 'link', id);
     }
     document.getElementById('linkTitle').value = '';
@@ -5394,7 +5401,7 @@ function fallbackCopy(text) {
       document.getElementById('linkUrl').value = lk.url;
       document.getElementById('linkCat').value = lk.cat;
       document.getElementById('linkSpotId').value = lk.spotId || '';
-      document.getElementById('linkNote').value = lk.note || '';
+      document.getElementById('linkNote').value = lk.memo || '';
       return;
     }
     const del = e.target.closest('[data-link-del]');

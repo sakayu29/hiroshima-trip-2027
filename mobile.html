@@ -3307,6 +3307,8 @@ function createTileLayers(onTileError, onTileLoad) {
       if (onTileLoad) l.on('load', onTileLoad);
     }
   });
+  layers.std = layers.pale;
+  layers.sat = layers.satellite;
   return layers;
 }
 
@@ -3516,7 +3518,7 @@ function fallbackCopy(text) {
     state.history.unshift({
       id: 'h_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5),
       ts: Date.now(),
-      by: getActorName(),
+      user: getActorName(),
       action,
       detail: String(detail || '').slice(0, 80),
       targetType: targetType || undefined,
@@ -3588,7 +3590,7 @@ function fallbackCopy(text) {
     } else {
       groupedRemote = 1;
       lastRemoteTs = now;
-      showToast(`${top.by}さんが${top.action}${top.detail ? '：' + top.detail : ''}`);
+      showToast(`${top.user || 'メンバー'}さんが${top.action}${top.detail ? '：' + top.detail : ''}`);
     }
   }
 
@@ -4029,8 +4031,8 @@ function fallbackCopy(text) {
     const plan = getActivePlan();
     document.getElementById('mPlanStart').value = isValidHHMM(plan.startTime) ? plan.startTime : '09:30';
     const tl = computeTimeline(plan);
-    const endLabel = tl.items.length ? formatMinutes(tl.items[tl.items.length - 1].departMin, true) : '--:--';
-    document.getElementById('mPlanStats').textContent = `${tl.items.length}件 · 移動${tl.totalDriveMin}分 · 終了${endLabel}`;
+    const endLabel = tl.items.length ? tl.endTime : '--:--';
+    document.getElementById('mPlanStats').textContent = `${tl.items.length}件 · 移動${tl.totalMoveMin}分 · 終了${endLabel}`;
     document.getElementById('mPlanGmapsLink').href = buildGoogleMapsDirUrl(plan);
     document.getElementById('mPlanRouteBtn').classList.toggle('m-btn-vermilion', state.showRoute);
 
@@ -4062,7 +4064,7 @@ function fallbackCopy(text) {
       return `${legHtml}<div class="m-spot-card" style="--cat-color:${cat.dot}">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
           <div style="min-width:0">
-            <div style="font-size:12px;font-weight:800;color:var(--accent-primary);font-variant-numeric:tabular-nums">#${idx + 1} · ${formatMinutes(item.arriveMin, true)}–${formatMinutes(item.departMin, true)}（${item.stayMin}分）</div>
+            <div style="font-size:12px;font-weight:800;color:var(--accent-primary);font-variant-numeric:tabular-nums">#${idx + 1} · ${item.arrive}–${item.depart}（${item.stayMin}分）</div>
             <div style="font-size:15px;font-weight:900;margin-top:2px" data-mopen-spot="${s.id}">${escapeHtml(cleanSpotName(s.name))}</div>
             ${renderResvBadge(s.id, state.resv)}
           </div>
@@ -4110,13 +4112,18 @@ function fallbackCopy(text) {
   }
 
   // ===== WALICA (INLINE) =====
-  let expSelectedMembers = new Set(DEFAULT_CREW.map(m => m.id));
+  let expSelectedMembers = new Set(getMemberNames(state.nicknames));
+  function getMemberDisplay(mid) {
+    const opt = DEFAULT_NICKNAME_OPTIONS.find(o => o.id === mid);
+    return state.nicknames[mid] || (opt ? opt.short : mid);
+  }
   function renderWalica() {
     const names = getMemberNames(state.nicknames);
+    if (!expSelectedMembers.size) expSelectedMembers = new Set(names);
     const res = computeWalica(state.expenses, names, { round100: state.walicaRound100 });
-    document.getElementById('mWalicaTotal').textContent = `¥${res.totalSpent.toLocaleString()}`;
-    const myId = state.user && state.user.memberId;
-    const myRow = myId ? res.members.find(m => m.id === myId) : null;
+    document.getElementById('mWalicaTotal').textContent = `¥${res.total.toLocaleString()}`;
+    const myName = state.user && state.user.name;
+    const myRow = myName ? res.summary.find(m => m.name === myName) : null;
     const myEl = document.getElementById('mWalicaMyVal');
     if (myRow) {
       document.getElementById('mWalicaMyLabel').textContent = `${myRow.name}の収支`;
@@ -4124,7 +4131,7 @@ function fallbackCopy(text) {
       myEl.style.color = myRow.net > 0 ? '#86EFAC' : myRow.net < 0 ? '#FCA5A5' : '#FFFFFF';
     } else {
       document.getElementById('mWalicaMyLabel').textContent = '1人平均目安';
-      myEl.textContent = `¥${Math.round(res.totalSpent / 9).toLocaleString()}`;
+      myEl.textContent = `¥${Math.round(res.total / 9).toLocaleString()}`;
       myEl.style.color = '#FFFFFF';
     }
 
@@ -4134,27 +4141,27 @@ function fallbackCopy(text) {
     document.getElementById('mWalicaHistoryPane').style.display = state.walicaSub === 'history' ? 'flex' : 'none';
 
     const payerSel = document.getElementById('mExpPayer');
-    const prevPayer = payerSel.value || myId || 'm1';
-    payerSel.innerHTML = DEFAULT_CREW.map(m => `<option value="${m.id}">${escapeHtml(names[m.id])}</option>`).join('');
-    payerSel.value = names[prevPayer] ? prevPayer : 'm1';
+    const prevPayer = payerSel.value || myName || names[0];
+    payerSel.innerHTML = names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+    payerSel.value = names.includes(prevPayer) ? prevPayer : names[0];
 
     const spotSel = document.getElementById('mExpSpotId');
     if (!spotSel.options.length) {
       spotSel.innerHTML = `<option value="">指定なし</option>` + SPOTS.map(s => `<option value="${s.id}">${escapeHtml(cleanSpotName(s.name))}</option>`).join('');
     }
 
-    document.getElementById('mExpMembersGrid').innerHTML = DEFAULT_CREW.map(m => `
-      <button class="m-member-btn${expSelectedMembers.has(m.id) ? ' selected' : ''}" data-memem="${m.id}" type="button">${escapeHtml(names[m.id])}</button>
+    document.getElementById('mExpMembersGrid').innerHTML = names.map(n => `
+      <button class="m-member-btn${expSelectedMembers.has(n) ? ' selected' : ''}" data-memem="${escapeHtml(n)}" type="button">${escapeHtml(n)}</button>
     `).join('');
     updateExpSplitLive();
 
     const cGrid = document.getElementById('mExpCustomGrid');
     const prevC = {};
     cGrid.querySelectorAll('input[data-mcmem]').forEach(i => { if (i.value) prevC[i.dataset.mcmem] = i.value; });
-    cGrid.innerHTML = DEFAULT_CREW.filter(m => expSelectedMembers.has(m.id)).map(m => `
+    cGrid.innerHTML = names.filter(n => expSelectedMembers.has(n)).map(n => `
       <div class="custom-split-row">
-        <span>${escapeHtml(names[m.id])}</span>
-        <input class="m-input" style="min-height:38px;padding:4px 8px" type="number" inputmode="numeric" min="0" placeholder="均等" data-mcmem="${m.id}" value="${escapeHtml(prevC[m.id] || '')}">
+        <span>${escapeHtml(n)}</span>
+        <input class="m-input" style="min-height:38px;padding:4px 8px" type="number" inputmode="numeric" min="0" placeholder="均等" data-mcmem="${escapeHtml(n)}" value="${escapeHtml(prevC[n] || '')}">
       </div>
     `).join('');
 
@@ -4168,13 +4175,13 @@ function fallbackCopy(text) {
           return `<label class="v6-transfer-row${settled ? ' is-settled' : ''}" style="min-height:44px;margin-top:6px">
             <span style="display:inline-flex;align-items:center;gap:8px">
               <input type="checkbox" style="width:20px;height:20px" data-msettle="${escapeHtml(k)}" ${settled ? 'checked' : ''}>
-              <span>${escapeHtml(t.fromName)} → ${escapeHtml(t.toName)}</span>
+              <span>${escapeHtml(t.from)} → ${escapeHtml(t.to)}</span>
             </span>
             <strong>¥${t.amount.toLocaleString()}</strong>
           </label>`;
         }).join('');
 
-    document.getElementById('mWalicaMemberHost').innerHTML = res.members.map(m => `
+    document.getElementById('mWalicaMemberHost').innerHTML = res.summary.map(m => `
       <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border-subtle);font-size:12px;font-variant-numeric:tabular-nums">
         <strong>${escapeHtml(m.name)}</strong>
         <span>払 ¥${m.paid.toLocaleString()} / 負 ¥${m.owed.toLocaleString()}</span>
@@ -4191,7 +4198,7 @@ function fallbackCopy(text) {
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
               <div>
                 <div style="font-size:14px;font-weight:800">${escapeHtml(e.title)}</div>
-                <div style="font-size:12px;color:var(--text-muted)">Day ${e.day} · 支払: ${escapeHtml(names[e.payerId] || e.payerId)} · 対象${e.splitIds.length}名</div>
+                <div style="font-size:12px;color:var(--text-muted)">支払: ${escapeHtml(e.payer)} · 対象${(e.participants || []).length}名${e.note ? ' · ' + escapeHtml(e.note) : ''}</div>
                 ${sp ? `<button class="m-btn m-btn-sm" data-mopen-spot="${sp.id}" type="button" style="margin-top:4px">${icon('pin', 13)} ${escapeHtml(cleanSpotName(sp.name))}</button>` : ''}
               </div>
               <strong style="font-size:16px;font-variant-numeric:tabular-nums">¥${e.amount.toLocaleString()}</strong>
@@ -4258,7 +4265,7 @@ function fallbackCopy(text) {
           return `<div class="m-card" style="background:var(--surface-subtle)">
             <span class="v6-badge" style="align-self:flex-start;color:${cm.color};border-color:${cm.color}">${escapeHtml(cm.label)}</span>
             <div style="font-size:14px;font-weight:800">${escapeHtml(l.title)}</div>
-            ${l.note ? `<div style="font-size:12px;color:var(--text-secondary)">${escapeHtml(l.note)}</div>` : ''}
+            ${l.memo ? `<div style="font-size:12px;color:var(--text-secondary)">${escapeHtml(l.memo)}</div>` : ''}
             ${sp ? `<button class="m-btn m-btn-sm" data-mopen-spot="${sp.id}" type="button" style="align-self:flex-start">${icon('pin', 13)} ${escapeHtml(cleanSpotName(sp.name))}</button>` : ''}
             <div style="display:flex;flex-wrap:wrap;gap:6px">
               <a class="m-btn m-btn-primary m-btn-sm" href="${escapeHtml(l.url)}" target="_blank" rel="noopener">${icon('externalLink', 14)} 開く</a>
@@ -4277,7 +4284,7 @@ function fallbackCopy(text) {
           const clk = Boolean(h.targetType && h.targetId);
           return `<div class="m-card" style="background:var(--surface-subtle);${clk ? 'cursor:pointer' : ''}" ${clk ? `data-mh-type="${escapeHtml(h.targetType)}" data-mh-id="${escapeHtml(h.targetId)}"` : ''}>
             <div style="display:flex;justify-content:space-between;font-size:12px">
-              <strong>${escapeHtml(h.by)} · ${escapeHtml(h.action)}</strong>
+              <strong>${escapeHtml(h.user || 'ゲスト')} · ${escapeHtml(h.action)}</strong>
               <span style="color:var(--text-muted)">${formatHistoryTime(h.ts)}</span>
             </div>
             ${h.detail ? `<div style="font-size:12px;color:var(--text-secondary)">${escapeHtml(h.detail)}</div>` : ''}
@@ -4371,19 +4378,18 @@ function fallbackCopy(text) {
     pushOverlayState('login');
   }
   function renderLoginModal() {
-    const names = getMemberNames(state.nicknames);
     const onlineIds = new Set((cloudSync.getStatus().onlineMembers || []).map(m => m.memberId).filter(Boolean));
-    document.getElementById('mLoginGrid').innerHTML = DEFAULT_CREW.map(m => `
+    document.getElementById('mLoginGrid').innerHTML = DEFAULT_NICKNAME_OPTIONS.map(m => `
       <button class="v6-member-btn${state.selectedLoginMemberId === m.id ? ' active' : ''}" style="min-height:48px" data-mlm="${m.id}" type="button">
         ${onlineIds.has(m.id) ? '<span class="v6-member-online-dot"></span>' : ''}
-        <span style="display:block">${escapeHtml(names[m.id])}</span>
-        <span style="display:block;font-size:12px;opacity:0.7;font-weight:600">${escapeHtml(m.name)}</span>
+        <span style="display:block">${escapeHtml(getMemberDisplay(m.id))}</span>
+        <span style="display:block;font-size:12px;opacity:0.7;font-weight:600">${escapeHtml(m.full)}</span>
       </button>
     `).join('');
     const s2 = document.getElementById('mLoginStep2');
     if (state.selectedLoginMemberId) {
       s2.style.display = 'flex';
-      document.getElementById('mLoginNickInput').value = names[state.selectedLoginMemberId] || '';
+      document.getElementById('mLoginNickInput').value = getMemberDisplay(state.selectedLoginMemberId);
     } else s2.style.display = 'none';
   }
 
@@ -4612,7 +4618,7 @@ function fallbackCopy(text) {
     document.getElementById('mExpAmount').focus();
   });
   document.getElementById('mExpAmount').addEventListener('input', updateExpSplitLive);
-  document.getElementById('mExpAllBtn').addEventListener('click', () => { expSelectedMembers = new Set(DEFAULT_CREW.map(m => m.id)); renderWalica(); });
+  document.getElementById('mExpAllBtn').addEventListener('click', () => { expSelectedMembers = new Set(getMemberNames(state.nicknames)); renderWalica(); });
   document.getElementById('mExpNoneBtn').addEventListener('click', () => { expSelectedMembers = new Set(); renderWalica(); });
   document.getElementById('mExpMembersGrid').addEventListener('click', (e) => {
     const b = e.target.closest('[data-memem]');
@@ -4630,11 +4636,12 @@ function fallbackCopy(text) {
   document.getElementById('mExpSaveBtn').addEventListener('click', () => {
     const title = document.getElementById('mExpTitle').value.trim();
     const amount = Math.round(Number(document.getElementById('mExpAmount').value));
-    const payerId = document.getElementById('mExpPayer').value;
+    const payer = document.getElementById('mExpPayer').value;
     const day = Number(document.getElementById('mExpDay').value) || 1;
     const spotId = document.getElementById('mExpSpotId').value || undefined;
-    const splitIds = [...expSelectedMembers];
-    if (!title || !Number.isFinite(amount) || amount <= 0 || !splitIds.length) { showToast('項目名・金額・対象メンバーを入力してください'); return; }
+    const participants = [...expSelectedMembers];
+    const note = `Day ${day}`;
+    if (!title || !Number.isFinite(amount) || amount <= 0 || !participants.length) { showToast('項目名・金額・対象メンバーを入力してください'); return; }
 
     const customSplits = {};
     document.querySelectorAll('#mExpCustomGrid input[data-mcmem]').forEach(inp => {
@@ -4646,14 +4653,14 @@ function fallbackCopy(text) {
 
     if (state.editingExpenseId) {
       const idx = state.expenses.findIndex(x => x.id === state.editingExpenseId);
-      if (idx >= 0) state.expenses[idx] = { ...state.expenses[idx], title, amount, payerId, splitIds, day, spotId, customSplits: hasCustom ? customSplits : undefined, ts: Date.now() };
+      if (idx >= 0) state.expenses[idx] = { ...state.expenses[idx], title, amount, payer, participants, note, spotId, customSplits: hasCustom ? customSplits : undefined, ts: Date.now() };
       recordHistory('立替編集', `${title} ¥${amount.toLocaleString()}`, 'expense', state.editingExpenseId);
       state.editingExpenseId = null;
       document.getElementById('mExpHeading').textContent = '立替を登録';
       document.getElementById('mExpCancelEditBtn').style.display = 'none';
     } else {
       const id = 'e_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5);
-      state.expenses.unshift({ id, title, amount, payerId, splitIds, day, spotId, customSplits: hasCustom ? customSplits : undefined, ts: Date.now(), by: getActorName() });
+      state.expenses.unshift({ id, title, amount, payer, participants, note, spotId, customSplits: hasCustom ? customSplits : undefined, ts: Date.now(), by: getActorName() });
       recordHistory('立替登録', `${title} ¥${amount.toLocaleString()}`, 'expense', id);
     }
     document.getElementById('mExpTitle').value = ''; document.getElementById('mExpAmount').value = '';
@@ -4678,13 +4685,12 @@ function fallbackCopy(text) {
     if (ed) {
       const it = state.expenses.find(x => x.id === ed.dataset.mexpEdit);
       if (!it) return;
-      state.editingExpenseId = it.id; state.walicaSub = 'add'; expSelectedMembers = new Set(it.splitIds);
+      state.editingExpenseId = it.id; state.walicaSub = 'add'; expSelectedMembers = new Set(it.participants || getMemberNames(state.nicknames));
       document.getElementById('mExpHeading').textContent = '立替を編集';
       document.getElementById('mExpCancelEditBtn').style.display = 'inline-flex';
       document.getElementById('mExpTitle').value = it.title; document.getElementById('mExpAmount').value = String(it.amount);
-      document.getElementById('mExpDay').value = String(it.day || 1);
       renderWalica();
-      document.getElementById('mExpPayer').value = it.payerId; document.getElementById('mExpSpotId').value = it.spotId || '';
+      document.getElementById('mExpPayer').value = it.payer; document.getElementById('mExpSpotId').value = it.spotId || '';
       return;
     }
     const del = e.target.closest('[data-mexp-del]');
@@ -4739,17 +4745,17 @@ function fallbackCopy(text) {
     const url = normalizeSafeUrl(document.getElementById('mLinkUrl').value);
     const cat = document.getElementById('mLinkCat').value;
     const spotId = document.getElementById('mLinkSpotId').value || undefined;
-    const note = document.getElementById('mLinkNote').value.trim();
+    const memo = document.getElementById('mLinkNote').value.trim();
     if (!title || !url) { showToast('タイトルと正しいURLを入力してください'); return; }
     if (state.editingLinkId) {
       const idx = state.links.findIndex(x => x.id === state.editingLinkId);
-      if (idx >= 0) state.links[idx] = { ...state.links[idx], title, url, cat, spotId, note };
+      if (idx >= 0) state.links[idx] = { ...state.links[idx], title, url, cat, spotId, memo, ts: Date.now() };
       recordHistory('URL編集', title, 'link', state.editingLinkId);
       state.editingLinkId = null; document.getElementById('mLinkCancelBtn').style.display = 'none';
       document.getElementById('mLinkFormSummary').textContent = '＋ 予約URL・資料を追加';
     } else {
       const id = 'l_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5);
-      state.links.unshift({ id, title, url, cat, spotId, note, by: getActorName() });
+      state.links.unshift({ id, title, url, cat, spotId, memo, ts: Date.now(), by: getActorName() });
       recordHistory('URL追加', title, 'link', id);
     }
     document.getElementById('mLinkTitle').value = ''; document.getElementById('mLinkUrl').value = '';
@@ -4774,7 +4780,7 @@ function fallbackCopy(text) {
       document.getElementById('mLinkCancelBtn').style.display = 'inline-flex';
       document.getElementById('mLinkTitle').value = lk.title; document.getElementById('mLinkUrl').value = lk.url;
       document.getElementById('mLinkCat').value = lk.cat; document.getElementById('mLinkSpotId').value = lk.spotId || '';
-      document.getElementById('mLinkNote').value = lk.note || '';
+      document.getElementById('mLinkNote').value = lk.memo || '';
       return;
     }
     const del = e.target.closest('[data-mlink-del]');
