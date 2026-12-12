@@ -31,8 +31,13 @@
     }
     var db = params.get('db');
     var room = params.get('room');
-    if (db) localStorage.setItem('hiroshima_last_db', db);
-    else if (localStorage.getItem('hiroshima_last_db')) params.set('db', localStorage.getItem('hiroshima_last_db'));
+    var prevDb = localStorage.getItem('hiroshima_last_db');
+    if (db) {
+      localStorage.setItem('hiroshima_last_db', db);
+      if (prevDb && prevDb !== db && !room) localStorage.removeItem('hiroshima_last_room');
+    } else if (prevDb) {
+      params.set('db', prevDb);
+    }
     if (room) localStorage.setItem('hiroshima_last_room', room);
     else if (localStorage.getItem('hiroshima_last_room') && params.get('db')) params.set('room', localStorage.getItem('hiroshima_last_room'));
   } catch (_) {}
