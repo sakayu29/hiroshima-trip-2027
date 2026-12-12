@@ -1731,12 +1731,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 }
 
 </style>
-<link rel="manifest" href="./manifest.webmanifest">
-<meta name="theme-color" content="#0F172A">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="広島旅行9人">
-<link rel="apple-touch-icon" href="./icon-192.png">
 </head>
 <body>
 <div class="app-shell">
@@ -2251,17 +2245,22 @@ function formatHistoryTime(ts) {
   return `${mm}/${dd} ${hh}:${mi}`;
 }
 
+const DEFAULT_CLOUD_DB_URL = 'https://hiroshima2027-7d449-default-rtdb.asia-southeast1.firebasedatabase.app';
+const DEFAULT_CLOUD_ROOM = 'hiroshima2027';
+
 function sanitizeCloudConfig(raw) {
-  if (!raw || typeof raw !== 'object') return { dbUrl: '', room: 'hiroshima2027' };
+  if (!raw || typeof raw !== 'object') return { dbUrl: DEFAULT_CLOUD_DB_URL, room: DEFAULT_CLOUD_ROOM, disconnected: false };
+  const disconnected = Boolean(raw.disconnected);
   let dbUrl = String(raw.dbUrl || '').trim().replace(/\/+$/, '');
   if (dbUrl && !/^https:\/\//i.test(dbUrl)) dbUrl = '';
-  let room = String(raw.room || 'hiroshima2027').trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 48);
-  if (!room) room = 'hiroshima2027';
-  return { dbUrl, room };
+  if (!dbUrl && !disconnected) dbUrl = DEFAULT_CLOUD_DB_URL;
+  let room = String(raw.room || DEFAULT_CLOUD_ROOM).trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 48);
+  if (!room) room = DEFAULT_CLOUD_ROOM;
+  return { dbUrl, room, disconnected };
 }
 
 function createCloudSync(opts) {
-  let config = sanitizeCloudConfig(safeGetStorage(STORAGE_KEY_CLOUD, { dbUrl: '', room: 'hiroshima2027' }));
+  let config = sanitizeCloudConfig(safeGetStorage(STORAGE_KEY_CLOUD, null));
   let lastEtag = '';
   let lastStateHash = '';
   let pushTimer = null;
@@ -2444,7 +2443,8 @@ function createCloudSync(opts) {
   }
 
   async function configure(nextCfg) {
-    config = sanitizeCloudConfig(nextCfg);
+    const raw = (nextCfg && typeof nextCfg === 'object') ? { ...nextCfg, disconnected: false } : { dbUrl: DEFAULT_CLOUD_DB_URL, room: DEFAULT_CLOUD_ROOM, disconnected: false };
+    config = sanitizeCloudConfig(raw);
     safeSetStorage(STORAGE_KEY_CLOUD, config);
     lastEtag = '';
     lastStateHash = '';
@@ -2463,7 +2463,7 @@ function createCloudSync(opts) {
   }
 
   function disconnect() {
-    config = { dbUrl: '', room: config.room || 'hiroshima2027' };
+    config = { dbUrl: '', room: config.room || DEFAULT_CLOUD_ROOM, disconnected: true };
     safeSetStorage(STORAGE_KEY_CLOUD, config);
     try {
       localStorage.removeItem('hiroshima_last_db');
@@ -2482,13 +2482,13 @@ function createCloudSync(opts) {
       const roomParam = params.get('room');
       if (dbEncoded) {
         const decodedUrl = StateCodec._fromB64Url(dbEncoded);
-        const next = sanitizeCloudConfig({ dbUrl: decodedUrl, room: roomParam || config.room });
+        const next = sanitizeCloudConfig({ dbUrl: decodedUrl, room: roomParam || config.room, disconnected: false });
         if (next.dbUrl) {
           config = next;
           safeSetStorage(STORAGE_KEY_CLOUD, config);
         }
       } else if (roomParam && config.dbUrl) {
-        config = sanitizeCloudConfig({ dbUrl: config.dbUrl, room: roomParam });
+        config = sanitizeCloudConfig({ dbUrl: config.dbUrl, room: roomParam, disconnected: false });
         safeSetStorage(STORAGE_KEY_CLOUD, config);
       }
     } catch (e) {}
@@ -4696,12 +4696,13 @@ document.getElementById('openHistoryBtn').addEventListener('click', () => {
 document.getElementById('closeHistoryBtn').addEventListener('click', () => document.getElementById('historyModal').classList.remove('open'));
 
 document.getElementById('pcCloudConnectBtn').addEventListener('click', () => {
-  const dbUrl = document.getElementById('pcCloudUrlInput').value.trim();
-  const room = document.getElementById('pcCloudRoomInput').value.trim() || 'hiroshima2027';
+  const dbUrl = document.getElementById('pcCloudUrlInput').value.trim() || DEFAULT_CLOUD_DB_URL;
+  const room = document.getElementById('pcCloudRoomInput').value.trim() || DEFAULT_CLOUD_ROOM;
   if (!/^https:\/\//i.test(dbUrl)) {
     showToast('https:// から始まるFirebase Realtime DB URLを入力してください');
     return;
   }
+  document.getElementById('pcCloudUrlInput').value = dbUrl;
   cloudSync.configure({ dbUrl, room });
   showToast('クラウド同期に接続しました');
 });
@@ -4790,13 +4791,6 @@ setRouteVisible(false);
 renderAreaPills();
 renderCarPins();
 renderAll();
-</script>
-<script>
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
-  });
-}
 </script>
 </body>
 </html>
