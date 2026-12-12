@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0F172A">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -25,6 +25,7 @@
   --text-primary: #0F172A;
   --text-secondary: #334155;
   --text-muted: #475569;
+  --accent-primary: #0F172A;
   --accent-vermilion: #C83E32;
   --accent-vermilion-ink: #8A1F17;
   --accent-vermilion-bg: #FDF2F1;
@@ -41,6 +42,7 @@ html, body {
   margin: 0;
   padding: 0;
   width: 100%;
+  height: 100vh;
   height: 100dvh;
   overflow: hidden;
   overscroll-behavior: none;
@@ -59,6 +61,7 @@ html, body {
   display: grid;
   grid-template-rows: 1fr auto;
   width: 100%;
+  height: 100vh;
   height: 100dvh;
   overflow: hidden;
 }
@@ -472,7 +475,7 @@ html, body {
 
 .m-tabbar {
   box-sizing: border-box;
-  height: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px));
+  height: var(--tabbar-h);
   padding-bottom: env(safe-area-inset-bottom, 0px);
   background: var(--surface-card);
   border-top: 1px solid var(--border-strong);
@@ -481,14 +484,25 @@ html, body {
   z-index: 700;
   touch-action: manipulation;
 }
-.m-modal {
-  overscroll-behavior: contain;
-  height: var(--vv-h, 100dvh);
-  top: var(--vv-top, 0px);
+.sync-btn-dark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 6px;
+  border: 1px solid #334155;
+  background: #1E293B;
+  color: #F8FAFC;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
 }
-.m-modal-body {
-  -webkit-overflow-scrolling: touch;
-  padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+:is(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid var(--accent-vermilion);
+  outline-offset: 2px;
 }
 .m-tab {
   position: relative;
@@ -531,10 +545,14 @@ html, body {
 
 .m-modal {
   position: fixed;
-  inset: 0;
-  height: 100dvh;
-  max-height: 100dvh;
+  left: 0;
+  right: 0;
+  top: var(--vv-top, 0px);
+  height: var(--vv-h, 100vh);
+  height: var(--vv-h, 100dvh);
+  max-height: var(--vv-h, 100dvh);
   overflow: hidden;
+  overscroll-behavior: contain;
   z-index: 1200;
   background: var(--surface-card);
   display: none;
@@ -556,7 +574,7 @@ html, body {
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  padding: 14px 14px 24px;
+  padding: 14px 14px calc(24px + env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -1208,10 +1226,6 @@ html, body {
 
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
-<meta name="theme-color" content="#0F172A">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="広島旅行9人">
 <link rel="apple-touch-icon" href="./icon-192.png">
 </head>
 <body>
@@ -1441,25 +1455,6 @@ html, body {
   </div>
 </section>
 
-<section class="m-modal" id="crewModal" role="dialog" aria-modal="true">
-  <header class="m-modal-head">
-    <h2 style="margin:0;font-size:16px;font-weight:700;">搭乗者リスト</h2>
-    <button type="button" class="m-btn" id="closeCrewModalBtn" style="padding:0;width:44px;" aria-label="閉じる"></button>
-  </header>
-  <div class="m-modal-body" id="mCrewBody">
-    <div class="m-crew-summary num" id="mCrewSummary"></div>
-    <div style="display:flex;gap:6px;">
-      <input type="text" id="mCrewAddInput" class="m-input" placeholder="名前を入力して追加...">
-      <button type="button" class="m-btn solid" id="mCrewAddBtn" style="flex-shrink:0;">追加</button>
-    </div>
-    <div id="mCrewList" style="display:flex;flex-direction:column;gap:8px;"></div>
-  </div>
-  <footer class="m-modal-foot" style="grid-template-columns:1fr 1fr;">
-    <button type="button" class="m-btn" id="mCrewBalanceBtn">A/B均等割振</button>
-    <button type="button" class="m-btn solid" id="mCrewCopyBtn">リストをコピー</button>
-  </footer>
-</section>
-
 <section class="m-modal" id="linksModal" role="dialog" aria-modal="true">
   <header class="m-modal-head">
     <h2 style="margin:0;font-size:16px;font-weight:700;">予約・URLリンク集</h2>
@@ -1495,7 +1490,7 @@ html, body {
     </p>
     <div class="v6-member-grid" id="mLoginMemberGrid"></div>
     <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border-subtle);">
-      <div style="font-size:12.5px;font-weight:700;color:var(--text-secondary);margin-bottom:6px;" id="mLoginSelectedHint">選択中: 未選択（上でメンバーを選ぶか、そのまま入力）</div>
+      <div style="font-size:12.5px;font-weight:700;color:var(--text-secondary);margin-bottom:6px;" id="mLoginSelectedHint">選択中: 未選択（まず上でメンバーを選んでください）</div>
       <div style="display:flex;gap:8px;">
         <input type="text" class="v6-input" id="mLoginCustomInput" placeholder="表示するニックネーム（例: さつま）" maxlength="24">
         <button type="button" class="m-btn m-btn-primary" id="mLoginSaveBtn" style="min-height:44px;padding:0 18px;white-space:nowrap;">決定</button>
@@ -1532,7 +1527,7 @@ html, body {
       <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:8px;">
         <input type="text" class="v6-input" id="mExpTitle" placeholder="内容（例: レンタカー代・お好み焼き）" maxlength="60">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-          <input type="number" class="v6-input num" id="mExpAmount" placeholder="金額 (円)" min="1" step="1">
+          <input type="number" class="v6-input num" id="mExpAmount" placeholder="金額 (円)" min="1" max="10000000" step="1" inputmode="numeric" pattern="[0-9]*">
           <select class="v6-input" id="mExpPayer"></select>
         </div>
       </div>
@@ -1572,6 +1567,7 @@ html, body {
       <button type="button" class="v6-part-chip" data-hfilter="割り勘">割り勘</button>
       <button type="button" class="v6-part-chip" data-hfilter="駐車">駐車</button>
       <button type="button" class="v6-part-chip" data-hfilter="URL">URL・予約</button>
+      <button type="button" class="v6-part-chip" data-hfilter="ニックネーム">ニックネーム</button>
     </div>
     <div id="mHistoryList"></div>
   </div>
@@ -1641,14 +1637,15 @@ function sanitizeExpenses(raw) {
   raw.forEach((item, idx) => {
     if (!item || typeof item !== 'object') return;
     const title = String(item.title || '').trim().slice(0, 60);
-    const amount = Math.round(Number(item.amount) || 0);
+    const rawAmt = Number(item.amount);
+    const amount = Number.isFinite(rawAmt) ? Math.round(rawAmt) : 0;
     const payer = String(item.payer || '').trim().slice(0, 24);
     const parts = Array.isArray(item.participants)
       ? Array.from(new Set(item.participants.map(p => String(p || '').trim().slice(0, 24)).filter(Boolean)))
       : [];
-    if (!title || amount <= 0 || !payer || !parts.length) return;
+    if (!title || amount <= 0 || amount > 10000000 || !payer || !parts.length) return;
     out.push({
-      id: String(item.id || ('exp_' + Date.now() + '_' + idx)).slice(0, 48),
+      id: String(item.id || ('exp_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 6))).slice(0, 48),
       title,
       amount,
       payer,
@@ -1678,11 +1675,12 @@ function computeWalica(expenses, memberNames) {
 
   list.forEach(e => {
     const payer = clean(e && e.payer);
-    const amt = Math.round(Number(e && e.amount) || 0);
+    const rawAmt = Number(e && e.amount);
+    const amt = Number.isFinite(rawAmt) ? Math.round(rawAmt) : 0;
     const participants = Array.from(new Set(
       (Array.isArray(e && e.participants) ? e.participants : []).map(clean).filter(Boolean)
     ));
-    if (!payer || amt <= 0 || !participants.length) return;
+    if (!payer || amt <= 0 || amt > 10000000 || !participants.length) return;
     total += amt;
     paid[payer] = (paid[payer] || 0) + amt;
     const count = participants.length;
@@ -1768,7 +1766,10 @@ function sanitizeHistory(raw) {
 }
 
 function formatHistoryTime(ts) {
-  const d = new Date(Number(ts) || Date.now());
+  const n = Number(ts);
+  if (!Number.isFinite(n) || n <= 0) return '--/-- --:--';
+  const d = new Date(n);
+  if (isNaN(d.getTime())) return '--/-- --:--';
   const mm = String(d.getMonth() + 1).padStart(2, '0');
   const dd = String(d.getDate()).padStart(2, '0');
   const hh = String(d.getHours()).padStart(2, '0');
@@ -1820,6 +1821,21 @@ function createCloudSync(opts) {
     const map = new Map();
     (Array.isArray(remoteArr) ? remoteArr : []).forEach(it => { if (it && it.id) map.set(it.id, it); });
     (Array.isArray(localArr) ? localArr : []).forEach(it => { if (it && it.id) map.set(it.id, it); });
+    const merged = Array.from(map.values()).sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
+    return limit ? merged.slice(0, limit) : merged;
+  }
+
+  function mergeWithTombstones(localArr, remoteArr, tombstones, limit) {
+    const map = new Map();
+    const tombs = tombstones && typeof tombstones === 'object' ? tombstones : {};
+    [...(Array.isArray(remoteArr) ? remoteArr : []), ...(Array.isArray(localArr) ? localArr : [])].forEach(it => {
+      if (!it || !it.id) return;
+      const delTs = Number(tombs[it.id]) || 0;
+      const itemTs = Number(it.ts) || 0;
+      if (delTs > 0 && delTs >= itemTs) return;
+      const prev = map.get(it.id);
+      if (!prev || itemTs >= (Number(prev.ts) || 0)) map.set(it.id, it);
+    });
     const merged = Array.from(map.values()).sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
     return limit ? merged.slice(0, limit) : merged;
   }
@@ -1877,15 +1893,27 @@ function createCloudSync(opts) {
       const by = opts.getUserName ? (opts.getUserName() || 'ゲスト') : 'ゲスト';
       emitStatus({ state: 'syncing', label: '送信中...' });
       let localPayload = opts.getStatePayload();
-      // Light merge with remote history so concurrent users don't drop each other's log entries
+      // Merge remote expenses, links, nicknames, deletedIds & history so concurrent users never clobber each other
       try {
         const getRes = await fetchWithTimeout(url, { method: 'GET', cache: 'no-store' }, 5000);
         if (getRes.ok) {
           const remote = await getRes.json();
-          if (remote && remote.state && Array.isArray(remote.state.history)) {
+          if (remote && remote.state && typeof remote.state === 'object') {
+            const rs = remote.state;
+            const nowMs = Date.now();
+            const rawTombs = { ...(rs.deletedIds || {}), ...(localPayload.deletedIds || {}) };
+            const mergedTombs = {};
+            Object.keys(rawTombs).forEach(k => {
+              const t = Number(rawTombs[k]) || 0;
+              if (t > 0 && (nowMs - t) < 30 * 86400 * 1000) mergedTombs[k] = t;
+            });
             localPayload = {
               ...localPayload,
-              history: sanitizeHistory(mergeById(localPayload.history, remote.state.history, 100))
+              deletedIds: mergedTombs,
+              expenses: sanitizeExpenses(mergeWithTombstones(localPayload.expenses, rs.expenses, mergedTombs, 200)),
+              links: sanitizeLinks(mergeWithTombstones(localPayload.links, rs.links, mergedTombs, 100)),
+              nicknames: sanitizeNicknames({ ...(rs.nicknames || {}), ...(localPayload.nicknames || {}) }),
+              history: sanitizeHistory(mergeById(localPayload.history, rs.history, 100))
             };
           }
         }
@@ -1963,13 +1991,17 @@ function createCloudSync(opts) {
   function disconnect() {
     config = { dbUrl: '', room: config.room || 'hiroshima2027' };
     safeSetStorage(STORAGE_KEY_CLOUD, config);
+    try {
+      localStorage.removeItem('hiroshima_last_db');
+      localStorage.removeItem('hiroshima_last_room');
+    } catch (_) {}
     lastEtag = '';
     lastStateHash = '';
     stopPolling();
     emitStatus({ state: 'offline', label: '未接続' });
   }
 
-  function initFromUrl() {
+  function initFromUrl(skipInitialPull) {
     try {
       const params = new URLSearchParams(location.search || '');
       const dbEncoded = params.get('db');
@@ -1981,6 +2013,9 @@ function createCloudSync(opts) {
           config = next;
           safeSetStorage(STORAGE_KEY_CLOUD, config);
         }
+      } else if (roomParam && config.dbUrl) {
+        config = sanitizeCloudConfig({ dbUrl: config.dbUrl, room: roomParam });
+        safeSetStorage(STORAGE_KEY_CLOUD, config);
       }
     } catch (e) {}
     if (typeof window !== 'undefined' && window.addEventListener) {
@@ -1990,7 +2025,11 @@ function createCloudSync(opts) {
       document.addEventListener('visibilitychange', () => { if (!document.hidden && isConnected()) safePoll(); });
     }
     if (isConnected()) {
-      pullNow(true).then(() => startPolling());
+      if (skipInitialPull) {
+        pushNow().then(() => startPolling());
+      } else {
+        pullNow(true).then(() => startPolling());
+      }
     } else {
       emitStatus({ state: 'offline', label: '未接続' });
     }
@@ -2019,12 +2058,13 @@ const LINK_CATEGORIES = [
 const LINK_CAT_MAP = Object.fromEntries(LINK_CATEGORIES.map(c => [c.id, c]));
 function normalizeSafeUrl(raw) {
   let u = String(raw || '').trim();
-  if (!u) return '';
+  if (!u || /\s/.test(u)) return '';
   if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(u)) u = 'https://' + u;
   try {
     const parsed = new URL(u);
     if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return '';
-    return parsed.href;
+    if (!parsed.hostname || !parsed.hostname.includes('.')) return '';
+    return parsed.href.slice(0, 1000);
   } catch (e) {
     return '';
   }
@@ -2037,14 +2077,16 @@ function sanitizeLinks(arr) {
       const url = normalizeSafeUrl(x.url);
       if (!url) return null;
       return {
-        id: String(x.id || ('l' + (i + 1) + '_' + Math.random().toString(36).slice(2, 6))),
+        id: String(x.id || ('l' + Date.now() + '_' + (i + 1) + '_' + Math.random().toString(36).slice(2, 6))).slice(0, 48),
         cat: LINK_CAT_MAP[x.cat] ? x.cat : 'other',
-        title: String(x.title || '').trim() || url.replace(/^https?:\/\//, '').slice(0, 36),
+        title: (String(x.title || '').trim() || url.replace(/^https?:\/\//, '').slice(0, 36)).slice(0, 80),
         url,
-        memo: String(x.memo || '').trim()
+        memo: String(x.memo || '').trim().slice(0, 200),
+        ts: Number(x.ts) || 0
       };
     })
-    .filter(Boolean);
+    .filter(Boolean)
+    .slice(0, 100);
 }
 const DEFAULT_CREW = [
   { id: 'm1', name: '角田 祐人', kana: 'つのだ ゆうと', romaji: 'TSUNODA YUTO', dob: '2006/06/01', car: 'A', driver: false },
@@ -2183,7 +2225,7 @@ function normalizeJa(str) {
 
 const SPOT_SEARCH_INDEX = Object.fromEntries(SPOTS.map(s => [
   s.id,
-  normalizeJa(`${s.name} ${s.shortName} ${s.address} ${s.specialty} ${s.note} ${s.access} ${s.budget}`)
+  normalizeJa(`${s.name} ${s.shortName} ${CAT_MAP[s.category]?.label || ''} ${s.address} ${s.specialty} ${s.note} ${s.access} ${s.budget}`)
 ]));
 
 function safeGetStorage(key, fallback) {
@@ -2252,21 +2294,29 @@ function haversineKm(lat1, lng1, lat2, lng2) {
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
+function isMiyajimaIsland(spot) {
+  if (!spot) return false;
+  if (typeof spot.address === 'string' && spot.address.includes('宮島町')) return true;
+  return spot.lat >= 34.26 && spot.lat <= 34.304 && spot.lng >= 132.310 && spot.lng <= 132.338;
+}
+
 function findNearbyParking(spot, limit = 3) {
   if (!spot || spot.category === 'parking') return [];
+  const onIsland = isMiyajimaIsland(spot);
   return PARKING_SPOTS
     .map(p => {
       const km = haversineKm(spot.lat, spot.lng, p.lat, p.lng);
-      return { spot: p, km, meters: Math.round(km * 1000), walkMin: Math.max(1, Math.round((km * 1.25 / 4.8) * 60)) };
+      return {
+        spot: p,
+        km,
+        meters: Math.round(km * 1000),
+        walkMin: Math.max(1, Math.round((km * 1.25 / 4.8) * 60)),
+        viaFerry: onIsland && !isMiyajimaIsland(p)
+      };
     })
     .filter(x => x.km <= 3.0)
     .sort((a, b) => a.km - b.km)
     .slice(0, limit);
-}
-
-function isMiyajimaIsland(spot) {
-  if (!spot) return false;
-  return spot.lat >= 34.26 && spot.lat <= 34.312 && spot.lng >= 132.29 && spot.lng <= 132.338;
 }
 
 function isHiroshimaCentral(spot) {
@@ -2298,39 +2348,49 @@ function estimateLeg(fromSpot, toSpot) {
   return { mode: 'car', label: 'レンタカー2台', min: Math.max(8, Math.round((roadKm / speed) * 60)), km: Number(roadKm.toFixed(1)), badgeClass: 'transit-car' };
 }
 
+const clampStayMin = (v) => {
+  const n = Number(v);
+  return Number.isFinite(n) ? Math.min(720, Math.max(0, Math.round(n))) : 45;
+};
+const isValidHHMM = (s) => typeof s === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(s);
+
 function parseMinutes(hhmm) {
-  const [h, m] = (hhmm || '09:00').split(':').map(Number);
-  return (isNaN(h) ? 9 : h) * 60 + (isNaN(m) ? 0 : m);
+  const m = typeof hhmm === 'string' && hhmm.match(/^([01]?\d|2[0-3]):([0-5]\d)$/);
+  return m ? Number(m[1]) * 60 + Number(m[2]) : 540;
 }
 
-function formatMinutes(totalMin) {
+function formatMinutes(totalMin, markNextDay = false) {
+  if (!Number.isFinite(totalMin)) return '09:00';
+  const dayOffset = Math.floor(totalMin / 1440);
   const wrapped = ((totalMin % 1440) + 1440) % 1440;
-  return `${String(Math.floor(wrapped / 60)).padStart(2, '0')}:${String(wrapped % 60).padStart(2, '0')}`;
+  const hhmm = `${String(Math.floor(wrapped / 60)).padStart(2, '0')}:${String(wrapped % 60).padStart(2, '0')}`;
+  return markNextDay && dayOffset > 0 ? `翌${dayOffset > 1 ? dayOffset + '日' : ''}${hhmm}` : hhmm;
 }
 
 function computeTimeline(plan) {
   let cursor = parseMinutes(plan.startTime || '09:00');
   let totalMoveMin = 0;
   let totalKm = 0;
+  let prevValidSpot = null;
   const items = [];
-  plan.stops.forEach((stop, idx) => {
+  (plan.stops || []).forEach((stop, idx) => {
     const spot = SPOT_MAP[stop.id];
     if (!spot) return;
     let leg = null;
-    if (idx > 0) {
-      const prevSpot = SPOT_MAP[plan.stops[idx - 1].id];
-      leg = estimateLeg(prevSpot, spot);
+    if (prevValidSpot) {
+      leg = estimateLeg(prevValidSpot, spot);
       cursor += leg.min;
       totalMoveMin += leg.min;
       totalKm += leg.km;
     }
-    const arrive = formatMinutes(cursor);
-    const stayMin = Number(stop.stayMin ?? 45);
+    const arrive = formatMinutes(cursor, true);
+    const stayMin = clampStayMin(stop.stayMin);
     cursor += stayMin;
-    const depart = formatMinutes(cursor);
+    const depart = formatMinutes(cursor, true);
     items.push({ index: idx, stop, spot, leg, arrive, depart, stayMin });
+    prevValidSpot = spot;
   });
-  return { items, totalMoveMin, totalKm: Number(totalKm.toFixed(1)), endTime: formatMinutes(cursor) };
+  return { items, totalMoveMin, totalKm: Number(totalKm.toFixed(1)), endTime: formatMinutes(cursor, true) };
 }
 
 function buildGoogleMapsDirUrl(plan) {
@@ -2350,23 +2410,26 @@ function buildSpotGoogleNavUrl(s, mode = 'driving') {
 }
 
 function buildSpotAppleNavUrl(s, dirflg = 'd') {
-  return `https://maps.apple.com/?daddr=${s.lat},${s.lng}&dirflg=${dirflg}`;
+  const q = encodeURIComponent(cleanSpotName(s.shortName || s.name));
+  return `https://maps.apple.com/?daddr=${s.lat},${s.lng}&dirflg=${dirflg}&q=${q}`;
 }
 
 function buildLineShareText(plan, resvMap = {}) {
   const tl = computeTimeline(plan);
-  const lines = [
-    `【Day ${plan.day} ${plan.dateLabel}】${plan.title}`,
-    `出発 ${plan.startTime} → 終了目安 ${tl.endTime}（移動計 約${tl.totalMoveMin}分 / ${tl.totalKm}km）`,
-    ''
-  ];
+  const lines = [`【Day ${plan.day} ${plan.dateLabel}】${plan.title}`];
+  if (!tl.items.length) {
+    lines.push('（スポット未登録）');
+    return lines.join('\n');
+  }
+  lines.push(`出発 ${plan.startTime} → 終了目安 ${tl.endTime}（移動計 約${tl.totalMoveMin}分 / ${tl.totalKm}km）`, '');
   tl.items.forEach((item, i) => {
     if (item.leg) lines.push(`   ↓ ${item.leg.label} 約${item.leg.min}分（${item.leg.km}km）`);
     const stayTxt = item.stayMin > 0 ? `（滞在${item.stayMin}分）` : '';
     const rv = resvMap[item.spot.id];
-    const rvTxt = rv && rv.status && rv.status !== 'none' ? ` [${RESV_META[rv.status].label}${rv.memo ? ': ' + rv.memo : ''}]` : '';
-    lines.push(`${i + 1}. ${item.arrive} ${cleanSpotName(item.spot.name)} ${stayTxt}${rvTxt}`);
-    if (item.spot.budget) lines.push(`   予算: ${item.spot.budget} / ${item.spot.capLabel || ''}`);
+    const rvMeta = rv && rv.status && rv.status !== 'none' ? RESV_META[rv.status] : null;
+    const rvTxt = rvMeta ? ` [${rvMeta.label}${rv.memo ? ': ' + rv.memo : ''}]` : (rv && rv.memo && rv.memo.trim() ? ` [メモ: ${rv.memo.trim()}]` : '');
+    lines.push(`${i + 1}. ${item.arrive} ${cleanSpotName(item.spot.name)}${stayTxt}${rvTxt}`);
+    if (item.spot.budget) lines.push(`   予算: ${item.spot.budget}${item.spot.capLabel ? ' / ' + item.spot.capLabel : ''}`);
   });
   lines.push('', `Googleマップルート: ${buildGoogleMapsDirUrl(plan)}`);
   return lines.join('\n');
@@ -2525,11 +2588,15 @@ const StateCodec = {
 function mergePlansWithDefaults(saved) {
   if (!Array.isArray(saved) || saved.length !== 4) return JSON.parse(JSON.stringify(DEFAULT_PLANS));
   return DEFAULT_PLANS.map((dp, idx) => {
-    const sp = saved[idx] || {};
+    const sp = saved[idx] && typeof saved[idx] === 'object' ? saved[idx] : {};
     return {
       ...JSON.parse(JSON.stringify(dp)),
-      startTime: sp.startTime || dp.startTime,
-      stops: Array.isArray(sp.stops) ? sp.stops.filter(x => x && SPOT_MAP[x.id]) : JSON.parse(JSON.stringify(dp.stops))
+      startTime: isValidHHMM(sp.startTime) ? sp.startTime : dp.startTime,
+      stops: Array.isArray(sp.stops)
+        ? sp.stops
+            .filter(x => x && typeof x === 'object' && SPOT_MAP[x.id])
+            .map(x => ({ id: x.id, stayMin: clampStayMin(x.stayMin) }))
+        : JSON.parse(JSON.stringify(dp.stops))
     };
   });
 }
@@ -2581,12 +2648,12 @@ function createGpsDotIcon() {
   });
 }
 
-function createCarPinIcon(carKey) {
+function createCarPinIcon(carKey, offsetX = 0) {
   const bg = carKey === 'A' ? '#1D4ED8' : '#0F766E';
   return L.divIcon({
     className: 'arch-div-icon',
     iconSize: [0, 0],
-    iconAnchor: [0, 0],
+    iconAnchor: [-offsetX, 0],
     html: `<div class="car-pin" style="--car-bg:${bg}">${icon('car', 13)}<span>${carKey}車P</span></div>`
   });
 }
@@ -2596,7 +2663,7 @@ function sortSpots(list, sortMode, userPos) {
   const refStay = SPOT_MAP[STAY_ID];
   const arr = list.slice();
   if (sortMode === 'budget_asc') {
-    arr.sort((a, b) => (a.minPrice || 999999) - (b.minPrice || 999999));
+    arr.sort((a, b) => (a.minPrice ?? 999999) - (b.minPrice ?? 999999));
     return arr;
   }
   const origin = (sortMode === 'dist_gps' && userPos) ? userPos : refStay;
@@ -2620,11 +2687,12 @@ function getSpotDistanceBadge(spot, sortMode, userPos) {
 
 function renderResvBadge(spotId, resvMap) {
   const rv = resvMap && resvMap[spotId];
-  if (!rv || !rv.status || rv.status === 'none') return '';
+  if (!rv || ((!rv.status || rv.status === 'none') && !(rv.memo && rv.memo.trim()))) return '';
   const meta = RESV_META[rv.status] || RESV_META.none;
   const ico = rv.status === 'booked' ? icon('check', 12) : '';
+  const label = (rv.status && rv.status !== 'none') ? meta.label : 'メモ';
   const memoTxt = rv.memo ? ` ${escapeHtml(rv.memo)}` : '';
-  return `<span class="badge ${meta.cls}">${ico}${meta.label}${memoTxt}</span>`;
+  return `<span class="badge ${meta.cls}">${ico}${label}${memoTxt}</span>`;
 }
 
 async function fetchOsrmRoute(stops) {
@@ -2718,6 +2786,7 @@ const state = {
   cars: safeGetStorage(STORAGE_KEY_CARS, { A: null, B: null }),
   crew: sanitizeCrew(safeGetStorage(STORAGE_KEY_CREW, DEFAULT_CREW)),
   links: sanitizeLinks(safeGetStorage(STORAGE_KEY_LINKS, [])),
+  deletedIds: safeGetStorage('hiroshima_9trip_deleted_v1', {}),
   resetArmed: false
 };
 
@@ -2733,7 +2802,7 @@ document.getElementById('mToggleBudget').innerHTML = `${icon('yen', 14)}<span>�
 document.getElementById('mToggleParkingOnly').innerHTML = `${icon('parking', 14)}<span>駐車場のみ</span>`;
 document.getElementById('openSyncBtn1').innerHTML = `${icon('sync', 14)}<span>共有・同期</span>`;
 document.getElementById('openSyncBtn2').innerHTML = `${icon('sync', 14)}<span>共有・同期</span>`;
-document.getElementById('closeCrewModalBtn').innerHTML = icon('close', 18);
+
 function updateMobileCrewLabels() {
     }
 updateMobileCrewLabels();
@@ -2831,12 +2900,14 @@ function renderCarPins() {
   carLayer.clearLayers();
   const bar = document.getElementById('mCarStatusBar');
   const items = [];
+  const sameSpot = state.cars && state.cars.A && state.cars.B && state.cars.A.spotId && state.cars.A.spotId === state.cars.B.spotId;
   ['A', 'B'].forEach(k => {
     const pin = state.cars && state.cars[k];
     if (!pin || !SPOT_MAP[pin.spotId]) return;
     const sp = SPOT_MAP[pin.spotId];
     const bg = k === 'A' ? '#1D4ED8' : '#0F766E';
-    const mk = L.marker([sp.lat, sp.lng], { zIndexOffset: 950, icon: createCarPinIcon(k) });
+    const offsetX = sameSpot ? (k === 'A' ? -34 : 34) : 0;
+    const mk = L.marker([sp.lat, sp.lng], { zIndexOffset: k === 'A' ? 951 : 950, icon: createCarPinIcon(k, offsetX) });
     mk.on('click', () => showPinSummary(sp.id));
     carLayer.addLayer(mk);
     items.push(`
@@ -2852,7 +2923,7 @@ function renderCarPins() {
     const sp = SPOT_MAP[el.dataset.mcarjump];
     if (!sp) return;
     map.flyTo([sp.lat, sp.lng], 16, { duration: 0.6 });
-    showPinSummary(sp.id);
+    showPinSummary(sp.id, { skipPan: true });
   }));
 }
 
@@ -2934,7 +3005,8 @@ function getFilteredSpots() {
     }
     if (q) {
       const hay = SPOT_SEARCH_INDEX[s.id] || '';
-      if (!hay.includes(q)) return false;
+      const tokens = q.split(/\s+/).filter(Boolean);
+      if (!tokens.every(t => hay.includes(t))) return false;
     }
     return true;
   });
@@ -2994,7 +3066,7 @@ function renderMarkers(filtered) {
   document.getElementById('mapCountBadge').textContent = filtered.length;
 }
 
-function showPinSummary(spotId) {
+function showPinSummary(spotId, { skipPan = false } = {}) {
   const s = SPOT_MAP[spotId];
   if (!s) return;
   const prev = state.activePinId;
@@ -3025,7 +3097,7 @@ function showPinSummary(spotId) {
   sheet.style.transform = '';
   sheet.classList.add('open');
   document.getElementById('mapFabCol').style.bottom = '235px';
-  map.panTo([s.lat, s.lng], { animate: true });
+  if (!skipPan) map.panTo([s.lat, s.lng], { animate: true });
 }
 
 function closePinSummary() {
@@ -3047,7 +3119,7 @@ function closePinSummary() {
   let deltaY = 0;
   let active = false;
   sheet.addEventListener('touchstart', (e) => {
-    if (!sheet.classList.contains('open') || !e.touches || e.touches.length !== 1) return;
+    if (!sheet.classList.contains('open') || !e.touches || e.touches.length !== 1 || (e.target && e.target.closest('button, a'))) return;
     startY = e.touches[0].clientY;
     startTime = Date.now();
     deltaY = 0;
@@ -3065,7 +3137,7 @@ function closePinSummary() {
     sheet.classList.remove('dragging');
     const elapsed = Math.max(1, Date.now() - startTime);
     const velocity = deltaY / elapsed;
-    if (deltaY > 70 || velocity > 0.55) {
+    if (deltaY > 70 || (deltaY > 24 && velocity > 0.55)) {
       closePinSummary();
     } else {
       sheet.style.transform = '';
@@ -3076,6 +3148,9 @@ function closePinSummary() {
 function openDetailModal(spotId) {
   const s = SPOT_MAP[spotId];
   if (!s) return;
+  const prevId = state.detailSpotId;
+  const bodyEl = document.getElementById('mDetailBody');
+  const prevScroll = (prevId === spotId && bodyEl) ? bodyEl.scrollTop : 0;
   state.detailSpotId = spotId;
   const cat = CAT_MAP[s.category] || { label: s.category, dot: '#334155', ink: '#0F172A', bg: '#F1F5F9', border: '#CBD5E1' };
   const isFav = state.favs.has(s.id);
@@ -3152,7 +3227,7 @@ function openDetailModal(spotId) {
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;border:1px solid var(--border-strong);border-radius:6px;background:var(--surface-subtle);">
               <div style="min-width:0;">
                 <div style="font-size:14px;font-weight:700;">${escapeHtml(cleanSpotName(item.spot.shortName || item.spot.name))}</div>
-                <div class="num" style="font-size:12.5px;color:var(--text-muted);">徒歩約${item.walkMin}分 (${item.meters}m) ・ ${escapeHtml(item.spot.budget || '')}</div>
+                <div class="num" style="font-size:12.5px;color:var(--text-muted);">${item.viaFerry ? '宮島口P（フェリー連絡）' : `徒歩約${item.walkMin}分 (${item.meters}m)`} ・ ${escapeHtml(item.spot.budget || '')}</div>
               </div>
               <button type="button" class="m-btn" style="min-height:38px;padding:0 10px;" data-mpjump="${item.spot.id}">地図</button>
             </div>
@@ -3168,8 +3243,8 @@ function openDetailModal(spotId) {
   `;
 
   document.getElementById('mDetailFoot').innerHTML = `
-    <a class="m-btn solid" style="padding:0 6px;font-size:12.5px;" href="${buildSpotGoogleNavUrl(s, 'driving')}" target="_blank" rel="noopener noreferrer">${icon('navigation', 14)}<span>Google</span></a>
-    <a class="m-btn" style="padding:0 6px;font-size:12.5px;" href="${buildSpotAppleNavUrl(s, 'd')}" target="_blank" rel="noopener noreferrer">${icon('map', 14)}<span>Apple</span></a>
+    <a class="m-btn solid" style="padding:0 6px;font-size:12.5px;" href="${buildSpotGoogleNavUrl(s, isMiyajimaIsland(s) ? 'walking' : 'driving')}" target="_blank" rel="noopener noreferrer">${icon('navigation', 14)}<span>Google</span></a>
+    <a class="m-btn" style="padding:0 6px;font-size:12.5px;" href="${buildSpotAppleNavUrl(s, isMiyajimaIsland(s) ? 'w' : 'd')}" target="_blank" rel="noopener noreferrer">${icon('map', 14)}<span>Apple</span></a>
     <button type="button" class="m-btn vermilion" style="padding:0 6px;font-size:12.5px;" id="mFootAddBtn">+ Day${state.activeDay}</button>
   `;
 
@@ -3194,10 +3269,15 @@ function openDetailModal(spotId) {
   document.querySelectorAll('[data-mpjump]').forEach(b => b.addEventListener('click', () => {
     const ps = SPOT_MAP[b.dataset.mpjump];
     if (!ps) return;
+    if (state.activeCat !== 'all' && state.activeCat !== ps.category) {
+      state.activeCat = 'all';
+      renderAll();
+    }
     document.getElementById('detailModal').classList.remove('open');
     switchView('map');
-    setTimeout(() => { map.flyTo([ps.lat, ps.lng], 16, { duration: 0.6 }); showPinSummary(ps.id); }, 140);
+    setTimeout(() => { map.flyTo([ps.lat, ps.lng], 16, { duration: 0.6 }); showPinSummary(ps.id, { skipPan: true }); }, 140);
   }));
+  if (prevId === spotId && bodyEl) bodyEl.scrollTop = prevScroll;
 }
 
 function renderMobileCard(s) {
@@ -3241,7 +3321,7 @@ function bindMobileCardEvents(container) {
     const s = SPOT_MAP[btn.dataset.map];
     if (!s) return;
     switchView('map');
-    setTimeout(() => { map.flyTo([s.lat, s.lng], 16, { duration: 0.6 }); showPinSummary(s.id); }, 140);
+    setTimeout(() => { map.flyTo([s.lat, s.lng], 16, { duration: 0.6 }); showPinSummary(s.id, { skipPan: true }); }, 140);
   }));
   container.querySelectorAll('[data-add]').forEach(btn => btn.addEventListener('click', (e) => { e.stopPropagation(); addSpotToDay(btn.dataset.add, state.activeDay); }));
 }
@@ -3283,7 +3363,7 @@ function renderPlan() {
   grid.querySelectorAll('[data-day]').forEach(btn => btn.addEventListener('click', () => {
     state.activeDay = Number(btn.dataset.day);
     renderPlan();
-    if (state.routeVisible) drawActiveDayRoute();
+    if (state.routeVisible) setRouteVisible(true);
   }));
 
   document.getElementById('mPlanTitle').textContent = `Day ${plan.day}: ${plan.title}`;
@@ -3342,7 +3422,11 @@ function renderPlan() {
   list.querySelectorAll('[data-mopen]').forEach(el => el.addEventListener('click', () => openDetailModal(el.dataset.mopen)));
   list.querySelectorAll('[data-mstay]').forEach(btn => btn.addEventListener('click', () => {
     const i = Number(btn.dataset.idx);
-    plan.stops[i].stayMin = Math.max(0, (plan.stops[i].stayMin ?? 45) + Number(btn.dataset.mstay));
+    if (!plan.stops[i]) return;
+    const cur = clampStayMin(plan.stops[i].stayMin);
+    const next = clampStayMin(cur + Number(btn.dataset.mstay));
+    if (next === cur) return;
+    plan.stops[i].stayMin = next;
     safeSetStorage(STORAGE_KEY_PLANS, state.plans);
     recordHistory('旅程編集', `Day ${plan.day} の滞在時間を変更`);
     renderPlan();
@@ -3366,44 +3450,65 @@ function renderPlan() {
   }));
 }
 
+let routeDrawSeq = 0;
+
 async function drawActiveDayRoute() {
+  const seq = ++routeDrawSeq;
   routeLayer.clearLayers();
   const plan = state.plans.find(p => p.day === state.activeDay);
   if (!plan || plan.stops.length === 0) return;
   const validSpots = plan.stops.map(s => SPOT_MAP[s.id]).filter(Boolean);
-  validSpots.forEach((sp, idx) => {
-    const m = L.marker([sp.lat, sp.lng], {
+  if (!validSpots.length) return;
+  const coords = validSpots.map(s => [s.lat, s.lng]);
+
+  let casing = null, line = null;
+  if (coords.length >= 2) {
+    casing = L.polyline(coords, { color: '#FFFFFF', weight: 8, opacity: 0.9 }).addTo(routeLayer);
+    line = L.polyline(coords, { color: plan.color, weight: 4.5, opacity: 0.92, dashArray: '8 8' }).addTo(routeLayer);
+  }
+
+  validSpots.forEach((s, idx) => {
+    const mk = L.marker([s.lat, s.lng], {
       zIndexOffset: 900,
       icon: L.divIcon({
         className: 'arch-div-icon',
-        html: `<div class="route-step-pin" style="--step-bg:${plan.color}">${idx + 1}</div>`,
-        iconSize: [26, 26],
-        iconAnchor: [13, 13]
+        iconSize: [24, 24],
+        iconAnchor: [12, 12],
+        html: `<div class="route-num-pin" style="background:${plan.color};">${idx + 1}</div>`
       })
     });
-    m.on('click', () => showPinSummary(sp.id));
-    routeLayer.addLayer(m);
+    mk.on('click', () => showPinSummary(s.id));
+    mk.addTo(routeLayer);
   });
-  const fallback = validSpots.map(s => [s.lat, s.lng]);
-  const casing = L.polyline(fallback, { color: '#FFFFFF', weight: 7, opacity: 0.9 }).addTo(routeLayer);
-  const line = L.polyline(fallback, { color: plan.color, weight: 4, opacity: 0.85, dashArray: '7, 7' }).addTo(routeLayer);
-  if (fallback.length >= 2) map.fitBounds(line.getBounds(), { padding: [70, 70] });
+  if (coords.length >= 2) map.fitBounds(L.latLngBounds(coords), { padding: [50, 50], maxZoom: 14 });
+  else map.flyTo(coords[0], 15, { duration: 0.5 });
+
+  if (coords.length < 2) return;
   const osrm = await fetchOsrmRoute(plan.stops);
-  if (osrm && state.routeVisible && state.activeDay === plan.day) {
-    routeLayer.removeLayer(casing);
-    routeLayer.removeLayer(line);
+  if (seq !== routeDrawSeq || !state.routeVisible || state.activeDay !== plan.day) return;
+  if (osrm) {
+    if (casing) routeLayer.removeLayer(casing);
+    if (line) routeLayer.removeLayer(line);
     L.polyline(osrm, { color: '#FFFFFF', weight: 8, opacity: 0.92 }).addTo(routeLayer);
     L.polyline(osrm, { color: plan.color, weight: 4.5, opacity: 0.95 }).addTo(routeLayer);
   }
 }
 
 function setRouteVisible(v) {
+  if (v) {
+    const plan = state.plans.find(p => p.day === state.activeDay);
+    const hasStops = plan && plan.stops.some(s => SPOT_MAP[s.id]);
+    if (!hasStops) {
+      showToast(`Day ${state.activeDay} には表示できるスポットがありません`);
+      v = false;
+    }
+  }
   state.routeVisible = v;
   const btn = document.getElementById('mToggleRouteBtn');
   btn.classList.toggle('active', v);
   btn.innerHTML = `${icon('route', 16)}<span>${v ? `Day${state.activeDay}` : 'ルート'}</span>`;
   if (v) drawActiveDayRoute();
-  else routeLayer.clearLayers();
+  else { routeDrawSeq++; routeLayer.clearLayers(); }
 }
 
 function applyImportedState(decoded) {
@@ -3424,27 +3529,40 @@ function applyImportedState(decoded) {
     state.cars = decoded.cars;
     safeSetStorage(STORAGE_KEY_CARS, state.cars);
   }
+  const isTypingIn = (mid) => {
+    const m = document.getElementById(mid);
+    const a = document.activeElement;
+    return !!(m && m.classList.contains('open') && a && m.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
+  };
+  if (decoded.deletedIds && typeof decoded.deletedIds === 'object') {
+    state.deletedIds = { ...(state.deletedIds || {}), ...decoded.deletedIds };
+    safeSetStorage('hiroshima_9trip_deleted_v1', state.deletedIds);
+  }
   if (decoded.crew) {
     state.crew = sanitizeCrew(decoded.crew);
     safeSetStorage(STORAGE_KEY_CREW, state.crew);
-    updateMobileCrewLabels();
-    if (document.getElementById('crewModal').classList.contains('open')) renderMobileCrewModal();
+  }
+  if (decoded.nicknames) {
+    const prevNames = getMemberNames(state.nicknames);
+    state.nicknames = sanitizeNicknames({ ...(state.nicknames || {}), ...decoded.nicknames });
+    safeSetStorage(STORAGE_KEY_NICKNAMES, state.nicknames);
+    const nextNames = getMemberNames(state.nicknames);
+    const mapped = new Set();
+    prevNames.forEach((oldN, i) => { if (mSelectedParts.has(oldN)) mapped.add(nextNames[i]); });
+    mSelectedParts = mapped.size ? mapped : new Set(nextNames);
+    if (document.getElementById('loginModal').classList.contains('open') && !isTypingIn('loginModal')) renderMobileLoginModal();
   }
   if (decoded.links) {
     state.links = sanitizeLinks(decoded.links);
     safeSetStorage(STORAGE_KEY_LINKS, state.links);
     updateMobileLinksLabels();
-    if (document.getElementById('linksModal').classList.contains('open')) renderMobileLinksModal();
+    if (document.getElementById('linksModal').classList.contains('open') && !isTypingIn('linksModal')) renderMobileLinksModal();
   }
   if (decoded.expenses) {
     state.expenses = sanitizeExpenses(decoded.expenses);
     safeSetStorage(STORAGE_KEY_EXPENSES, state.expenses);
     renderMobileHub();
-    if (document.getElementById('walicaModal').classList.contains('open')) renderMobileWalicaModal();
-  }
-  if (decoded.nicknames) {
-    state.nicknames = sanitizeNicknames({ ...(state.nicknames || {}), ...decoded.nicknames });
-    safeSetStorage(STORAGE_KEY_NICKNAMES, state.nicknames);
+    if (document.getElementById('walicaModal').classList.contains('open') && !isTypingIn('walicaModal')) renderMobileWalicaModal();
   }
   if (decoded.history) {
     state.history = sanitizeHistory(decoded.history);
@@ -3454,6 +3572,7 @@ function applyImportedState(decoded) {
   }
   renderCarPins();
   renderAll();
+  if (state.routeVisible) drawActiveDayRoute();
   return true;
 }
 
@@ -3569,13 +3688,21 @@ document.getElementById('mDetailTopFavBtn').addEventListener('click', () => { if
 document.getElementById('mPlanStart').addEventListener('change', (e) => {
   const p = state.plans.find(x => x.day === state.activeDay);
   if (!p) return;
-  p.startTime = e.target.value || '09:00';
+  const next = isValidHHMM(e.target.value) ? e.target.value : '09:00';
+  if (p.startTime === next) return;
+  p.startTime = next;
   safeSetStorage(STORAGE_KEY_PLANS, state.plans);
+  recordHistory('旅程編集', `Day ${p.day} の出発時刻を ${next} に変更`);
   renderPlan();
 });
 document.getElementById('mShowRouteBtn').addEventListener('click', () => {
   switchView('map');
-  setTimeout(() => { setRouteVisible(true); showToast(`Day ${state.activeDay} のルートを表示しました`); }, 150);
+  requestAnimationFrame(() => {
+    if (state.activeView !== 'map') return;
+    map.invalidateSize();
+    setRouteVisible(true);
+    if (state.routeVisible) showToast(`Day ${state.activeDay} のルートを表示しました`);
+  });
 });
 document.getElementById('mCopyLineBtn').addEventListener('click', () => {
   const p = state.plans.find(x => x.day === state.activeDay);
@@ -3614,127 +3741,6 @@ function openSyncModal() {
 document.getElementById('openSyncBtn1').addEventListener('click', openSyncModal);
 document.getElementById('openSyncBtn2').addEventListener('click', openSyncModal);
 
-const mCrewModal = document.getElementById('crewModal');
-function saveMobileCrew() {
-  safeSetStorage(STORAGE_KEY_CREW, state.crew);
-  updateMobileCrewLabels();
-  recordHistory('搭乗者更新', `搭乗者リスト（${state.crew.length}名）を更新`);
-}
-function renderMobileCrewModal() {
-  const cntA = state.crew.filter(m => m.car === 'A').length;
-  const cntB = state.crew.filter(m => m.car === 'B').length;
-  const cntU = state.crew.filter(m => !m.car).length;
-  document.getElementById('mCrewSummary').innerHTML = `
-    <span class="m-crew-pill">合計 ${state.crew.length}名</span>
-    <span class="m-crew-pill car-a">A車 ${cntA}名</span>
-    <span class="m-crew-pill car-b">B車 ${cntB}名</span>
-    ${cntU ? `<span class="m-crew-pill">未定 ${cntU}名</span>` : ''}
-  `;
-  const list = document.getElementById('mCrewList');
-  if (!state.crew.length) {
-    list.innerHTML = `<div class="empty-state" style="padding:20px;">搭乗者が登録されていません。上の入力欄から追加してください。</div>`;
-    return;
-  }
-  list.innerHTML = state.crew.map((m, idx) => {
-    const age = calcTripAge(m.dob);
-    const ageTag = age !== null ? `${age}歳` : '要確認';
-    return `
-    <div class="m-crew-row">
-      <div class="m-crew-top">
-        <input type="text" class="m-input" style="min-height:42px;" data-mcname="${idx}" value="${escapeHtml(m.name)}" aria-label="氏名">
-        <button type="button" class="m-btn" data-mcdel="${idx}" style="min-height:42px;width:44px;padding:0;flex-shrink:0;" aria-label="削除">×</button>
-      </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-        <input type="text" class="m-input" style="min-height:40px;" data-mckana="${idx}" value="${escapeHtml(m.kana || '')}" placeholder="ふりがな" aria-label="ふりがな">
-        <input type="text" class="m-input num" style="min-height:40px;" data-mcdob="${idx}" value="${escapeHtml(m.dob || '')}" placeholder="YYYY/MM/DD" aria-label="生年月日">
-      </div>
-      <div class="crew-copy-bar">${renderCrewCopyChips(m)}</div>
-      <div style="font-size:12.5px;font-weight:700;color:${age === null ? '#B91C1C' : (age < 20 ? '#B45309' : 'var(--text-muted)')};" class="num">搭乗時（2027/3/23）: ${ageTag}</div>
-      <div class="m-crew-seg">
-        <button type="button" class="m-crew-chip ${m.car === 'A' ? 'on-a' : ''}" data-mccar="${idx}" data-val="A">A車</button>
-        <button type="button" class="m-crew-chip ${m.car === 'B' ? 'on-b' : ''}" data-mccar="${idx}" data-val="B">B車</button>
-        <button type="button" class="m-crew-chip ${!m.car ? 'on-none' : ''}" data-mccar="${idx}" data-val="">未定</button>
-        <button type="button" class="m-crew-chip ${m.driver ? 'on-drv' : ''}" data-mcdrv="${idx}">運転</button>
-      </div>
-    </div>
-  `; }).join('');
-  list.querySelectorAll('[data-mcname]').forEach(inp => inp.addEventListener('change', () => {
-    const i = Number(inp.dataset.mcname);
-    if (!state.crew[i]) return;
-    state.crew[i].name = inp.value.trim() || ('メンバー' + (i + 1));
-    inp.value = state.crew[i].name;
-    saveMobileCrew();
-  }));
-  list.querySelectorAll('[data-mckana]').forEach(inp => inp.addEventListener('change', () => {
-    const i = Number(inp.dataset.mckana);
-    if (!state.crew[i]) return;
-    state.crew[i].kana = inp.value.trim();
-    saveMobileCrew();
-  }));
-  list.querySelectorAll('[data-mcdob]').forEach(inp => inp.addEventListener('change', () => {
-    const i = Number(inp.dataset.mcdob);
-    if (!state.crew[i]) return;
-    state.crew[i].dob = inp.value.trim();
-    saveMobileCrew();
-    renderMobileCrewModal();
-  }));
-  list.querySelectorAll('[data-mccar]').forEach(btn => btn.addEventListener('click', () => {
-    const i = Number(btn.dataset.mccar);
-    if (!state.crew[i]) return;
-    state.crew[i].car = btn.dataset.val;
-    saveMobileCrew();
-    renderMobileCrewModal();
-  }));
-  list.querySelectorAll('[data-mcdrv]').forEach(btn => btn.addEventListener('click', () => {
-    const i = Number(btn.dataset.mcdrv);
-    if (!state.crew[i]) return;
-    state.crew[i].driver = !state.crew[i].driver;
-    saveMobileCrew();
-    renderMobileCrewModal();
-  }));
-  list.querySelectorAll('[data-mcdel]').forEach(btn => btn.addEventListener('click', () => {
-    const i = Number(btn.dataset.mcdel);
-    state.crew.splice(i, 1);
-    saveMobileCrew();
-    renderMobileCrewModal();
-  }));
-  list.querySelectorAll('[data-copyval]').forEach(btn => btn.addEventListener('click', () => {
-    const v = btn.dataset.copyval;
-    copyText(v, `「${v}」をコピーしました`);
-  }));
-}
-function openMobileCrewModal() {
-  renderMobileCrewModal();
-  mCrewModal.classList.add('open');
-  document.getElementById('mCrewBody').scrollTop = 0;
-}
-function addMobileCrewMember() {
-  const inp = document.getElementById('mCrewAddInput');
-  const name = inp.value.trim();
-  if (!name) return;
-  const cntA = state.crew.filter(m => m.car === 'A').length;
-  const cntB = state.crew.filter(m => m.car === 'B').length;
-  state.crew.push({ id: 'm' + Date.now(), name, car: cntA <= cntB ? 'A' : 'B', driver: false });
-  inp.value = '';
-  saveMobileCrew();
-  renderMobileCrewModal();
-}
-document.getElementById('mOpenCrewBtn')?.addEventListener('click', openMobileCrewModal);
-document.getElementById('mCrewFabBtn')?.addEventListener('click', openMobileCrewModal);
-document.getElementById('closeCrewModalBtn').addEventListener('click', () => mCrewModal.classList.remove('open'));
-document.getElementById('mCrewAddBtn').addEventListener('click', addMobileCrewMember);
-document.getElementById('mCrewAddInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addMobileCrewMember(); } });
-document.getElementById('mCrewBalanceBtn').addEventListener('click', () => {
-  const half = Math.ceil(state.crew.length / 2);
-  state.crew.forEach((m, i) => { m.car = i < half ? 'A' : 'B'; });
-  saveMobileCrew();
-  renderMobileCrewModal();
-  showToast('A車・B車に均等に割り振りました');
-});
-document.getElementById('mCrewCopyBtn').addEventListener('click', () => {
-  copyText(formatCrewForLine(state.crew), '搭乗者リストをコピーしました');
-});
-
 const mLinksModal = document.getElementById('linksModal');
 function saveMobileLinks() {
   safeSetStorage(STORAGE_KEY_LINKS, state.links);
@@ -3756,7 +3762,7 @@ function renderMobileLinksModal() {
             <span class="badge badge-cat" style="--b-bg:${cat.bg};--b-ink:${cat.ink};--b-border:${cat.border};flex-shrink:0;">${cat.label}</span>
             <strong style="font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(item.title)}</strong>
           </div>
-          <button type="button" class="m-btn" data-mldel="${idx}" style="min-height:36px;width:38px;padding:0;flex-shrink:0;" aria-label="削除">×</button>
+          <button type="button" class="m-btn" data-mldel="${escapeHtml(item.id)}" style="min-height:44px;min-width:44px;padding:0;flex-shrink:0;" aria-label="削除">×</button>
         </div>
         ${item.memo ? `<div style="font-size:13px;color:var(--text-secondary);line-height:1.45;">${escapeHtml(item.memo)}</div>` : ''}
         <div style="font-size:12px;color:var(--text-muted);word-break:break-all;">${escapeHtml(item.url)}</div>
@@ -3772,7 +3778,10 @@ function renderMobileLinksModal() {
     if (item) copyText(item.url, 'URLをコピーしました');
   }));
   list.querySelectorAll('[data-mldel]').forEach(btn => btn.addEventListener('click', () => {
-    state.links.splice(Number(btn.dataset.mldel), 1);
+    const lid = btn.dataset.mldel;
+    state.links = state.links.filter(x => x.id !== lid);
+    state.deletedIds = { ...(state.deletedIds || {}), [lid]: Date.now() };
+    safeSetStorage('hiroshima_9trip_deleted_v1', state.deletedIds);
     saveMobileLinks();
     renderMobileLinksModal();
   }));
@@ -3793,7 +3802,7 @@ function addMobileLinkItem() {
     return;
   }
   const title = titleEl.value.trim() || url.replace(/^https?:\/\//, '').slice(0, 36);
-  state.links.unshift({ id: 'l' + Date.now(), cat: catEl.value || 'other', title, url, memo: memoEl.value.trim() });
+  state.links.unshift({ id: 'l' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), cat: catEl.value || 'other', title: title.slice(0, 80), url, memo: memoEl.value.trim().slice(0, 200), ts: Date.now() });
   titleEl.value = '';
   urlEl.value = '';
   memoEl.value = '';
@@ -3805,6 +3814,7 @@ document.getElementById('mOpenLinksBtn').addEventListener('click', openMobileLin
 document.getElementById('mLinksFabBtn').addEventListener('click', openMobileLinksModal);
 document.getElementById('closeLinksModalBtn').addEventListener('click', () => mLinksModal.classList.remove('open'));
 document.getElementById('mLinkAddBtn').addEventListener('click', addMobileLinkItem);
+document.getElementById('mLinkUrlInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addMobileLinkItem(); } });
 document.getElementById('closeSyncModalBtn').addEventListener('click', () => syncModal.classList.remove('open'));
 document.getElementById('mCopySyncBtn').addEventListener('click', () => copyTextSafe(mSyncTextarea.value).then(() => showToast('短縮コードをコピーしました')));
 document.getElementById('mCopySyncUrlBtn').addEventListener('click', () => {
@@ -3817,6 +3827,7 @@ document.getElementById('mImportSyncBtn').addEventListener('click', () => {
     const decoded = StateCodec.decode(mSyncTextarea.value);
     if (applyImportedState(decoded)) {
       syncModal.classList.remove('open');
+      cloudSync.schedulePush();
       showToast('同期データを読み込みました');
     } else {
       showToast('同期コードの形式が正しくありません');
@@ -3840,7 +3851,9 @@ try {
 
 // === V6: copyText helper, Login, Walica, History, CloudSync, Mobile Hub ===
 function copyText(text, msg) {
-  return copyTextSafe(text).then(() => { if (msg) showToast(msg); });
+  return copyTextSafe(text).then((ok) => {
+    showToast(ok ? (msg || 'コピーしました') : 'コピーに失敗しました');
+  });
 }
 
 function currentUserName() {
@@ -3927,17 +3940,39 @@ function renderMobileLoginModal() {
   });
 }
 
+function migrateMobileExpenseName(oldName, newName) {
+  if (!oldName || !newName || oldName === newName) return;
+  let changed = false;
+  state.expenses = sanitizeExpenses((state.expenses || []).map(e => {
+    const nextPayer = e.payer === oldName ? newName : e.payer;
+    const nextParts = (e.participants || []).map(p => (p === oldName ? newName : p));
+    if (nextPayer !== e.payer || nextParts.some((p, i) => p !== e.participants[i])) changed = true;
+    return { ...e, payer: nextPayer, participants: nextParts };
+  }));
+  if (changed) safeSetStorage(STORAGE_KEY_EXPENSES, state.expenses);
+}
+
 function setMobileNickname(name) {
   const cleaned = String(name || '').trim().slice(0, 24);
+  if (!mPickedMemberId) { showToast('先に①で自分のメンバーを選択してください'); return false; }
   if (!cleaned) { showToast('ニックネームを入力してください'); return false; }
-  state.user = { memberId: mPickedMemberId || '', name: cleaned };
-  safeSetStorage(STORAGE_KEY_USER, state.user);
-  if (mPickedMemberId) {
-    state.nicknames = sanitizeNicknames({ ...(state.nicknames || {}), [mPickedMemberId]: cleaned });
-    safeSetStorage(STORAGE_KEY_NICKNAMES, state.nicknames);
-    mSelectedParts = new Set(getMemberNames(state.nicknames));
-    recordHistory('ニックネーム', `表示名を「${cleaned}」に設定`);
+  const dup = DEFAULT_NICKNAME_OPTIONS.find(m =>
+    m.id !== mPickedMemberId &&
+    (((state.nicknames && state.nicknames[m.id]) || m.short).toLowerCase() === cleaned.toLowerCase())
+  );
+  if (dup) {
+    showToast(`「${cleaned}」は他のメンバー（${dup.full}）と重複しています`);
+    return false;
   }
+  const pickedObj = DEFAULT_NICKNAME_OPTIONS.find(m => m.id === mPickedMemberId);
+  const oldName = (state.nicknames && state.nicknames[mPickedMemberId]) || (pickedObj ? pickedObj.short : '');
+  state.user = { memberId: mPickedMemberId, name: cleaned };
+  safeSetStorage(STORAGE_KEY_USER, state.user);
+  state.nicknames = sanitizeNicknames({ ...(state.nicknames || {}), [mPickedMemberId]: cleaned });
+  safeSetStorage(STORAGE_KEY_NICKNAMES, state.nicknames);
+  migrateMobileExpenseName(oldName, cleaned);
+  mSelectedParts = new Set(getMemberNames(state.nicknames));
+  recordHistory('ニックネーム', `表示名を「${cleaned}」に設定`);
   renderMobileHub();
   showToast(`「${cleaned}」として記録しました`);
   return true;
@@ -3947,7 +3982,6 @@ let mSelectedParts = new Set(getMemberNames(state.nicknames));
 
 function renderMobileWalicaModal() {
   const members = getMemberNames(state.nicknames);
-  if (!mSelectedParts.size) members.forEach(m => mSelectedParts.add(m));
   const res = computeWalica(state.expenses || [], members);
   document.getElementById('mWalicaSummaryBar').innerHTML = `
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
@@ -3973,7 +4007,7 @@ function renderMobileWalicaModal() {
     : '<div style="font-size:13px;color:var(--text-secondary);">精算が必要な差額はありません。</div>';
 
   const payerSel = document.getElementById('mExpPayer');
-  const curPayer = payerSel.value || (members.includes(currentUserName()) ? currentUserName() : members[0]);
+  const curPayer = members.includes(payerSel.value) ? payerSel.value : (members.includes(currentUserName()) ? currentUserName() : members[0]);
   payerSel.innerHTML = members.map(m => `<option value="${escapeHtml(m)}" ${m === curPayer ? 'selected' : ''}>立替: ${escapeHtml(m)}</option>`).join('');
 
   const partsEl = document.getElementById('mExpParts');
@@ -4011,7 +4045,10 @@ function renderMobileWalicaModal() {
   listEl.querySelectorAll('[data-del-exp]').forEach(btn => {
     btn.addEventListener('click', () => {
       const target = state.expenses.find(x => x.id === btn.dataset.delExp);
-      state.expenses = state.expenses.filter(x => x.id !== btn.dataset.delExp);
+      const delId = btn.dataset.delExp;
+      state.expenses = state.expenses.filter(x => x.id !== delId);
+      state.deletedIds = { ...(state.deletedIds || {}), [delId]: Date.now() };
+      safeSetStorage('hiroshima_9trip_deleted_v1', state.deletedIds);
       safeSetStorage(STORAGE_KEY_EXPENSES, state.expenses);
       renderMobileHub();
       renderMobileWalicaModal();
@@ -4062,8 +4099,8 @@ function renderMobileCloudSyncUI(st, cfg) {
   if (hubSub) hubSub.textContent = cfg.dbUrl ? `接続中: ${cfg.room}` : 'Firebase / 短縮コード';
   const urlIn = document.getElementById('mCloudUrlInput');
   const roomIn = document.getElementById('mCloudRoomInput');
-  if (urlIn && !urlIn.value && cfg.dbUrl) urlIn.value = cfg.dbUrl;
-  if (roomIn && cfg.room) roomIn.value = cfg.room;
+  if (urlIn && document.activeElement !== urlIn && !urlIn.value && cfg.dbUrl) urlIn.value = cfg.dbUrl;
+  if (roomIn && document.activeElement !== roomIn && cfg.room) roomIn.value = cfg.room;
 }
 
 cloudSync = createCloudSync({
@@ -4077,7 +4114,8 @@ cloudSync = createCloudSync({
     links: state.links,
     expenses: state.expenses,
     history: state.history,
-    nicknames: state.nicknames
+    nicknames: state.nicknames,
+    deletedIds: state.deletedIds || {}
   }),
   applyRemoteState: (remoteState, by) => {
     applyImportedState(remoteState);
@@ -4120,16 +4158,17 @@ document.getElementById('mExpToggleAllBtn').addEventListener('click', () => {
 });
 document.getElementById('mExpAddBtn').addEventListener('click', () => {
   const title = document.getElementById('mExpTitle').value.trim();
-  const amount = Math.round(Number(document.getElementById('mExpAmount').value) || 0);
+  const rawAmt = Number(document.getElementById('mExpAmount').value);
+  const amount = Number.isFinite(rawAmt) ? Math.round(rawAmt) : 0;
   const payer = document.getElementById('mExpPayer').value;
   const note = document.getElementById('mExpNote').value.trim();
-  const parts = Array.from(mSelectedParts);
-  if (!title || amount <= 0 || !parts.length) {
-    showToast('内容・金額・対象メンバーを入力してください');
+  const parts = getMemberNames(state.nicknames).filter(m => mSelectedParts.has(m));
+  if (!title || amount <= 0 || amount > 10000000 || !parts.length) {
+    showToast('内容・金額（1〜1,000万円）・対象メンバーを入力してください');
     return;
   }
   state.expenses = sanitizeExpenses([
-    { id: 'exp_' + Date.now(), title, amount, payer, participants: parts, note, ts: Date.now(), by: currentUserName() },
+    { id: 'exp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), title, amount, payer, participants: parts, note, ts: Date.now(), by: currentUserName() },
     ...(state.expenses || [])
   ]);
   safeSetStorage(STORAGE_KEY_EXPENSES, state.expenses);
@@ -4142,6 +4181,7 @@ document.getElementById('mExpAddBtn').addEventListener('click', () => {
   showToast('立て替えを追加しました');
 });
 document.getElementById('mWalicaCopyLineBtn').addEventListener('click', () => {
+  if (!(state.expenses || []).length) { showToast('まだ支出がありません'); return; }
   copyText(formatWalicaForLine(state.expenses || [], getMemberNames(state.nicknames)), '精算テキストをコピーしました');
 });
 
@@ -4268,8 +4308,10 @@ renderCarPins();
 renderAll();
 </script>
 <script>
-if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
+  });
 }
 </script>
 </body>

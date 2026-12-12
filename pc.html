@@ -23,6 +23,7 @@
   --text-secondary: #334155;
   --text-muted: #475569;
   --text-inverse: #FFFFFF;
+  --accent-primary: #0F172A;
   --accent-vermilion: #C83E32;
   --accent-vermilion-ink: #8A1F17;
   --accent-vermilion-bg: #FDF2F1;
@@ -132,7 +133,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
   justify-content: space-between;
   font-size: 12px;
   color: #CBD5E1;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 .sync-btn-dark {
   display: inline-flex;
@@ -1547,14 +1548,15 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 .v6-toolbar {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
-  margin-top: 8px;
+  gap: 6px;
+  margin: 0 0 10px;
 }
 .v6-user-pill {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 5px 10px;
+  height: 30px;
+  padding: 0 10px;
   border-radius: 6px;
   border: 1px solid rgba(255,255,255,0.22);
   background: rgba(255,255,255,0.10);
@@ -1758,6 +1760,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
         <button class="v6-user-pill" id="openLoginBtn" type="button"></button>
         <button class="sync-btn-dark" id="openWalicaBtn" type="button"></button>
         <button class="sync-btn-dark" id="openHistoryBtn" type="button"></button>
+        <button class="sync-btn-dark" id="pcSwitchMobileBtn" type="button" title="スマホ版UIに切替">スマホ版</button>
       </div>
       <nav class="seg-tabs" role="tablist" aria-label="メイン表示切替">
         <button class="seg-tab active" data-tab="explore" type="button" id="tabExploreBtn"></button>
@@ -1875,7 +1878,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
   </main>
 </div>
 
-<div class="modal-backdrop" id="syncModal">
+<div class="modal-backdrop" id="syncModal" role="dialog" aria-modal="true">
   <div class="modal-card">
     <div class="modal-head">
       <h3 style="margin:0;font-size:15px;font-weight:700;display:flex;align-items:center;gap:6px;" id="syncModalTitle"></h3>
@@ -1897,7 +1900,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
           <input type="text" class="v6-input" id="pcCloudRoomInput" placeholder="ルームID (例: hiroshima2027)" value="hiroshima2027">
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;">
-          <button type="button" class="btn-solid btn-primary" id="pcCloudConnectBtn" style="min-height:36px;padding:0 12px;font-size:12.5px;">接続・保存</button>
+          <button type="button" class="btn-solid primary" id="pcCloudConnectBtn" style="min-height:36px;padding:0 12px;font-size:12.5px;">接続・保存</button>
           <button type="button" class="btn-solid" id="pcCloudNowBtn" style="min-height:36px;padding:0 12px;font-size:12.5px;">今すぐ同期</button>
           <button type="button" class="btn-solid" id="pcCloudInviteBtn" style="min-height:36px;padding:0 12px;font-size:12.5px;">9人招待URLコピー</button>
           <button type="button" class="btn-solid" id="pcCloudDisconnectBtn" style="min-height:36px;padding:0 10px;font-size:12.5px;">切断</button>
@@ -1916,28 +1919,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
   </div>
 </div>
 
-<div class="modal-backdrop" id="crewModal">
-  <div class="modal-card">
-    <div class="modal-head">
-      <h3 style="margin:0;font-size:15px;font-weight:700;display:flex;align-items:center;gap:6px;" id="crewModalTitle"></h3>
-      <button type="button" class="sync-btn-dark" id="closeCrewBtn" aria-label="閉じる">ESC ×</button>
-    </div>
-    <div class="modal-body" style="overflow-y:auto;min-height:0;">
-      <div class="crew-summary num" id="crewSummary"></div>
-      <div class="crew-add-row">
-        <input type="text" id="crewAddInput" class="crew-input" placeholder="名前を入力して追加...">
-        <button type="button" class="btn-solid primary" id="crewAddBtn" style="flex-shrink:0;">追加</button>
-      </div>
-      <div class="crew-list" id="crewList"></div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <button type="button" class="btn-solid" id="crewBalanceBtn">A/B均等割振</button>
-        <button type="button" class="btn-solid primary" id="crewCopyBtn">リストをコピー</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="modal-backdrop" id="linksModal">
+<div class="modal-backdrop" id="linksModal" role="dialog" aria-modal="true">
   <div class="modal-card">
     <div class="modal-head">
       <h3 style="margin:0;font-size:15px;font-weight:700;display:flex;align-items:center;gap:6px;" id="linksModalTitle"></h3>
@@ -1967,7 +1949,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 </div>
 
 
-<div class="modal-backdrop" id="loginModal">
+<div class="modal-backdrop" id="loginModal" role="dialog" aria-modal="true">
   <div class="modal-card" style="max-width:460px;">
     <div class="modal-head">
       <h3 style="margin:0;font-size:15px;font-weight:700;display:flex;align-items:center;gap:6px;" id="loginModalTitle">ニックネーム設定</h3>
@@ -1979,17 +1961,17 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
       </p>
       <div class="v6-member-grid" id="pcLoginMemberGrid"></div>
       <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border-subtle);">
-        <div style="font-size:12px;font-weight:700;color:var(--text-secondary);margin-bottom:6px;" id="pcLoginSelectedHint">選択中: 未選択（上でメンバーを選ぶか、そのまま入力）</div>
+        <div style="font-size:12px;font-weight:700;color:var(--text-secondary);margin-bottom:6px;" id="pcLoginSelectedHint">選択中: 未選択（まず上でメンバーを選んでください）</div>
         <div style="display:flex;gap:6px;">
           <input type="text" class="v6-input" id="pcLoginCustomInput" placeholder="表示するニックネーム（例: さつま、ゆうと）" maxlength="24">
-          <button type="button" class="btn-solid btn-primary" id="pcLoginSaveBtn" style="min-height:40px;padding:0 18px;white-space:nowrap;">決定</button>
+          <button type="button" class="btn-solid primary" id="pcLoginSaveBtn" style="min-height:40px;padding:0 18px;white-space:nowrap;">決定</button>
         </div>
       </div>
     </div>
   </div>
 </div>
 
-<div class="modal-backdrop" id="walicaModal">
+<div class="modal-backdrop" id="walicaModal" role="dialog" aria-modal="true">
   <div class="modal-card" style="max-width:680px;max-height:88vh;display:flex;flex-direction:column;">
     <div class="modal-head">
       <h3 style="margin:0;font-size:15px;font-weight:700;display:flex;align-items:center;gap:6px;" id="walicaModalTitle">割り勘・自動精算（Walica）</h3>
@@ -2017,7 +1999,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
         </div>
         <div style="display:grid;grid-template-columns:1fr 130px 130px;gap:6px;margin-bottom:8px;">
           <input type="text" class="v6-input" id="pcExpTitle" placeholder="内容（例: レンタカー代・お好み焼き）" maxlength="60">
-          <input type="number" class="v6-input num" id="pcExpAmount" placeholder="金額 (円)" min="1" step="1">
+          <input type="number" class="v6-input num" id="pcExpAmount" placeholder="金額 (円)" min="1" max="10000000" step="1" inputmode="numeric" pattern="[0-9]*">
           <select class="v6-input" id="pcExpPayer"></select>
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
@@ -2027,7 +2009,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
         <div class="v6-part-chips" id="pcExpParts"></div>
         <div style="display:flex;gap:6px;margin-top:8px;">
           <input type="text" class="v6-input" id="pcExpNote" placeholder="メモ（任意）" maxlength="80">
-          <button type="button" class="btn-solid btn-primary" id="pcExpAddBtn" style="min-height:40px;padding:0 18px;white-space:nowrap;">追加</button>
+          <button type="button" class="btn-solid primary" id="pcExpAddBtn" style="min-height:40px;padding:0 18px;white-space:nowrap;">追加</button>
         </div>
       </div>
       <div class="v6-card">
@@ -2042,7 +2024,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
   </div>
 </div>
 
-<div class="modal-backdrop" id="historyModal">
+<div class="modal-backdrop" id="historyModal" role="dialog" aria-modal="true">
   <div class="modal-card" style="max-width:580px;max-height:86vh;display:flex;flex-direction:column;">
     <div class="modal-head">
       <h3 style="margin:0;font-size:15px;font-weight:700;display:flex;align-items:center;gap:6px;" id="historyModalTitle">編集履歴</h3>
@@ -2058,6 +2040,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
         <button type="button" class="v6-part-chip" data-hfilter="割り勘">割り勘</button>
         <button type="button" class="v6-part-chip" data-hfilter="駐車">駐車</button>
         <button type="button" class="v6-part-chip" data-hfilter="URL">URL・予約</button>
+        <button type="button" class="v6-part-chip" data-hfilter="ニックネーム">ニックネーム</button>
       </div>
       <div id="pcHistoryList"></div>
     </div>
@@ -2128,14 +2111,15 @@ function sanitizeExpenses(raw) {
   raw.forEach((item, idx) => {
     if (!item || typeof item !== 'object') return;
     const title = String(item.title || '').trim().slice(0, 60);
-    const amount = Math.round(Number(item.amount) || 0);
+    const rawAmt = Number(item.amount);
+    const amount = Number.isFinite(rawAmt) ? Math.round(rawAmt) : 0;
     const payer = String(item.payer || '').trim().slice(0, 24);
     const parts = Array.isArray(item.participants)
       ? Array.from(new Set(item.participants.map(p => String(p || '').trim().slice(0, 24)).filter(Boolean)))
       : [];
-    if (!title || amount <= 0 || !payer || !parts.length) return;
+    if (!title || amount <= 0 || amount > 10000000 || !payer || !parts.length) return;
     out.push({
-      id: String(item.id || ('exp_' + Date.now() + '_' + idx)).slice(0, 48),
+      id: String(item.id || ('exp_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 6))).slice(0, 48),
       title,
       amount,
       payer,
@@ -2165,11 +2149,12 @@ function computeWalica(expenses, memberNames) {
 
   list.forEach(e => {
     const payer = clean(e && e.payer);
-    const amt = Math.round(Number(e && e.amount) || 0);
+    const rawAmt = Number(e && e.amount);
+    const amt = Number.isFinite(rawAmt) ? Math.round(rawAmt) : 0;
     const participants = Array.from(new Set(
       (Array.isArray(e && e.participants) ? e.participants : []).map(clean).filter(Boolean)
     ));
-    if (!payer || amt <= 0 || !participants.length) return;
+    if (!payer || amt <= 0 || amt > 10000000 || !participants.length) return;
     total += amt;
     paid[payer] = (paid[payer] || 0) + amt;
     const count = participants.length;
@@ -2255,7 +2240,10 @@ function sanitizeHistory(raw) {
 }
 
 function formatHistoryTime(ts) {
-  const d = new Date(Number(ts) || Date.now());
+  const n = Number(ts);
+  if (!Number.isFinite(n) || n <= 0) return '--/-- --:--';
+  const d = new Date(n);
+  if (isNaN(d.getTime())) return '--/-- --:--';
   const mm = String(d.getMonth() + 1).padStart(2, '0');
   const dd = String(d.getDate()).padStart(2, '0');
   const hh = String(d.getHours()).padStart(2, '0');
@@ -2307,6 +2295,21 @@ function createCloudSync(opts) {
     const map = new Map();
     (Array.isArray(remoteArr) ? remoteArr : []).forEach(it => { if (it && it.id) map.set(it.id, it); });
     (Array.isArray(localArr) ? localArr : []).forEach(it => { if (it && it.id) map.set(it.id, it); });
+    const merged = Array.from(map.values()).sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
+    return limit ? merged.slice(0, limit) : merged;
+  }
+
+  function mergeWithTombstones(localArr, remoteArr, tombstones, limit) {
+    const map = new Map();
+    const tombs = tombstones && typeof tombstones === 'object' ? tombstones : {};
+    [...(Array.isArray(remoteArr) ? remoteArr : []), ...(Array.isArray(localArr) ? localArr : [])].forEach(it => {
+      if (!it || !it.id) return;
+      const delTs = Number(tombs[it.id]) || 0;
+      const itemTs = Number(it.ts) || 0;
+      if (delTs > 0 && delTs >= itemTs) return;
+      const prev = map.get(it.id);
+      if (!prev || itemTs >= (Number(prev.ts) || 0)) map.set(it.id, it);
+    });
     const merged = Array.from(map.values()).sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
     return limit ? merged.slice(0, limit) : merged;
   }
@@ -2364,15 +2367,27 @@ function createCloudSync(opts) {
       const by = opts.getUserName ? (opts.getUserName() || 'ゲスト') : 'ゲスト';
       emitStatus({ state: 'syncing', label: '送信中...' });
       let localPayload = opts.getStatePayload();
-      // Light merge with remote history so concurrent users don't drop each other's log entries
+      // Merge remote expenses, links, nicknames, deletedIds & history so concurrent users never clobber each other
       try {
         const getRes = await fetchWithTimeout(url, { method: 'GET', cache: 'no-store' }, 5000);
         if (getRes.ok) {
           const remote = await getRes.json();
-          if (remote && remote.state && Array.isArray(remote.state.history)) {
+          if (remote && remote.state && typeof remote.state === 'object') {
+            const rs = remote.state;
+            const nowMs = Date.now();
+            const rawTombs = { ...(rs.deletedIds || {}), ...(localPayload.deletedIds || {}) };
+            const mergedTombs = {};
+            Object.keys(rawTombs).forEach(k => {
+              const t = Number(rawTombs[k]) || 0;
+              if (t > 0 && (nowMs - t) < 30 * 86400 * 1000) mergedTombs[k] = t;
+            });
             localPayload = {
               ...localPayload,
-              history: sanitizeHistory(mergeById(localPayload.history, remote.state.history, 100))
+              deletedIds: mergedTombs,
+              expenses: sanitizeExpenses(mergeWithTombstones(localPayload.expenses, rs.expenses, mergedTombs, 200)),
+              links: sanitizeLinks(mergeWithTombstones(localPayload.links, rs.links, mergedTombs, 100)),
+              nicknames: sanitizeNicknames({ ...(rs.nicknames || {}), ...(localPayload.nicknames || {}) }),
+              history: sanitizeHistory(mergeById(localPayload.history, rs.history, 100))
             };
           }
         }
@@ -2450,13 +2465,17 @@ function createCloudSync(opts) {
   function disconnect() {
     config = { dbUrl: '', room: config.room || 'hiroshima2027' };
     safeSetStorage(STORAGE_KEY_CLOUD, config);
+    try {
+      localStorage.removeItem('hiroshima_last_db');
+      localStorage.removeItem('hiroshima_last_room');
+    } catch (_) {}
     lastEtag = '';
     lastStateHash = '';
     stopPolling();
     emitStatus({ state: 'offline', label: '未接続' });
   }
 
-  function initFromUrl() {
+  function initFromUrl(skipInitialPull) {
     try {
       const params = new URLSearchParams(location.search || '');
       const dbEncoded = params.get('db');
@@ -2468,6 +2487,9 @@ function createCloudSync(opts) {
           config = next;
           safeSetStorage(STORAGE_KEY_CLOUD, config);
         }
+      } else if (roomParam && config.dbUrl) {
+        config = sanitizeCloudConfig({ dbUrl: config.dbUrl, room: roomParam });
+        safeSetStorage(STORAGE_KEY_CLOUD, config);
       }
     } catch (e) {}
     if (typeof window !== 'undefined' && window.addEventListener) {
@@ -2477,7 +2499,11 @@ function createCloudSync(opts) {
       document.addEventListener('visibilitychange', () => { if (!document.hidden && isConnected()) safePoll(); });
     }
     if (isConnected()) {
-      pullNow(true).then(() => startPolling());
+      if (skipInitialPull) {
+        pushNow().then(() => startPolling());
+      } else {
+        pullNow(true).then(() => startPolling());
+      }
     } else {
       emitStatus({ state: 'offline', label: '未接続' });
     }
@@ -2506,12 +2532,13 @@ const LINK_CATEGORIES = [
 const LINK_CAT_MAP = Object.fromEntries(LINK_CATEGORIES.map(c => [c.id, c]));
 function normalizeSafeUrl(raw) {
   let u = String(raw || '').trim();
-  if (!u) return '';
+  if (!u || /\s/.test(u)) return '';
   if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(u)) u = 'https://' + u;
   try {
     const parsed = new URL(u);
     if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return '';
-    return parsed.href;
+    if (!parsed.hostname || !parsed.hostname.includes('.')) return '';
+    return parsed.href.slice(0, 1000);
   } catch (e) {
     return '';
   }
@@ -2524,14 +2551,16 @@ function sanitizeLinks(arr) {
       const url = normalizeSafeUrl(x.url);
       if (!url) return null;
       return {
-        id: String(x.id || ('l' + (i + 1) + '_' + Math.random().toString(36).slice(2, 6))),
+        id: String(x.id || ('l' + Date.now() + '_' + (i + 1) + '_' + Math.random().toString(36).slice(2, 6))).slice(0, 48),
         cat: LINK_CAT_MAP[x.cat] ? x.cat : 'other',
-        title: String(x.title || '').trim() || url.replace(/^https?:\/\//, '').slice(0, 36),
+        title: (String(x.title || '').trim() || url.replace(/^https?:\/\//, '').slice(0, 36)).slice(0, 80),
         url,
-        memo: String(x.memo || '').trim()
+        memo: String(x.memo || '').trim().slice(0, 200),
+        ts: Number(x.ts) || 0
       };
     })
-    .filter(Boolean);
+    .filter(Boolean)
+    .slice(0, 100);
 }
 const DEFAULT_CREW = [
   { id: 'm1', name: '角田 祐人', kana: 'つのだ ゆうと', romaji: 'TSUNODA YUTO', dob: '2006/06/01', car: 'A', driver: false },
@@ -2670,7 +2699,7 @@ function normalizeJa(str) {
 
 const SPOT_SEARCH_INDEX = Object.fromEntries(SPOTS.map(s => [
   s.id,
-  normalizeJa(`${s.name} ${s.shortName} ${s.address} ${s.specialty} ${s.note} ${s.access} ${s.budget}`)
+  normalizeJa(`${s.name} ${s.shortName} ${CAT_MAP[s.category]?.label || ''} ${s.address} ${s.specialty} ${s.note} ${s.access} ${s.budget}`)
 ]));
 
 function safeGetStorage(key, fallback) {
@@ -2739,21 +2768,29 @@ function haversineKm(lat1, lng1, lat2, lng2) {
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
+function isMiyajimaIsland(spot) {
+  if (!spot) return false;
+  if (typeof spot.address === 'string' && spot.address.includes('宮島町')) return true;
+  return spot.lat >= 34.26 && spot.lat <= 34.304 && spot.lng >= 132.310 && spot.lng <= 132.338;
+}
+
 function findNearbyParking(spot, limit = 3) {
   if (!spot || spot.category === 'parking') return [];
+  const onIsland = isMiyajimaIsland(spot);
   return PARKING_SPOTS
     .map(p => {
       const km = haversineKm(spot.lat, spot.lng, p.lat, p.lng);
-      return { spot: p, km, meters: Math.round(km * 1000), walkMin: Math.max(1, Math.round((km * 1.25 / 4.8) * 60)) };
+      return {
+        spot: p,
+        km,
+        meters: Math.round(km * 1000),
+        walkMin: Math.max(1, Math.round((km * 1.25 / 4.8) * 60)),
+        viaFerry: onIsland && !isMiyajimaIsland(p)
+      };
     })
     .filter(x => x.km <= 3.0)
     .sort((a, b) => a.km - b.km)
     .slice(0, limit);
-}
-
-function isMiyajimaIsland(spot) {
-  if (!spot) return false;
-  return spot.lat >= 34.26 && spot.lat <= 34.312 && spot.lng >= 132.29 && spot.lng <= 132.338;
 }
 
 function isHiroshimaCentral(spot) {
@@ -2785,39 +2822,49 @@ function estimateLeg(fromSpot, toSpot) {
   return { mode: 'car', label: 'レンタカー2台', min: Math.max(8, Math.round((roadKm / speed) * 60)), km: Number(roadKm.toFixed(1)), badgeClass: 'transit-car' };
 }
 
+const clampStayMin = (v) => {
+  const n = Number(v);
+  return Number.isFinite(n) ? Math.min(720, Math.max(0, Math.round(n))) : 45;
+};
+const isValidHHMM = (s) => typeof s === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(s);
+
 function parseMinutes(hhmm) {
-  const [h, m] = (hhmm || '09:00').split(':').map(Number);
-  return (isNaN(h) ? 9 : h) * 60 + (isNaN(m) ? 0 : m);
+  const m = typeof hhmm === 'string' && hhmm.match(/^([01]?\d|2[0-3]):([0-5]\d)$/);
+  return m ? Number(m[1]) * 60 + Number(m[2]) : 540;
 }
 
-function formatMinutes(totalMin) {
+function formatMinutes(totalMin, markNextDay = false) {
+  if (!Number.isFinite(totalMin)) return '09:00';
+  const dayOffset = Math.floor(totalMin / 1440);
   const wrapped = ((totalMin % 1440) + 1440) % 1440;
-  return `${String(Math.floor(wrapped / 60)).padStart(2, '0')}:${String(wrapped % 60).padStart(2, '0')}`;
+  const hhmm = `${String(Math.floor(wrapped / 60)).padStart(2, '0')}:${String(wrapped % 60).padStart(2, '0')}`;
+  return markNextDay && dayOffset > 0 ? `翌${dayOffset > 1 ? dayOffset + '日' : ''}${hhmm}` : hhmm;
 }
 
 function computeTimeline(plan) {
   let cursor = parseMinutes(plan.startTime || '09:00');
   let totalMoveMin = 0;
   let totalKm = 0;
+  let prevValidSpot = null;
   const items = [];
-  plan.stops.forEach((stop, idx) => {
+  (plan.stops || []).forEach((stop, idx) => {
     const spot = SPOT_MAP[stop.id];
     if (!spot) return;
     let leg = null;
-    if (idx > 0) {
-      const prevSpot = SPOT_MAP[plan.stops[idx - 1].id];
-      leg = estimateLeg(prevSpot, spot);
+    if (prevValidSpot) {
+      leg = estimateLeg(prevValidSpot, spot);
       cursor += leg.min;
       totalMoveMin += leg.min;
       totalKm += leg.km;
     }
-    const arrive = formatMinutes(cursor);
-    const stayMin = Number(stop.stayMin ?? 45);
+    const arrive = formatMinutes(cursor, true);
+    const stayMin = clampStayMin(stop.stayMin);
     cursor += stayMin;
-    const depart = formatMinutes(cursor);
+    const depart = formatMinutes(cursor, true);
     items.push({ index: idx, stop, spot, leg, arrive, depart, stayMin });
+    prevValidSpot = spot;
   });
-  return { items, totalMoveMin, totalKm: Number(totalKm.toFixed(1)), endTime: formatMinutes(cursor) };
+  return { items, totalMoveMin, totalKm: Number(totalKm.toFixed(1)), endTime: formatMinutes(cursor, true) };
 }
 
 function buildGoogleMapsDirUrl(plan) {
@@ -2837,23 +2884,26 @@ function buildSpotGoogleNavUrl(s, mode = 'driving') {
 }
 
 function buildSpotAppleNavUrl(s, dirflg = 'd') {
-  return `https://maps.apple.com/?daddr=${s.lat},${s.lng}&dirflg=${dirflg}`;
+  const q = encodeURIComponent(cleanSpotName(s.shortName || s.name));
+  return `https://maps.apple.com/?daddr=${s.lat},${s.lng}&dirflg=${dirflg}&q=${q}`;
 }
 
 function buildLineShareText(plan, resvMap = {}) {
   const tl = computeTimeline(plan);
-  const lines = [
-    `【Day ${plan.day} ${plan.dateLabel}】${plan.title}`,
-    `出発 ${plan.startTime} → 終了目安 ${tl.endTime}（移動計 約${tl.totalMoveMin}分 / ${tl.totalKm}km）`,
-    ''
-  ];
+  const lines = [`【Day ${plan.day} ${plan.dateLabel}】${plan.title}`];
+  if (!tl.items.length) {
+    lines.push('（スポット未登録）');
+    return lines.join('\n');
+  }
+  lines.push(`出発 ${plan.startTime} → 終了目安 ${tl.endTime}（移動計 約${tl.totalMoveMin}分 / ${tl.totalKm}km）`, '');
   tl.items.forEach((item, i) => {
     if (item.leg) lines.push(`   ↓ ${item.leg.label} 約${item.leg.min}分（${item.leg.km}km）`);
     const stayTxt = item.stayMin > 0 ? `（滞在${item.stayMin}分）` : '';
     const rv = resvMap[item.spot.id];
-    const rvTxt = rv && rv.status && rv.status !== 'none' ? ` [${RESV_META[rv.status].label}${rv.memo ? ': ' + rv.memo : ''}]` : '';
-    lines.push(`${i + 1}. ${item.arrive} ${cleanSpotName(item.spot.name)} ${stayTxt}${rvTxt}`);
-    if (item.spot.budget) lines.push(`   予算: ${item.spot.budget} / ${item.spot.capLabel || ''}`);
+    const rvMeta = rv && rv.status && rv.status !== 'none' ? RESV_META[rv.status] : null;
+    const rvTxt = rvMeta ? ` [${rvMeta.label}${rv.memo ? ': ' + rv.memo : ''}]` : (rv && rv.memo && rv.memo.trim() ? ` [メモ: ${rv.memo.trim()}]` : '');
+    lines.push(`${i + 1}. ${item.arrive} ${cleanSpotName(item.spot.name)}${stayTxt}${rvTxt}`);
+    if (item.spot.budget) lines.push(`   予算: ${item.spot.budget}${item.spot.capLabel ? ' / ' + item.spot.capLabel : ''}`);
   });
   lines.push('', `Googleマップルート: ${buildGoogleMapsDirUrl(plan)}`);
   return lines.join('\n');
@@ -3012,11 +3062,15 @@ const StateCodec = {
 function mergePlansWithDefaults(saved) {
   if (!Array.isArray(saved) || saved.length !== 4) return JSON.parse(JSON.stringify(DEFAULT_PLANS));
   return DEFAULT_PLANS.map((dp, idx) => {
-    const sp = saved[idx] || {};
+    const sp = saved[idx] && typeof saved[idx] === 'object' ? saved[idx] : {};
     return {
       ...JSON.parse(JSON.stringify(dp)),
-      startTime: sp.startTime || dp.startTime,
-      stops: Array.isArray(sp.stops) ? sp.stops.filter(x => x && SPOT_MAP[x.id]) : JSON.parse(JSON.stringify(dp.stops))
+      startTime: isValidHHMM(sp.startTime) ? sp.startTime : dp.startTime,
+      stops: Array.isArray(sp.stops)
+        ? sp.stops
+            .filter(x => x && typeof x === 'object' && SPOT_MAP[x.id])
+            .map(x => ({ id: x.id, stayMin: clampStayMin(x.stayMin) }))
+        : JSON.parse(JSON.stringify(dp.stops))
     };
   });
 }
@@ -3068,12 +3122,12 @@ function createGpsDotIcon() {
   });
 }
 
-function createCarPinIcon(carKey) {
+function createCarPinIcon(carKey, offsetX = 0) {
   const bg = carKey === 'A' ? '#1D4ED8' : '#0F766E';
   return L.divIcon({
     className: 'arch-div-icon',
     iconSize: [0, 0],
-    iconAnchor: [0, 0],
+    iconAnchor: [-offsetX, 0],
     html: `<div class="car-pin" style="--car-bg:${bg}">${icon('car', 13)}<span>${carKey}車P</span></div>`
   });
 }
@@ -3083,7 +3137,7 @@ function sortSpots(list, sortMode, userPos) {
   const refStay = SPOT_MAP[STAY_ID];
   const arr = list.slice();
   if (sortMode === 'budget_asc') {
-    arr.sort((a, b) => (a.minPrice || 999999) - (b.minPrice || 999999));
+    arr.sort((a, b) => (a.minPrice ?? 999999) - (b.minPrice ?? 999999));
     return arr;
   }
   const origin = (sortMode === 'dist_gps' && userPos) ? userPos : refStay;
@@ -3107,11 +3161,12 @@ function getSpotDistanceBadge(spot, sortMode, userPos) {
 
 function renderResvBadge(spotId, resvMap) {
   const rv = resvMap && resvMap[spotId];
-  if (!rv || !rv.status || rv.status === 'none') return '';
+  if (!rv || ((!rv.status || rv.status === 'none') && !(rv.memo && rv.memo.trim()))) return '';
   const meta = RESV_META[rv.status] || RESV_META.none;
   const ico = rv.status === 'booked' ? icon('check', 12) : '';
+  const label = (rv.status && rv.status !== 'none') ? meta.label : 'メモ';
   const memoTxt = rv.memo ? ` ${escapeHtml(rv.memo)}` : '';
-  return `<span class="badge ${meta.cls}">${ico}${meta.label}${memoTxt}</span>`;
+  return `<span class="badge ${meta.cls}">${ico}${label}${memoTxt}</span>`;
 }
 
 async function fetchOsrmRoute(stops) {
@@ -3183,6 +3238,7 @@ const state = {
   nicknames: sanitizeNicknames(safeGetStorage(STORAGE_KEY_NICKNAMES, {})),
   expenses: sanitizeExpenses(safeGetStorage(STORAGE_KEY_EXPENSES, [])),
   history: sanitizeHistory(safeGetStorage(STORAGE_KEY_HISTORY, [])),
+  deletedIds: safeGetStorage('hiroshima_9trip_deleted_v1', {}),
   user: sanitizeUser(safeGetStorage(STORAGE_KEY_USER, { memberId: '', name: '' })),
   nicknames: sanitizeNicknames(safeGetStorage(STORAGE_KEY_NICKNAMES, {})),
   expenses: sanitizeExpenses(safeGetStorage(STORAGE_KEY_EXPENSES, [])),
@@ -3192,12 +3248,7 @@ const state = {
 };
 
 document.getElementById('openSyncBtn').innerHTML = `${icon('sync', 14)}<span>共有・同期</span>`;
-function updateCrewBtnLabel() {
-  const btn = document.getElementById('openCrewBtn');
-  if (btn) btn.innerHTML = `${icon('users', 14)}<span>搭乗者 (${state.crew.length})</span>`;
-}
-updateCrewBtnLabel();
-document.getElementById('crewModalTitle').innerHTML = `${icon('users', 16)}<span>搭乗者リスト管理</span>`;
+function updateCrewBtnLabel() {}
 function updateLinksBtnLabel() {
   const btn = document.getElementById('openLinksBtn');
   if (btn) btn.innerHTML = `${icon('externalLink', 14)}<span>URL${state.links.length ? ` (${state.links.length})` : ''}</span>`;
@@ -3294,12 +3345,14 @@ function renderCarPins() {
   carLayer.clearLayers();
   const hud = document.getElementById('carStatusHud');
   const items = [];
+  const sameSpot = state.cars && state.cars.A && state.cars.B && state.cars.A.spotId && state.cars.A.spotId === state.cars.B.spotId;
   ['A', 'B'].forEach(k => {
     const pin = state.cars && state.cars[k];
     if (!pin || !SPOT_MAP[pin.spotId]) return;
     const sp = SPOT_MAP[pin.spotId];
     const bg = k === 'A' ? '#1D4ED8' : '#0F766E';
-    const mk = L.marker([sp.lat, sp.lng], { zIndexOffset: 950, icon: createCarPinIcon(k) });
+    const offsetX = sameSpot ? (k === 'A' ? -34 : 34) : 0;
+    const mk = L.marker([sp.lat, sp.lng], { zIndexOffset: k === 'A' ? 951 : 950, icon: createCarPinIcon(k, offsetX) });
     mk.on('click', () => openDetail(sp.id));
     carLayer.addLayer(mk);
     items.push(`
@@ -3316,7 +3369,7 @@ function renderCarPins() {
     const sp = SPOT_MAP[btn.dataset.carjump];
     if (!sp) return;
     map.flyTo([sp.lat, sp.lng], 16, { duration: 0.6 });
-    openDetail(sp.id);
+    openDetail(sp.id, { skipPan: true });
   }));
 }
 
@@ -3398,7 +3451,8 @@ function getFilteredSpots() {
     }
     if (q) {
       const hay = SPOT_SEARCH_INDEX[s.id] || '';
-      if (!hay.includes(q)) return false;
+      const tokens = q.split(/\s+/).filter(Boolean);
+      if (!tokens.every(t => hay.includes(t))) return false;
     }
     return true;
   });
@@ -3539,7 +3593,7 @@ function bindCardEvents(container) {
       const s = SPOT_MAP[btn.dataset.focus];
       if (!s) return;
       map.flyTo([s.lat, s.lng], 16, { duration: 0.6 });
-      openDetail(s.id);
+      openDetail(s.id, { skipPan: true });
     });
   });
   container.querySelectorAll('[data-add]').forEach(btn => {
@@ -3600,11 +3654,18 @@ function addSpotToDay(spotId, dayNum) {
   }
 }
 
-function openDetail(spotId) {
+function openDetail(spotId, { skipPan = false } = {}) {
   const s = SPOT_MAP[spotId];
   if (!s) return;
   const prevId = state.selectedSpotId;
+  const inspBodyEl = document.getElementById('inspBody');
+  const prevScroll = (prevId === spotId && inspBodyEl) ? inspBodyEl.scrollTop : 0;
   state.selectedSpotId = spotId;
+  document.querySelectorAll('#spotList .spot-card, #favList .spot-card').forEach(el => {
+    el.classList.toggle('selected', el.dataset.id === spotId);
+  });
+  const activeCard = document.querySelector(`#spotList .spot-card[data-id="${spotId}"]`);
+  if (activeCard && prevId !== spotId) activeCard.scrollIntoView({ block: 'nearest' });
   if (prevId && prevId !== STAY_ID && SPOT_MAP[prevId]) getOrCreateMarker(SPOT_MAP[prevId]);
   if (spotId !== STAY_ID) getOrCreateMarker(s);
 
@@ -3685,7 +3746,7 @@ function openDetail(spotId) {
             <div class="nearby-p-item">
               <div style="min-width:0;">
                 <div style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(cleanSpotName(item.spot.shortName || item.spot.name))}</div>
-                <div class="num" style="font-size:12px;color:var(--text-muted);">徒歩約${item.walkMin}分 (${item.meters}m) ・ ${escapeHtml(item.spot.budget || '')}</div>
+                <div class="num" style="font-size:12px;color:var(--text-muted);">${item.viaFerry ? '宮島口P（フェリー連絡）' : `徒歩約${item.walkMin}分 (${item.meters}m)`} ・ ${escapeHtml(item.spot.budget || '')}</div>
               </div>
               <button type="button" class="btn-xs" data-pjump="${item.spot.id}">表示</button>
             </div>
@@ -3702,13 +3763,13 @@ function openDetail(spotId) {
   `;
 
   document.getElementById('inspFooter').innerHTML = `
-    <a class="btn-solid primary" href="${buildSpotGoogleNavUrl(s, 'driving')}" target="_blank" rel="noopener noreferrer">${icon('navigation', 14)}<span>Googleマップ</span></a>
-    <a class="btn-solid" href="${buildSpotAppleNavUrl(s, 'd')}" target="_blank" rel="noopener noreferrer">${icon('map', 14)}<span>Appleマップ</span></a>
+    <a class="btn-solid primary" href="${buildSpotGoogleNavUrl(s, isMiyajimaIsland(s) ? 'walking' : 'driving')}" target="_blank" rel="noopener noreferrer">${icon('navigation', 14)}<span>Googleマップ</span></a>
+    <a class="btn-solid" href="${buildSpotAppleNavUrl(s, isMiyajimaIsland(s) ? 'w' : 'd')}" target="_blank" rel="noopener noreferrer">${icon('map', 14)}<span>Appleマップ</span></a>
   `;
 
   document.getElementById('detailInspector').classList.add('open');
-  document.getElementById('inspBody').scrollTop = 0;
-  map.panTo([s.lat, s.lng], { animate: true });
+  document.getElementById('inspBody').scrollTop = (prevId === spotId) ? prevScroll : 0;
+  if (!skipPan) map.panTo([s.lat, s.lng], { animate: true });
 
   document.getElementById('inspFavBtn').addEventListener('click', () => toggleFav(s.id));
   document.getElementById('inspCopyBtn').addEventListener('click', () => copyTextSafe(s.address || s.name).then(() => showToast('住所をコピーしました')));
@@ -3729,13 +3790,18 @@ function openDetail(spotId) {
   document.querySelectorAll('[data-pjump]').forEach(b => b.addEventListener('click', () => {
     const ps = SPOT_MAP[b.dataset.pjump];
     if (!ps) return;
+    if (state.activeCat !== 'all' && state.activeCat !== ps.category) {
+      state.activeCat = 'all';
+      renderAll();
+    }
     map.flyTo([ps.lat, ps.lng], 16, { duration: 0.6 });
-    openDetail(ps.id);
+    openDetail(ps.id, { skipPan: true });
   }));
 }
 
 function closeDetail() {
   document.getElementById('detailInspector').classList.remove('open');
+  document.querySelectorAll('#spotList .spot-card.selected, #favList .spot-card.selected').forEach(el => el.classList.remove('selected'));
   const prev = state.selectedSpotId;
   state.selectedSpotId = null;
   if (prev && prev !== STAY_ID && SPOT_MAP[prev]) getOrCreateMarker(SPOT_MAP[prev]);
@@ -3753,7 +3819,7 @@ function renderPlan() {
     btn.addEventListener('click', () => {
       state.activeDay = Number(btn.dataset.day);
       renderPlan();
-      if (state.routeVisible) drawActiveDayRoute();
+      if (state.routeVisible) setRouteVisible(true);
     });
   });
 
@@ -3827,7 +3893,11 @@ function renderPlan() {
   list.querySelectorAll('[data-open]').forEach(el => el.addEventListener('click', () => openDetail(el.dataset.open)));
   list.querySelectorAll('[data-stay]').forEach(btn => btn.addEventListener('click', () => {
     const i = Number(btn.dataset.idx);
-    plan.stops[i].stayMin = Math.max(0, (plan.stops[i].stayMin ?? 45) + Number(btn.dataset.stay));
+    if (!plan.stops[i]) return;
+    const cur = clampStayMin(plan.stops[i].stayMin);
+    const next = clampStayMin(cur + Number(btn.dataset.stay));
+    if (next === cur) return;
+    plan.stops[i].stayMin = next;
     safeSetStorage(STORAGE_KEY_PLANS, state.plans);
     recordHistory('旅程編集', `Day ${plan.day} の滞在時間を変更`);
     renderPlan();
@@ -3851,44 +3921,65 @@ function renderPlan() {
   }));
 }
 
+let routeDrawSeq = 0;
+
 async function drawActiveDayRoute() {
+  const seq = ++routeDrawSeq;
   routeLayer.clearLayers();
   const plan = state.plans.find(p => p.day === state.activeDay);
   if (!plan || plan.stops.length === 0) return;
   const validSpots = plan.stops.map(s => SPOT_MAP[s.id]).filter(Boolean);
-  validSpots.forEach((sp, idx) => {
-    const m = L.marker([sp.lat, sp.lng], {
+  if (!validSpots.length) return;
+  const coords = validSpots.map(s => [s.lat, s.lng]);
+
+  let casing = null, line = null;
+  if (coords.length >= 2) {
+    casing = L.polyline(coords, { color: '#FFFFFF', weight: 8, opacity: 0.9 }).addTo(routeLayer);
+    line = L.polyline(coords, { color: plan.color, weight: 4.5, opacity: 0.92, dashArray: '8 8' }).addTo(routeLayer);
+  }
+
+  validSpots.forEach((s, idx) => {
+    const mk = L.marker([s.lat, s.lng], {
       zIndexOffset: 900,
       icon: L.divIcon({
         className: 'arch-div-icon',
-        html: `<div class="route-step-pin" style="--step-bg:${plan.color}">${idx + 1}</div>`,
-        iconSize: [26, 26],
-        iconAnchor: [13, 13]
+        iconSize: [24, 24],
+        iconAnchor: [12, 12],
+        html: `<div class="route-num-pin" style="background:${plan.color};">${idx + 1}</div>`
       })
     });
-    m.on('click', () => openDetail(sp.id));
-    routeLayer.addLayer(m);
+    mk.on('click', () => openDetail(s.id));
+    mk.addTo(routeLayer);
   });
-  const fallback = validSpots.map(s => [s.lat, s.lng]);
-  const casing = L.polyline(fallback, { color: '#FFFFFF', weight: 7, opacity: 0.9 }).addTo(routeLayer);
-  const line = L.polyline(fallback, { color: plan.color, weight: 4, opacity: 0.85, dashArray: '7, 7' }).addTo(routeLayer);
-  if (fallback.length >= 2) map.fitBounds(line.getBounds(), { padding: [60, 60] });
+  if (coords.length >= 2) map.fitBounds(L.latLngBounds(coords), { padding: [56, 56], maxZoom: 14 });
+  else map.flyTo(coords[0], 15, { duration: 0.5 });
+
+  if (coords.length < 2) return;
   const osrm = await fetchOsrmRoute(plan.stops);
-  if (osrm && state.routeVisible && state.activeDay === plan.day) {
-    routeLayer.removeLayer(casing);
-    routeLayer.removeLayer(line);
+  if (seq !== routeDrawSeq || !state.routeVisible || state.activeDay !== plan.day) return;
+  if (osrm) {
+    if (casing) routeLayer.removeLayer(casing);
+    if (line) routeLayer.removeLayer(line);
     L.polyline(osrm, { color: '#FFFFFF', weight: 8, opacity: 0.92 }).addTo(routeLayer);
     L.polyline(osrm, { color: plan.color, weight: 4.5, opacity: 0.95 }).addTo(routeLayer);
   }
 }
 
 function setRouteVisible(visible) {
+  if (visible) {
+    const plan = state.plans.find(p => p.day === state.activeDay);
+    const hasStops = plan && plan.stops.some(s => SPOT_MAP[s.id]);
+    if (!hasStops) {
+      showToast(`Day ${state.activeDay} には表示できるスポットがありません`);
+      visible = false;
+    }
+  }
   state.routeVisible = visible;
   const btn = document.getElementById('toggleRouteHudBtn');
-  btn.innerHTML = `${icon('route', 14)}<span>${visible ? `Day${state.activeDay}ルート: ON` : 'ルート表示'}</span>`;
   btn.classList.toggle('active', visible);
+  btn.innerHTML = `${icon('route', 14)} Day${state.activeDay}ルート: ${visible ? 'ON' : 'OFF'}`;
   if (visible) drawActiveDayRoute();
-  else routeLayer.clearLayers();
+  else { routeDrawSeq++; routeLayer.clearLayers(); }
 }
 
 function applyImportedState(decoded) {
@@ -3909,27 +4000,40 @@ function applyImportedState(decoded) {
     state.cars = decoded.cars;
     safeSetStorage(STORAGE_KEY_CARS, state.cars);
   }
+  const isTypingIn = (mid) => {
+    const m = document.getElementById(mid);
+    const a = document.activeElement;
+    return !!(m && m.classList.contains('open') && a && m.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
+  };
+  if (decoded.deletedIds && typeof decoded.deletedIds === 'object') {
+    state.deletedIds = { ...(state.deletedIds || {}), ...decoded.deletedIds };
+    safeSetStorage('hiroshima_9trip_deleted_v1', state.deletedIds);
+  }
   if (decoded.crew) {
     state.crew = sanitizeCrew(decoded.crew);
     safeSetStorage(STORAGE_KEY_CREW, state.crew);
-    updateCrewBtnLabel();
-    if (document.getElementById('crewModal').classList.contains('open')) renderCrewModal();
+  }
+  if (decoded.nicknames) {
+    const prevNames = getMemberNames(state.nicknames);
+    state.nicknames = sanitizeNicknames({ ...(state.nicknames || {}), ...decoded.nicknames });
+    safeSetStorage(STORAGE_KEY_NICKNAMES, state.nicknames);
+    const nextNames = getMemberNames(state.nicknames);
+    const mapped = new Set();
+    prevNames.forEach((oldN, i) => { if (pcSelectedParts.has(oldN)) mapped.add(nextNames[i]); });
+    pcSelectedParts = mapped.size ? mapped : new Set(nextNames);
+    if (document.getElementById('loginModal').classList.contains('open') && !isTypingIn('loginModal')) renderLoginModal();
   }
   if (decoded.links) {
     state.links = sanitizeLinks(decoded.links);
     safeSetStorage(STORAGE_KEY_LINKS, state.links);
     updateLinksBtnLabel();
-    if (document.getElementById('linksModal').classList.contains('open')) renderLinksModal();
+    if (document.getElementById('linksModal').classList.contains('open') && !isTypingIn('linksModal')) renderLinksModal();
   }
   if (decoded.expenses) {
     state.expenses = sanitizeExpenses(decoded.expenses);
     safeSetStorage(STORAGE_KEY_EXPENSES, state.expenses);
     updateWalicaBtnLabel();
-    if (document.getElementById('walicaModal').classList.contains('open')) renderWalicaModal();
-  }
-  if (decoded.nicknames) {
-    state.nicknames = sanitizeNicknames({ ...(state.nicknames || {}), ...decoded.nicknames });
-    safeSetStorage(STORAGE_KEY_NICKNAMES, state.nicknames);
+    if (document.getElementById('walicaModal').classList.contains('open') && !isTypingIn('walicaModal')) renderWalicaModal();
   }
   if (decoded.history) {
     state.history = sanitizeHistory(decoded.history);
@@ -3939,6 +4043,7 @@ function applyImportedState(decoded) {
   }
   renderCarPins();
   renderAll();
+  if (state.routeVisible) drawActiveDayRoute();
   return true;
 }
 
@@ -4028,8 +4133,11 @@ document.getElementById('resetFiltersBtn').addEventListener('click', () => {
 document.getElementById('planStartTime').addEventListener('change', (e) => {
   const p = state.plans.find(x => x.day === state.activeDay);
   if (!p) return;
-  p.startTime = e.target.value || '09:00';
+  const next = isValidHHMM(e.target.value) ? e.target.value : '09:00';
+  if (p.startTime === next) return;
+  p.startTime = next;
   safeSetStorage(STORAGE_KEY_PLANS, state.plans);
+  recordHistory('旅程編集', `Day ${p.day} の出発時刻を ${next} に変更`);
   renderPlan();
 });
 document.getElementById('drawRouteBtn').addEventListener('click', () => {
@@ -4078,6 +4186,7 @@ document.getElementById('clearFavsBtn').addEventListener('click', (e) => {
   btn.textContent = 'すべて解除';
   state.favs.clear();
   safeSetStorage(STORAGE_KEY_FAVS, []);
+  recordHistory('候補更新', 'お気に入りを全解除');
   renderAll();
   showToast('候補リストをすべて解除しました');
 });
@@ -4122,6 +4231,7 @@ document.getElementById('importSyncBtn').addEventListener('click', () => {
     const decoded = StateCodec.decode(syncTextarea.value);
     if (applyImportedState(decoded)) {
       syncModal.classList.remove('open');
+      cloudSync.schedulePush();
       showToast('同期データを読み込みました');
     } else {
       showToast('同期コードの形式が正しくありません');
@@ -4129,122 +4239,6 @@ document.getElementById('importSyncBtn').addEventListener('click', () => {
   } catch (err) {
     showToast('同期コードの形式が正しくありません');
   }
-});
-
-const crewModal = document.getElementById('crewModal');
-function saveCrew() {
-  safeSetStorage(STORAGE_KEY_CREW, state.crew);
-  updateCrewBtnLabel();
-  recordHistory('搭乗者更新', `搭乗者リスト（${state.crew.length}名）を更新`);
-}
-function renderCrewModal() {
-  const cntA = state.crew.filter(m => m.car === 'A').length;
-  const cntB = state.crew.filter(m => m.car === 'B').length;
-  const cntU = state.crew.filter(m => !m.car).length;
-  document.getElementById('crewSummary').innerHTML = `
-    <span class="crew-pill">合計 ${state.crew.length}名</span>
-    <span class="crew-pill car-a">A車 ${cntA}名</span>
-    <span class="crew-pill car-b">B車 ${cntB}名</span>
-    ${cntU ? `<span class="crew-pill">未定 ${cntU}名</span>` : ''}
-  `;
-  const list = document.getElementById('crewList');
-  if (!state.crew.length) {
-    list.innerHTML = `<div class="empty-state" style="padding:20px;">搭乗者が登録されていません。上の入力欄から追加してください。</div>`;
-    return;
-  }
-  list.innerHTML = state.crew.map((m, idx) => {
-    const age = calcTripAge(m.dob);
-    const ageTag = age !== null ? `${age}歳` : '要確認';
-    return `
-    <div class="crew-row" data-idx="${idx}" style="flex-direction:column;align-items:stretch;gap:6px;">
-      <div style="display:flex;align-items:center;gap:6px;">
-        <input type="text" class="crew-name-input" data-cname="${idx}" value="${escapeHtml(m.name)}" aria-label="氏名">
-        <input type="text" class="crew-name-input" style="max-width:130px;font-weight:500;" data-ckana="${idx}" value="${escapeHtml(m.kana || '')}" placeholder="ふりがな" aria-label="ふりがな">
-        <input type="text" class="crew-name-input num" style="max-width:104px;font-weight:600;" data-cdob="${idx}" value="${escapeHtml(m.dob || '')}" placeholder="YYYY/MM/DD" aria-label="生年月日">
-        <button type="button" class="crew-del" data-cdel="${idx}" aria-label="削除">×</button>
-      </div>
-      <div class="crew-copy-bar">${renderCrewCopyChips(m)}</div>
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
-        <span class="num" style="font-size:12px;font-weight:700;color:${age === null ? '#B91C1C' : (age < 20 ? '#B45309' : 'var(--text-muted)')};">搭乗時: ${ageTag}</span>
-        <div class="crew-seg">
-          <button type="button" class="crew-chip ${m.car === 'A' ? 'on-a' : ''}" data-ccar="${idx}" data-val="A">A車</button>
-          <button type="button" class="crew-chip ${m.car === 'B' ? 'on-b' : ''}" data-ccar="${idx}" data-val="B">B車</button>
-          <button type="button" class="crew-chip ${!m.car ? 'on-none' : ''}" data-ccar="${idx}" data-val="">未定</button>
-          <button type="button" class="crew-chip ${m.driver ? 'on-drv' : ''}" data-cdrv="${idx}">運転</button>
-        </div>
-      </div>
-    </div>
-  `; }).join('');
-  list.querySelectorAll('[data-cname]').forEach(inp => inp.addEventListener('change', () => {
-    const i = Number(inp.dataset.cname);
-    if (!state.crew[i]) return;
-    state.crew[i].name = inp.value.trim() || ('メンバー' + (i + 1));
-    inp.value = state.crew[i].name;
-    saveCrew();
-  }));
-  list.querySelectorAll('[data-ckana]').forEach(inp => inp.addEventListener('change', () => {
-    const i = Number(inp.dataset.ckana);
-    if (!state.crew[i]) return;
-    state.crew[i].kana = inp.value.trim();
-    saveCrew();
-  }));
-  list.querySelectorAll('[data-cdob]').forEach(inp => inp.addEventListener('change', () => {
-    const i = Number(inp.dataset.cdob);
-    if (!state.crew[i]) return;
-    state.crew[i].dob = inp.value.trim();
-    saveCrew();
-    renderCrewModal();
-  }));
-  list.querySelectorAll('[data-ccar]').forEach(btn => btn.addEventListener('click', () => {
-    const i = Number(btn.dataset.ccar);
-    if (!state.crew[i]) return;
-    state.crew[i].car = btn.dataset.val;
-    saveCrew();
-    renderCrewModal();
-  }));
-  list.querySelectorAll('[data-cdrv]').forEach(btn => btn.addEventListener('click', () => {
-    const i = Number(btn.dataset.cdrv);
-    if (!state.crew[i]) return;
-    state.crew[i].driver = !state.crew[i].driver;
-    saveCrew();
-    renderCrewModal();
-  }));
-  list.querySelectorAll('[data-cdel]').forEach(btn => btn.addEventListener('click', () => {
-    const i = Number(btn.dataset.cdel);
-    state.crew.splice(i, 1);
-    saveCrew();
-    renderCrewModal();
-  }));
-  list.querySelectorAll('[data-copyval]').forEach(btn => btn.addEventListener('click', () => {
-    const v = btn.dataset.copyval;
-    copyText(v, `「${v}」をコピーしました`);
-  }));
-}
-function addCrewMember() {
-  const inp = document.getElementById('crewAddInput');
-  const name = inp.value.trim();
-  if (!name) return;
-  const cntA = state.crew.filter(m => m.car === 'A').length;
-  const cntB = state.crew.filter(m => m.car === 'B').length;
-  state.crew.push({ id: 'm' + Date.now(), name, car: cntA <= cntB ? 'A' : 'B', driver: false });
-  inp.value = '';
-  saveCrew();
-  renderCrewModal();
-}
-
-document.getElementById('closeCrewBtn').addEventListener('click', () => crewModal.classList.remove('open'));
-crewModal.addEventListener('click', (e) => { if (e.target === crewModal) crewModal.classList.remove('open'); });
-document.getElementById('crewAddBtn').addEventListener('click', addCrewMember);
-document.getElementById('crewAddInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addCrewMember(); } });
-document.getElementById('crewBalanceBtn').addEventListener('click', () => {
-  const half = Math.ceil(state.crew.length / 2);
-  state.crew.forEach((m, i) => { m.car = i < half ? 'A' : 'B'; });
-  saveCrew();
-  renderCrewModal();
-  showToast('A車・B車に均等に割り振りました');
-});
-document.getElementById('crewCopyBtn').addEventListener('click', () => {
-  copyText(formatCrewForLine(state.crew), '搭乗者リストをコピーしました');
 });
 
 const linksModal = document.getElementById('linksModal');
@@ -4271,7 +4265,7 @@ function renderLinksModal() {
           <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
             <a class="crew-copy-chip" style="display:inline-flex;align-items:center;text-decoration:none;background:#0F172A;border-color:#0F172A;color:#FFFFFF;" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">開く</a>
             <button type="button" class="crew-copy-chip" data-lcopy="${idx}">コピー</button>
-            <button type="button" class="crew-del" data-ldel="${idx}" aria-label="削除">×</button>
+            <button type="button" class="crew-del" data-ldel="${escapeHtml(item.id)}" aria-label="削除">×</button>
           </div>
         </div>
         ${item.memo ? `<div class="link-memo-text">${escapeHtml(item.memo)}</div>` : ''}
@@ -4284,7 +4278,10 @@ function renderLinksModal() {
     if (item) copyText(item.url, 'URLをコピーしました');
   }));
   list.querySelectorAll('[data-ldel]').forEach(btn => btn.addEventListener('click', () => {
-    state.links.splice(Number(btn.dataset.ldel), 1);
+    const lid = btn.dataset.ldel;
+    state.links = state.links.filter(x => x.id !== lid);
+    state.deletedIds = { ...(state.deletedIds || {}), [lid]: Date.now() };
+    safeSetStorage('hiroshima_9trip_deleted_v1', state.deletedIds);
     saveLinks();
     renderLinksModal();
   }));
@@ -4300,7 +4297,7 @@ function addLinkItem() {
     return;
   }
   const title = titleEl.value.trim() || url.replace(/^https?:\/\//, '').slice(0, 36);
-  state.links.unshift({ id: 'l' + Date.now(), cat: catEl.value || 'other', title, url, memo: memoEl.value.trim() });
+  state.links.unshift({ id: 'l' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), cat: catEl.value || 'other', title: title.slice(0, 80), url, memo: memoEl.value.trim().slice(0, 200), ts: Date.now() });
   titleEl.value = '';
   urlEl.value = '';
   memoEl.value = '';
@@ -4317,41 +4314,43 @@ linksModal.addEventListener('click', (e) => { if (e.target === linksModal) links
 document.getElementById('linkAddBtn').addEventListener('click', addLinkItem);
 document.getElementById('linkUrlInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addLinkItem(); } });
 
+const PC_MODAL_IDS_TOP_FIRST = ['historyModal', 'walicaModal', 'loginModal', 'linksModal', 'syncModal'];
+function getOpenPcModal() {
+  return PC_MODAL_IDS_TOP_FIRST.map(id => document.getElementById(id)).find(el => el && el.classList.contains('open')) || null;
+}
 document.addEventListener('keydown', (e) => {
+  if (e.isComposing || e.keyCode === 229) return;
   const tag = document.activeElement ? document.activeElement.tagName : '';
-  const isInput = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
-  if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !isInput)) {
+  const isInput = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (document.activeElement && document.activeElement.isContentEditable);
+  const openModal = getOpenPcModal();
+  if (e.key === 'Escape') {
+    if (openModal) { openModal.classList.remove('open'); return; }
+    if (document.activeElement && document.activeElement.id === 'inspResvMemo') document.activeElement.blur();
+    if (document.getElementById('detailInspector').classList.contains('open')) closeDetail();
+    return;
+  }
+  if (openModal) return;
+  if ((e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !isInput)) {
     e.preventDefault();
+    const sb = document.getElementById('sidebar');
+    if (sb) sb.classList.remove('collapsed');
     if (state.activeTab !== 'explore') document.getElementById('tabExploreBtn').click();
     searchInput.focus();
     return;
   }
-  if (e.key === 'Escape') {
-    if (document.getElementById('loginModal').classList.contains('open')) document.getElementById('loginModal').classList.remove('open');
-    else if (document.getElementById('walicaModal').classList.contains('open')) document.getElementById('walicaModal').classList.remove('open');
-    else if (document.getElementById('historyModal').classList.contains('open')) document.getElementById('historyModal').classList.remove('open');
-    else if (linksModal.classList.contains('open')) linksModal.classList.remove('open');
-    else if (crewModal.classList.contains('open')) crewModal.classList.remove('open');
-    else if (syncModal.classList.contains('open')) syncModal.classList.remove('open');
-    else if (document.getElementById('detailInspector').classList.contains('open')) closeDetail();
-    return;
-  }
-  if (state.activeTab === 'explore' && !syncModal.classList.contains('open') && !crewModal.classList.contains('open') && !linksModal.classList.contains('open') && (!isInput || document.activeElement === searchInput)) {
-    if (e.key === 'ArrowDown' && lastFilteredSpots.length > 0) {
+  if (state.activeTab === 'explore' && (!isInput || document.activeElement === searchInput)) {
+    const cards = Array.from(document.querySelectorAll('#spotList .spot-card'));
+    if (!cards.length) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
-      state.kbdIndex = (state.kbdIndex + 1) % lastFilteredSpots.length;
-      renderSpotList(lastFilteredSpots);
-      const card = document.querySelector('#spotList .spot-card.kbd-active');
-      if (card && card.scrollIntoView) card.scrollIntoView({ block: 'nearest' });
-    } else if (e.key === 'ArrowUp' && lastFilteredSpots.length > 0) {
+      const idx = cards.findIndex(c => c.dataset.id === state.selectedSpotId);
+      const nextIdx = e.key === 'ArrowDown' ? (idx + 1) % cards.length : (idx <= 0 ? cards.length - 1 : idx - 1);
+      const nextId = cards[nextIdx].dataset.id;
+      cards[nextIdx].scrollIntoView({ block: 'nearest' });
+      openDetail(nextId);
+    } else if (e.key === 'Enter' && document.activeElement === searchInput) {
       e.preventDefault();
-      state.kbdIndex = state.kbdIndex <= 0 ? lastFilteredSpots.length - 1 : state.kbdIndex - 1;
-      renderSpotList(lastFilteredSpots);
-      const card = document.querySelector('#spotList .spot-card.kbd-active');
-      if (card && card.scrollIntoView) card.scrollIntoView({ block: 'nearest' });
-    } else if (e.key === 'Enter' && state.kbdIndex >= 0 && lastFilteredSpots[state.kbdIndex]) {
-      e.preventDefault();
-      openDetail(lastFilteredSpots[state.kbdIndex].id);
+      openDetail(cards[0].dataset.id);
     }
   }
 });
@@ -4370,7 +4369,9 @@ try {
 
 // === V6: copyText helper, Login, Walica, History, CloudSync (PC) ===
 function copyText(text, msg) {
-  return copyTextSafe(text).then(() => { if (msg) showToast(msg); });
+  return copyTextSafe(text).then((ok) => {
+    showToast(ok ? (msg || 'コピーしました') : 'コピーに失敗しました');
+  });
 }
 
 function currentUserName() {
@@ -4455,17 +4456,39 @@ function renderLoginModal() {
   });
 }
 
+function migratePcExpenseName(oldName, newName) {
+  if (!oldName || !newName || oldName === newName) return;
+  let changed = false;
+  state.expenses = sanitizeExpenses((state.expenses || []).map(e => {
+    const nextPayer = e.payer === oldName ? newName : e.payer;
+    const nextParts = (e.participants || []).map(p => (p === oldName ? newName : p));
+    if (nextPayer !== e.payer || nextParts.some((p, i) => p !== e.participants[i])) changed = true;
+    return { ...e, payer: nextPayer, participants: nextParts };
+  }));
+  if (changed) safeSetStorage(STORAGE_KEY_EXPENSES, state.expenses);
+}
+
 function setNickname(name) {
   const cleaned = String(name || '').trim().slice(0, 24);
+  if (!pcPickedMemberId) { showToast('先に①で自分のメンバーを選択してください'); return false; }
   if (!cleaned) { showToast('ニックネームを入力してください'); return false; }
-  state.user = { memberId: pcPickedMemberId || '', name: cleaned };
-  safeSetStorage(STORAGE_KEY_USER, state.user);
-  if (pcPickedMemberId) {
-    state.nicknames = sanitizeNicknames({ ...(state.nicknames || {}), [pcPickedMemberId]: cleaned });
-    safeSetStorage(STORAGE_KEY_NICKNAMES, state.nicknames);
-    pcSelectedParts = new Set(getMemberNames(state.nicknames));
-    recordHistory('ニックネーム', `表示名を「${cleaned}」に設定`);
+  const dup = DEFAULT_NICKNAME_OPTIONS.find(m =>
+    m.id !== pcPickedMemberId &&
+    (((state.nicknames && state.nicknames[m.id]) || m.short).toLowerCase() === cleaned.toLowerCase())
+  );
+  if (dup) {
+    showToast(`「${cleaned}」は他のメンバー（${dup.full}）と重複しています`);
+    return false;
   }
+  const pickedObj = DEFAULT_NICKNAME_OPTIONS.find(m => m.id === pcPickedMemberId);
+  const oldName = (state.nicknames && state.nicknames[pcPickedMemberId]) || (pickedObj ? pickedObj.short : '');
+  state.user = { memberId: pcPickedMemberId, name: cleaned };
+  safeSetStorage(STORAGE_KEY_USER, state.user);
+  state.nicknames = sanitizeNicknames({ ...(state.nicknames || {}), [pcPickedMemberId]: cleaned });
+  safeSetStorage(STORAGE_KEY_NICKNAMES, state.nicknames);
+  migratePcExpenseName(oldName, cleaned);
+  pcSelectedParts = new Set(getMemberNames(state.nicknames));
+  recordHistory('ニックネーム', `表示名を「${cleaned}」に設定`);
   updateLoginBtnLabel();
   showToast(`「${cleaned}」として記録しました`);
   return true;
@@ -4475,7 +4498,6 @@ let pcSelectedParts = new Set(getMemberNames(state.nicknames));
 
 function renderWalicaModal() {
   const members = getMemberNames(state.nicknames);
-  if (!pcSelectedParts.size) members.forEach(m => pcSelectedParts.add(m));
   const res = computeWalica(state.expenses || [], members);
   document.getElementById('pcWalicaSummaryBar').innerHTML = `
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
@@ -4501,7 +4523,7 @@ function renderWalicaModal() {
     : '<div style="font-size:13px;color:var(--text-secondary);">精算が必要な差額はありません。</div>';
 
   const payerSel = document.getElementById('pcExpPayer');
-  const curPayer = payerSel.value || (members.includes(currentUserName()) ? currentUserName() : members[0]);
+  const curPayer = members.includes(payerSel.value) ? payerSel.value : (members.includes(currentUserName()) ? currentUserName() : members[0]);
   payerSel.innerHTML = members.map(m => `<option value="${escapeHtml(m)}" ${m === curPayer ? 'selected' : ''}>立替: ${escapeHtml(m)}</option>`).join('');
 
   const partsEl = document.getElementById('pcExpParts');
@@ -4539,7 +4561,10 @@ function renderWalicaModal() {
   listEl.querySelectorAll('[data-del-exp]').forEach(btn => {
     btn.addEventListener('click', () => {
       const target = state.expenses.find(x => x.id === btn.dataset.delExp);
-      state.expenses = state.expenses.filter(x => x.id !== btn.dataset.delExp);
+      const delId = btn.dataset.delExp;
+      state.expenses = state.expenses.filter(x => x.id !== delId);
+      state.deletedIds = { ...(state.deletedIds || {}), [delId]: Date.now() };
+      safeSetStorage('hiroshima_9trip_deleted_v1', state.deletedIds);
       safeSetStorage(STORAGE_KEY_EXPENSES, state.expenses);
       updateWalicaBtnLabel();
       renderWalicaModal();
@@ -4585,8 +4610,8 @@ function renderCloudSyncUI(st, cfg) {
   if (label) label.textContent = st.lastBy ? `${st.label} (${st.lastBy})` : st.label;
   const urlIn = document.getElementById('pcCloudUrlInput');
   const roomIn = document.getElementById('pcCloudRoomInput');
-  if (urlIn && !urlIn.value && cfg.dbUrl) urlIn.value = cfg.dbUrl;
-  if (roomIn && cfg.room) roomIn.value = cfg.room;
+  if (urlIn && document.activeElement !== urlIn && !urlIn.value && cfg.dbUrl) urlIn.value = cfg.dbUrl;
+  if (roomIn && document.activeElement !== roomIn && cfg.room) roomIn.value = cfg.room;
   updateLoginBtnLabel();
 }
 
@@ -4601,7 +4626,8 @@ cloudSync = createCloudSync({
     links: state.links,
     expenses: state.expenses,
     history: state.history,
-    nicknames: state.nicknames
+    nicknames: state.nicknames,
+    deletedIds: state.deletedIds || {}
   }),
   applyRemoteState: (remoteState, by) => {
     applyImportedState(remoteState);
@@ -4636,16 +4662,17 @@ document.getElementById('pcExpToggleAllBtn').addEventListener('click', () => {
 });
 document.getElementById('pcExpAddBtn').addEventListener('click', () => {
   const title = document.getElementById('pcExpTitle').value.trim();
-  const amount = Math.round(Number(document.getElementById('pcExpAmount').value) || 0);
+  const rawAmt = Number(document.getElementById('pcExpAmount').value);
+  const amount = Number.isFinite(rawAmt) ? Math.round(rawAmt) : 0;
   const payer = document.getElementById('pcExpPayer').value;
   const note = document.getElementById('pcExpNote').value.trim();
-  const parts = Array.from(pcSelectedParts);
-  if (!title || amount <= 0 || !parts.length) {
-    showToast('内容・金額・対象メンバーを入力してください');
+  const parts = getMemberNames(state.nicknames).filter(m => pcSelectedParts.has(m));
+  if (!title || amount <= 0 || amount > 10000000 || !parts.length) {
+    showToast('内容・金額（1〜1,000万円）・対象メンバーを入力してください');
     return;
   }
   state.expenses = sanitizeExpenses([
-    { id: 'exp_' + Date.now(), title, amount, payer, participants: parts, note, ts: Date.now(), by: currentUserName() },
+    { id: 'exp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), title, amount, payer, participants: parts, note, ts: Date.now(), by: currentUserName() },
     ...(state.expenses || [])
   ]);
   safeSetStorage(STORAGE_KEY_EXPENSES, state.expenses);
@@ -4658,6 +4685,7 @@ document.getElementById('pcExpAddBtn').addEventListener('click', () => {
   showToast('立て替えを追加しました');
 });
 document.getElementById('pcWalicaCopyLineBtn').addEventListener('click', () => {
+  if (!(state.expenses || []).length) { showToast('まだ支出がありません'); return; }
   copyText(formatWalicaForLine(state.expenses || [], getMemberNames(state.nicknames)), '精算テキストをコピーしました');
 });
 
@@ -4743,6 +4771,13 @@ document.getElementById('pcLoginCustomInput').addEventListener('keydown', (e) =>
 updateLoginBtnLabel();
 updateWalicaBtnLabel();
 updateHistoryBtnLabel();
+const pcSwitchMobileBtn = document.getElementById('pcSwitchMobileBtn');
+if (pcSwitchMobileBtn) pcSwitchMobileBtn.addEventListener('click', () => {
+  try { localStorage.setItem('hiroshima_view_mode', 'mobile'); } catch (_) {}
+  const params = new URLSearchParams(location.search || '');
+  params.set('mode', 'mobile');
+  location.href = './mobile.html?' + params.toString() + (location.hash || '');
+});
 cloudSync.initFromUrl();
 if (!state.user || !state.user.name) {
   setTimeout(() => {
@@ -4757,8 +4792,10 @@ renderCarPins();
 renderAll();
 </script>
 <script>
-if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
+  });
 }
 </script>
 </body>
