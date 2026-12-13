@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hiroshima-9trip-v17';
+const CACHE_NAME = 'hiroshima-9trip-v18';
 const APP_SHELL = ['./', './index.html', './pc.html', './mobile.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 const CDN_ASSETS = [
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
